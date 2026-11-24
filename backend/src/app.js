@@ -9,4 +9,20 @@ app.get('/api/v1/health', (req, res) => {
   res.json({ status: 'success', message: 'Server jalan' });
 });
 
+const pool = require('./config/db');
+
+app.get('/api/v1/health/db', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT COUNT(*) AS jumlah FROM "user"');
+    res.json({
+      status: 'success',
+      message: 'Database terhubung',
+      data: { jumlah_user: Number(result.rows[0].jumlah) },
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ status: 'error', message: 'Database tidak dapat dihubungi' });
+  }
+});
+
 module.exports = app;
