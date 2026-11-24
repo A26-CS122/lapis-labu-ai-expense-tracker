@@ -1,0 +1,38 @@
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+const pool = require('../config/db');
+const { success, error } = require('../utils/response');
+
+const login = async (req, res) => {
+    try {
+        const { id_user, password } = req.body;
+
+        const result = await pool.query(
+            'SELECT id, nama, password, role FROM "user" WHERE id = $1',
+            [id_user]
+        );
+        const user = result.rows[0];
+        const passwordCocok = user ? await bcrypt.compare(password, user.password) : false;
+
+        if (!user || !passwordCocok) {
+            return error(res, 'ID user atau password salah', 401);
+        }
+
+        const token = jwt.sign(
+            { id: user.id, role: user.role },
+            process.env.JWT_SECRET,
+            { expiresIn: process.env.JWT_EXPIRES_IN || '1d' }
+        );
+
+        return success(
+            res,
+            { token, user: { id: user.id, nama: user.nama, role: user.role } },
+            'Login berhasil'
+        );
+    } catch (err) {
+        console.error(err);
+        return error(res, 'Terjadi kesalahan pada server', 500);
+    }
+};
+
+module.exports = { login };
