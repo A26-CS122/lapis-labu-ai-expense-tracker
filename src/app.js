@@ -25,4 +25,6 @@ app.get('/api/v1/health/db', async (req, res) => {
   }
 });
 
+app.use('/api/v1/auth', require('./routes/auth.routes'));
+
 module.exports = app;
