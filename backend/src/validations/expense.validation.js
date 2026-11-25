@@ -56,4 +56,46 @@ const createExpenseSchema = Joi.object({
     }),
 });
 
-module.exports = { createExpenseSchema };
+const listExpenseQuerySchema = Joi.object({
+    search: Joi.string().trim().max(100).allow(''),
+    tahun: Joi.number().integer().min(2000).max(2100).messages({
+        'number.base': 'Tahun harus berupa angka',
+        'number.min': 'Tahun tidak valid',
+        'number.max': 'Tahun tidak valid',
+    }),
+    bulan: Joi.number().integer().min(1).max(12).messages({
+        'number.base': 'Bulan harus berupa angka',
+        'number.min': 'Bulan harus 1 sampai 12',
+        'number.max': 'Bulan harus 1 sampai 12',
+    }),
+    minggu: Joi.number().integer().min(1).max(53).messages({
+        'number.base': 'Minggu harus berupa angka',
+        'number.min': 'Minggu harus 1 sampai 53',
+        'number.max': 'Minggu harus 1 sampai 53',
+    }),
+    hari: Joi.string()
+        .pattern(/^\d{4}-\d{2}-\d{2}$/)
+        .custom((value, helpers) => {
+            const d = new Date(`${value}T00:00:00Z`);
+            if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== value) {
+                return helpers.error('any.invalid');
+            }
+            return value;
+        })
+        .messages({
+            'string.pattern.base': 'Format hari harus YYYY-MM-DD',
+            'any.invalid': 'Tanggal tidak valid',
+        }),
+    kategori_id: Joi.string().trim().max(50),
+    page: Joi.number().integer().min(1).default(1).messages({
+        'number.base': 'Page harus berupa angka',
+        'number.min': 'Page minimal 1',
+    }),
+    limit: Joi.number().integer().min(1).max(100).default(10).messages({
+        'number.base': 'Limit harus berupa angka',
+        'number.min': 'Limit minimal 1',
+        'number.max': 'Limit maksimal 100',
+    }),
+});
+
+module.exports = { createExpenseSchema, listExpenseQuerySchema };
