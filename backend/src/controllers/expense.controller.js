@@ -1,15 +1,35 @@
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
 const pool = require('../config/db');
 const { success, error } = require('../utils/response');
 const { getExpenseDetail } = require('../services/expense.service');
+const { maxNumber, formatId } = require('../utils/id');
 
-const maxNumber = async (client, table) => {
-    const r = await client.query(
-        `SELECT COALESCE(MAX(CAST(SUBSTRING(id FROM '[0-9]+$') AS INTEGER)), 0) AS max FROM ${table}`
-    );
-    return r.rows[0].max;
+// Simpan foto nota ke disk (nama file dibuat server, bukan dari klien)
+const scanExpense = async (req, res) => {
+    try {
+        // Relatif terhadap folder backend, bukan cwd proses
+        const dir = path.resolve(__dirname, '../../', process.env.UPLOAD_DIR || 'uploads');
+        fs.mkdirSync(dir, { recursive: true });
+
+        const tanggal = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }).replaceAll('-', '');
+        const acak = crypto.randomBytes(4).toString('hex');
+        const lampiran = `nota-${tanggal}-${acak}.${req.detected.ext}`;
+
+        fs.writeFileSync(path.join(dir, lampiran), req.file.buffer);
+
+        // TODO Minggu 3: panggil layanan OCR (FastAPI) di sini
+        return success(
+            res,
+            { lampiran, tipe: req.detected.tipe, ukuran_byte: req.file.size },
+            'Foto nota berhasil diunggah'
+        );
+    } catch (err) {
+        console.error(err);
+        return error(res, 'Terjadi kesalahan pada server', 500);
+    }
 };
-
-const formatId = (prefix, n, pad) => `${prefix}-${String(n).padStart(pad, '0')}`;
 
 const createExpense = async (req, res) => {
     const { tanggal, nama_toko, catatan, lampiran, items } = req.body;
@@ -59,6 +79,10 @@ const createExpense = async (req, res) => {
     } catch (err) {
         await client.query('ROLLBACK');
         if (err.code === '23503') {
+            // Bedakan pelanggaran FK kategori vs akun (user) yang sudah dihapus
+            if (err.constraint === 'pengeluaran_id_user_fkey') {
+                return error(res, 'Akun tidak valid, silakan login ulang', 401);
+            }
             return error(res, 'Kategori tidak valid', 400);
         }
         console.error(err);
@@ -230,6 +254,10 @@ const updateExpense = async (req, res) => {
     } catch (err) {
         await client.query('ROLLBACK');
         if (err.code === '23503') {
+            // Bedakan pelanggaran FK kategori vs akun (user) yang sudah dihapus
+            if (err.constraint === 'pengeluaran_id_user_fkey') {
+                return error(res, 'Akun tidak valid, silakan login ulang', 401);
+            }
             return error(res, 'Kategori tidak valid', 400);
         }
         console.error(err);
@@ -252,6 +280,8 @@ const deleteExpense = async (req, res) => {
         );
         const produkLama = lama.rows.map((r) => r.id_produk);
 
+        const kepala = await client.query('SELECT lampiran FROM pengeluaran WHERE id = $1', [id]);
+
         // detail_pengeluaran ikut terhapus lewat ON DELETE CASCADE
         const hapus = await client.query('DELETE FROM pengeluaran WHERE id = $1', [id]);
         if (hapus.rowCount === 0) {
@@ -264,6 +294,14 @@ const deleteExpense = async (req, res) => {
         }
 
         await client.query('COMMIT');
+
+        // Foto nota ikut dibersihkan supaya tidak menumpuk di uploads/
+        const lampiran = kepala.rows[0] && kepala.rows[0].lampiran;
+        if (lampiran && /^[A-Za-z0-9._-]{1,200}$/.test(lampiran)) {
+            const dir = path.resolve(__dirname, '../../', process.env.UPLOAD_DIR || 'uploads');
+            fs.unlink(path.join(dir, lampiran), () => {});
+        }
+
         return success(res, null, 'Pengeluaran berhasil dihapus');
     } catch (err) {
         await client.query('ROLLBACK');
@@ -274,4 +312,4 @@ const deleteExpense = async (req, res) => {
     }
 };
 
-module.exports = { createExpense, getExpense, listExpenses, updateExpense, deleteExpense };
+module.exports = { createExpense, getExpense, listExpenses, updateExpense, deleteExpense, scanExpense };

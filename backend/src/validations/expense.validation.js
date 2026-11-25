@@ -27,11 +27,11 @@ const itemSchema = Joi.object({
         'any.required': 'Nama barang wajib diisi',
         'string.empty': 'Nama barang wajib diisi',
     }),
-    harga_satuan: Joi.number().integer().min(0).max(2147483647).required().messages({
+    harga_satuan: Joi.number().integer().min(1).max(2147483647).required().messages({
         'any.required': 'Harga satuan wajib diisi',
         'number.base': 'Harga satuan harus berupa angka',
         'number.integer': 'Harga satuan harus bilangan bulat',
-        'number.min': 'Harga satuan tidak boleh negatif',
+        'number.min': 'Harga satuan harus lebih dari 0',
     }),
     jumlah: Joi.number().greater(0).max(99999999).precision(2).required().messages({
         'any.required': 'Jumlah wajib diisi',
@@ -48,7 +48,14 @@ const createExpenseSchema = Joi.object({
     tanggal,
     nama_toko: Joi.string().trim().max(150).allow('', null),
     catatan: Joi.string().trim().max(1000).allow('', null),
-    lampiran: Joi.string().trim().max(500).allow('', null),
+    // Hanya nama file aman (cegah path traversal saat file diakses nanti)
+    lampiran: Joi.string()
+        .trim()
+        .pattern(/^[A-Za-z0-9._-]{1,200}$/)
+        .allow('', null)
+        .messages({
+            'string.pattern.base': 'Nama lampiran tidak valid',
+        }),
     items: Joi.array().items(itemSchema).min(1).required().messages({
         'any.required': 'Item pengeluaran wajib diisi',
         'array.min': 'Minimal ada 1 item pengeluaran',

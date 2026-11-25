@@ -29,5 +29,9 @@ app.use('/api/v1/auth', require('./routes/auth.routes'));
 app.use('/api/v1/profile', require('./routes/profile.routes'));
 app.use('/api/v1/categories', require('./routes/category.routes'));
 app.use('/api/v1/expenses', require('./routes/expense.routes'));
+app.use('/api/v1/users', require('./routes/user.routes'));
+
+app.use(require('./middlewares/notFound'));
+app.use(require('./middlewares/errorHandler'));
 
 module.exports = app;
