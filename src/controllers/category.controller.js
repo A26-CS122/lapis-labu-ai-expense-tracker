@@ -13,4 +13,18 @@ const getCategories = async (req, res) => {
     }
 };
 
-module.exports = { getCategories };
+const getCategory = async (req, res) => {
+    try {
+        const result = await pool.query(
+            'SELECT id, nama_kategori FROM kategori_barang WHERE id = $1',
+            [req.params.id]
+        );
+        if (result.rows.length === 0) return error(res, 'Kategori tidak ditemukan', 404);
+        return success(res, result.rows[0], 'Kategori berhasil diambil');
+    } catch (err) {
+        console.error(err);
+        return error(res, 'Terjadi kesalahan pada server', 500);
+    }
+};
+
+module.exports = { getCategories, getCategory };
