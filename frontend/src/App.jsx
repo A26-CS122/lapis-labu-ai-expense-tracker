@@ -1,18 +1,49 @@
-import { Routes, Route } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
+import { ProtectedRoute, PublicOnlyRoute, RoleRoute } from './components/routing/RouteGuards'
 import PlaceholderPage from './pages/PlaceholderPage'
+import LoginPage from './pages/LoginPage'
+import DashboardPage from './pages/DashboardPage'
+import ReportsPage from './pages/ReportsPage'
+import ExpenseDetailPage from './pages/ExpenseDetailPage'
+import EditExpensePage from './pages/EditExpensePage'
+import ManualInputPage from './pages/ManualInputPage'
+import ScanNotaPage from './pages/ScanNotaPage'
+import ProfilePage from './pages/ProfilePage'
+import UsersPage from './pages/UsersPage'
+import UserFormPage from './pages/UserFormPage'
 
 export default function App() {
   return (
     <Routes>
-      <Route element={<AppLayout />}>
-        <Route index element={<PlaceholderPage title="Beranda" />} />
-        <Route path="manual" element={<PlaceholderPage title="Input Manual" />} />
-        <Route path="pindai" element={<PlaceholderPage title="Pindai Nota" />} />
-        <Route path="laporan" element={<PlaceholderPage title="Laporan" />} />
-        <Route path="pengguna" element={<PlaceholderPage title="Pengguna" />} />
-        <Route path="profil" element={<PlaceholderPage title="Profil" />} />
-        <Route path="*" element={<PlaceholderPage title="Halaman tidak ditemukan" />} />
+      <Route element={<PublicOnlyRoute />}>
+        <Route path="/login" element={<LoginPage />} />
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          {/* Dipakai Admin dan Owner (isi menyesuaikan peran) */}
+          <Route index element={<DashboardPage />} />
+          <Route path="laporan" element={<ReportsPage />} />
+          <Route path="laporan/:id" element={<ExpenseDetailPage />} />
+          <Route path="profil" element={<ProfilePage />} />
+
+          {/* Khusus Admin */}
+          <Route element={<RoleRoute allow={['admin']} />}>
+            <Route path="manual" element={<ManualInputPage />} />
+            <Route path="pindai" element={<ScanNotaPage />} />
+            <Route path="laporan/:id/ubah" element={<EditExpensePage />} />
+          </Route>
+
+          {/* Khusus Owner */}
+          <Route element={<RoleRoute allow={['owner']} />}>
+            <Route path="pengguna" element={<UsersPage />} />
+            <Route path="pengguna/tambah" element={<UserFormPage />} />
+            <Route path="pengguna/:id/ubah" element={<UserFormPage />} />
+          </Route>
+
+          <Route path="*" element={<PlaceholderPage title="Halaman tidak ditemukan" />} />
+        </Route>
       </Route>
     </Routes>
   )

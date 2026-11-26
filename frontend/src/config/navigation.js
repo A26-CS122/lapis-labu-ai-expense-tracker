@@ -1,11 +1,4 @@
-import {
-    House,
-    PencilLine,
-    ScanLine,
-    ChartColumn,
-    User,
-    Users,
-} from 'lucide-react'
+import { House, PencilLine, ScanLine, ChartColumn, User, Users } from 'lucide-react'
 
 export const NAV_ITEMS = {
     admin: [
@@ -26,4 +19,19 @@ export const NAV_ITEMS = {
 export const ROLE_LABEL = {
     admin: 'Admin',
     owner: 'Owner',
+}
+
+// Judul halaman di Top Nav
+export function getPageTitle(pathname, role) {
+    if (pathname === '/manual') return 'Input Manual'
+    if (pathname === '/pindai') return 'Pindai Nota'
+    if (/^\/laporan\/[^/]+\/ubah$/.test(pathname)) return 'Ubah Pengeluaran'
+    if (/^\/laporan\/[^/]+$/.test(pathname)) return 'Detail Pengeluaran'
+    if (pathname === '/pengguna/tambah') return 'Tambah Pengguna'
+    if (/^\/pengguna\/[^/]+\/ubah$/.test(pathname)) return 'Ubah Pengguna'
+
+    const current = NAV_ITEMS[role].find((item) =>
+        item.to === '/' ? pathname === '/' : pathname.startsWith(item.to),
+    )
+    return current ? current.label : 'Halaman'
 }

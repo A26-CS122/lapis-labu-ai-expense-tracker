@@ -1,23 +1,18 @@
 import { Bell } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import { NAV_ITEMS, ROLE_LABEL } from '../../config/navigation'
+import { getPageTitle, ROLE_LABEL } from '../../config/navigation'
 import ThemeToggle from './ThemeToggle'
 
 export default function TopNav() {
     const { role } = useAuth()
     const { pathname } = useLocation()
 
-    const current = NAV_ITEMS[role].find((item) =>
-        item.to === '/' ? pathname === '/' : pathname.startsWith(item.to),
-    )
-    const title = current ? current.label : 'Halaman'
-
     return (
         <header className="sticky top-0 z-20 border-b border-black/5 bg-cream/90 backdrop-blur dark:border-white/10 dark:bg-charcoal/90">
-            <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 lg:px-8">
+            <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 xl:px-8">
                 <div>
-                    <h1 className="text-2xl font-bold leading-tight">{title}</h1>
+                    <h1 className="text-2xl font-bold leading-tight">{getPageTitle(pathname, role)}</h1>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400">
                         Lapis Labu Samarinda / {ROLE_LABEL[role]}
                     </p>

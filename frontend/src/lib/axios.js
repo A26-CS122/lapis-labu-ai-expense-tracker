@@ -1,13 +1,30 @@
 import axios from 'axios'
+import { clearAuth, getStoredAuth } from './storage'
 
-// Satu instance Axios untuk seluruh aplikasi.
-// Base URL mengikuti standar kontrak API tim: /api/v1/...
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL,
     timeout: 15000,
     headers: { 'Content-Type': 'application/json' },
 })
 
-// Interceptor token login ditambahkan nanti setelah fitur login jadi.
+// Sisipkan token login di setiap permintaan
+api.interceptors.request.use((config) => {
+    const token = getStoredAuth()?.token
+    if (token) config.headers.Authorization = `Bearer ${token}`
+    return config
+})
+
+// Token ditolak server: keluar otomatis ke halaman login
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        const isLoginRequest = error.config?.url?.includes('/auth/login')
+        if (error.response?.status === 401 && !isLoginRequest) {
+            clearAuth()
+            window.location.assign('/login')
+        }
+        return Promise.reject(error)
+    },
+)
 
 export default api
