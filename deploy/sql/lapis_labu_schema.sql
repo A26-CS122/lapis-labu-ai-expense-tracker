@@ -7,6 +7,9 @@ DROP TABLE IF EXISTS "user";
 CREATE TABLE "user" (
     id        VARCHAR(50)  PRIMARY KEY,
     nama      VARCHAR(100) NOT NULL,
+    email     VARCHAR(100) NOT NULL UNIQUE,
+    status    VARCHAR(10)  NOT NULL
+              CHECK (status IN ('Aktif', 'Nonaktif')),
     password  VARCHAR(255) NOT NULL,
     role      VARCHAR(10)  NOT NULL
               CHECK (role IN ('Owner', 'Admin'))
