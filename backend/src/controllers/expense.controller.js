@@ -10,6 +10,7 @@ const {
     hapusLampiranJikaYatim,
 } = require('../services/expense.service');
 const { maxNumber, formatId } = require('../utils/id');
+const ai = require('../services/ai.service');
 const waktu = require('../utils/waktu');
 
 // Simpan foto nota ke disk (nama file dibuat server, bukan dari klien)
@@ -37,12 +38,65 @@ const uploadExpense = async (req, res) => {
     }
 };
 
-// Kerangka pindai nota: masih hanya menyimpan foto
+// Pindai nota: simpan foto, baca lewat FastAPI (OCR + klasifikasi), catat ke ai_logs
 const scanExpense = async (req, res) => {
     try {
-        // TODO tahap berikutnya: panggil layanan OCR (FastAPI) dan kembalikan hasil bacaan
-        return success(res, simpanFoto(req), 'Foto nota berhasil diunggah');
+        const foto = simpanFoto(req);
+        const mulai = Date.now();
+
+        let hasil = null;
+        let status = 'success';
+        let pesan = null;
+
+        try {
+            hasil = await ai.scanNota(req.file.buffer, req.detected.tipe);
+        } catch (err) {
+            status = err.status === 'timeout' ? 'timeout' : 'failed';
+            pesan = err.message;
+            console.error('Pindai nota gagal:', err.message);
+        }
+
+        try {
+            await ai.catatLog({
+                idUser: req.user.id,
+                lampiran: foto.lampiran,
+                hasil,
+                status,
+                pesanError: pesan,
+                durasiMs: Date.now() - mulai,
+            });
+        } catch (err) {
+            // Gagal mencatat riwayat tidak boleh membatalkan hasil pindai
+            console.error('Gagal mencatat ai_logs:', err.message);
+        }
+
+        const data = {
+            ...foto,
+            hasil_ai: status === 'success' ? { status, ...hasil } : { status, pesan },
+        };
+
+        return success(
+            res,
+            data,
+            status === 'success'
+                ? 'Nota berhasil dibaca'
+                : 'Foto tersimpan, nota gagal dibaca otomatis. Silakan isi manual.'
+        );
     } catch (err) {
+        console.error(err);
+        return error(res, 'Terjadi kesalahan pada server', 500);
+    }
+};
+
+// Prediksi kategori untuk satu teks barang (dipakai input manual)
+const klasifikasiExpense = async (req, res) => {
+    try {
+        const kategori = await ai.klasifikasi(req.body.teks_barang);
+        return success(res, { kategori_prediksi: kategori }, 'Kategori berhasil diprediksi');
+    } catch (err) {
+        if (err instanceof ai.AiError) {
+            return error(res, err.message, err.status === 'timeout' ? 503 : 502);
+        }
         console.error(err);
         return error(res, 'Terjadi kesalahan pada server', 500);
     }
@@ -519,6 +573,7 @@ module.exports = {
     deleteExpense,
     scanExpense,
     uploadExpense,
+    klasifikasiExpense,
     unduhLampiran,
     ringkasanExpense,
 };

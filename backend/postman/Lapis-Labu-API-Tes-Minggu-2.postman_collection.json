@@ -8330,6 +8330,241 @@
               }
             }
           ]
+        },
+        {
+          "name": "21.1 POST /expenses/klasifikasi teks kosong -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/klasifikasi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "klasifikasi"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"teks_barang\": \"   \"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400',()=>pm.response.to.have.status(400));",
+                  "const j=pm.response.json();",
+                  "pm.test('message',()=>pm.expect(j.message).to.eql('Validasi gagal'));",
+                  "pm.test('errors.teks_barang',()=>pm.expect(j.errors[0].field).to.eql('teks_barang'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21.2 POST /expenses/klasifikasi tanpa token -> 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/klasifikasi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "klasifikasi"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"teks_barang\": \"Terigu\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401',()=>pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21.3 POST /expenses/klasifikasi Owner -> 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/klasifikasi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "klasifikasi"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"teks_barang\": \"Terigu\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403',()=>pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21.4 POST /expenses/scan: foto tersimpan + hasil_ai terdefinisi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/scan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "scan"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "receipt",
+                  "type": "file",
+                  "src": "fixtures/valid.jpg",
+                  "contentType": "image/jpeg"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200',()=>pm.response.to.have.status(200));",
+                  "const j=pm.response.json();",
+                  "pm.test('lampiran ada',()=>pm.expect(j.data.lampiran).to.be.a('string'));",
+                  "pm.test('tidak ada password',()=>pm.expect(JSON.stringify(j)).to.not.include('password'));",
+                  "pm.test('hasil_ai.status sah',()=>pm.expect(['success','failed','timeout']).to.include(j.data.hasil_ai.status));",
+                  "pm.test('hasil_ai selalu objek',()=>pm.expect(j.data.hasil_ai).to.be.an('object'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21.5 POST /expenses/scan Owner -> 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/scan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "scan"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "receipt",
+                  "type": "file",
+                  "src": "fixtures/valid.jpg",
+                  "contentType": "image/jpeg"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403',()=>pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
