@@ -10,7 +10,7 @@ AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 | # | Item | Bukti |
 |---|---|---|
 | 1 | Setup Node + Express | `express ^5.3.0`, `src/app.js` |
-| 2 | Kontrak API | `docs/api-contract.md` v0.3 (naik dari v0.2: bagian 7 Notifikasi, renumber 8/9) |
+| 2 | Kontrak API | `docs/api-contract.md` **v0.4** (v0.3: notifikasi; v0.4: Gen AI + `ai_logs`) |
 | 3 | Konvensi `/api/v1` | 6 router ter-mount: auth, profile, categories, expenses, users, notifications |
 
 ## Minggu 2 — 6/6 ✅
@@ -19,30 +19,30 @@ AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 |---|---|---|
 | 4 | JWT 2 role + bcrypt | `auth.controller.js:27`, bcrypt 10 round |
 | 5 | Middleware role | `authorize(...)` di 6 router |
-| 6 | Validasi Joi tiap endpoint | `validate`: login, expenses POST/PUT, notification settings, profile PUT×2, users POST/PUT/password; `validateQuery`: expenses, users. Endpoint tanpa body (GET/DELETE) tidak perlu schema. |
+| 6 | Validasi Joi tiap endpoint | `validate`: login, expenses POST/PUT, `/klasifikasi`, notification settings, profile PUT×2, users POST/PUT/password; `validateQuery`: expenses, users |
 | 6b | Validasi file foto | `upload.js` 10 MB, 1 file, magic bytes JPG/PNG |
-| 7 | CRUD Pengeluaran | 9 route: list, POST, GET :id, PUT, DELETE, `/upload`, `/scan`, `/summary`, `/lampiran` |
+| 7 | CRUD Pengeluaran | **10 route**: list, POST, GET :id, PUT, DELETE, `/upload`, `/scan`, `/klasifikasi`, `/summary`, `/lampiran` |
 | 8 | CRUD Kategori | DONE (note) — read-only, §9.1: CHECK 4 nilai + UNIQUE + RESTRICT |
 | 9 | CRUD User (Owner) | 6 route, `authorize('Owner')` |
 
-## Minggu 3 — 3/7
+## Minggu 3 — 6/7
 
 | # | Item | Status | Bukti |
 |---|---|---|---|
-| 10 | Rekap + grafik kategori | ✅ | `/summary` (hari/minggu/bulan, grafik 7 hari, kategori teratas) |
-| 11 | Search + filter gabungan | ✅ | `tahun/bulan/minggu/hari/kategori_id/search/dari/sampai` |
-| 12 | Notifikasi Admin | ✅ | baru — GET `/notifications`, PATCH `/read`, PATCH `/settings`, 3 route, dihitung dari data (no tabel). Note: status di memori, restart = reset |
-| 13 | FastAPI Gen AI (OCR/klasifikasi) | ❌ | `grep axios\|fastapi` di `src/` → kosong |
-| 14 | FastAPI DS (prediksi) | ❌ | Belum dikerjakan |
-| 15 | `ai_logs` | ❌ | Tabel ada, `SELECT COUNT(*)` = 0 |
-| 16 | Fallback AI/DS lambat/kuota | ❌ | Belum ada (menunggu 13–14) |
+| 10 | Rekap + grafik kategori | ✅ | `/expenses/summary`: hari/minggu/bulan, grafik 7 hari, kategori teratas |
+| 11 | Search + filter gabungan | ✅ | `search`, `dari`, `sampai`, `tahun`, `bulan`, `minggu`, `hari`, `kategori_id` (semua di-AND) |
+| 12 | Notifikasi Admin | ✅ | `GET /notifications`, `PATCH /read`, `PATCH /settings`; dihitung dari data, tanpa tabel. Note: status di memori, restart = reset |
+| 13 | FastAPI Gen AI (OCR/klasifikasi) | ✅ | `src/services/ai.service.js` → `/api/scan-nota` & `/api/klasifikasi`; dipakai `POST /expenses/scan` dan `POST /expenses/klasifikasi`. Teruji ke stub + jalur gagal; **Gemini asli belum diuji** |
+| 14 | FastAPI DS (prediksi) | ❌ | Branch DS hanya notebook EDA + CSV; tidak ada model/endpoint |
+| 15 | `ai_logs` | ✅ | `catatLog()` menulis `AIL-###`, `id_user`, `lampiran`, `hasil` JSON, `status`, `durasi_ms`. Terbukti terisi saat uji (AIL-001 success, AIL-002 failed), lalu baris uji dihapus → tabel sekarang 0 |
+| 16 | Fallback AI lambat/kuota | ✅ | timeout 30 s (`AbortSignal`), 429/503 → `status='timeout'`, foto tetap tersimpan, respons `200` + `hasil_ai.status` + pesan Indonesia; `/klasifikasi` → `502/503` |
 
 ## Minggu 4 — 2/2 ✅
 
 | # | Item | Bukti |
 |---|---|---|
-| 17 | Uji Postman semua skenario | 409 `pm.test`, folder 00–20; sukses, input salah, tanpa login, lintas role |
-| 18 | Rahasia di `.env` | `.gitignore:2`, `.env` tidak ter-track, `.env.example` nilai kosong |
+| 17 | Uji Postman semua skenario | **420 `pm.test`**, folder 00–21, 197 request, 0 gagal (sukses, input salah, tanpa login, lintas role) |
+| 18 | Rahasia di `.env` | `.gitignore:2`, `.env` tidak ter-track, `.env.example` nilai kosong (`AI_SERVICE_URL`, `AI_TIMEOUT_MS` tanpa rahasia) |
 
 ## Main Quest — 2/2 ✅
 
@@ -51,12 +51,13 @@ AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 | 19 | FE/BE decoupled + networking call | ✅ |
 | 20 | Express + `/api/v1/resource` | ✅ |
 
-## Side Quest — 1/5 (+1)
+## Side Quest — 5/5 ✅
 
 | # | Item | Status |
 |---|---|---|
-| 21 | Gen AI lewat Backend | ❌ |
-| 22 | Riwayat Gen AI di DB | ❌ (`ai_logs` 0) |
+| 21 | Gen AI lewat Backend | ✅ FE → BE → FastAPI, FE tidak memanggil AI langsung |
+| 22 | Riwayat Gen AI di DB | ✅ `ai_logs` ditulis tiap `/scan` |
 | 23 | Validasi Joi | ✅ |
-| 24 | Kegagalan AI/DS ditangani | ❌ |
-| 25 | Kontrak API disepakati | ✅ (v0.3) |
+| 24 | Kegagalan AI/DS ditangani | ✅ Gen AI (502/503 + `hasil_ai.status`, alur manual tetap jalan); DS menyusul saat layanannya ada |
+| 25 | Kontrak API disepakati | ✅ v0.4 |
+
