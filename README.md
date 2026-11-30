@@ -19,7 +19,7 @@ b. **Model AI Pembacaan Nota / OCR (*Fitur Pendukung API Generatif*):**
 
 
 
-## 2. Layanan REST API berbasis **FastAPI** untuk pembacaan nota pembelian (OCR) menggunakan **Gemini API** serta klasifikasi otomatis kategori pengeluaran menggunakan model *Machine Learning* terlatih (`model_klasifikasi_pengeluaran.joblib`).
+## 2. Layanan REST API berbasis **FastAPI** untuk pembacaan nota pembelian (OCR) menggunakan **Gemini API** serta klasifikasi otomatis kategori pengeluaran menggunakan model *LinearSVC* (`model_klasifikasi_pengeluaran.joblib`).
 
 ## A. Cara Menjalankan di Lokal
 
