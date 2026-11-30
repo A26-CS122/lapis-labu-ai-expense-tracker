@@ -15,12 +15,18 @@ const {
     updateExpense,
     deleteExpense,
     scanExpense,
+    uploadExpense,
+    unduhLampiran,
+    ringkasanExpense,
 } = require('../controllers/expense.controller');
 
 router.get('/', authenticate, authorize('Admin', 'Owner'), validateQuery(listExpenseQuerySchema), listExpenses);
 router.post('/', authenticate, authorize('Admin'), validate(createExpenseSchema), createExpense);
-// /scan didaftarkan sebelum /:id agar tidak tertangkap rute dinamis
+// Rute statis didaftarkan sebelum /:id agar tidak tertangkap rute dinamis
+router.get('/summary', authenticate, authorize('Admin', 'Owner'), ringkasanExpense);
+router.post('/upload', authenticate, authorize('Admin'), uploadFoto, validateImage, uploadExpense);
 router.post('/scan', authenticate, authorize('Admin'), uploadFoto, validateImage, scanExpense);
+router.get('/:id/lampiran', authenticate, authorize('Admin', 'Owner'), unduhLampiran);
 router.get('/:id', authenticate, authorize('Admin', 'Owner'), getExpense);
 router.put('/:id', authenticate, authorize('Admin'), validate(createExpenseSchema), updateExpense);
 router.delete('/:id', authenticate, authorize('Admin'), deleteExpense);

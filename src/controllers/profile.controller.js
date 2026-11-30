@@ -5,7 +5,7 @@ const { success, error } = require('../utils/response');
 const getProfile = async (req, res) => {
     try {
         const result = await pool.query(
-            'SELECT id, nama, role FROM "user" WHERE id = $1',
+            'SELECT id, nama, email, role, status FROM "user" WHERE id = $1',
             [req.user.id]
         );
         if (result.rows.length === 0) {
@@ -22,7 +22,7 @@ const updateProfile = async (req, res) => {
     try {
         // Hanya nama yang diubah; id dan role tidak boleh (field lain dibuang stripUnknown)
         const result = await pool.query(
-            'UPDATE "user" SET nama = $1 WHERE id = $2 RETURNING id, nama, role',
+            'UPDATE "user" SET nama = $1 WHERE id = $2 RETURNING id, nama, email, role, status',
             [req.body.nama, req.user.id]
         );
         if (result.rows.length === 0) {

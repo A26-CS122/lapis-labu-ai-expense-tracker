@@ -20,9 +20,40 @@ const password = Joi.string().min(8).max(100).required().messages({
     'string.max': 'Password maksimal 100 karakter',
 });
 
-const createUserSchema = Joi.object({ nama, password, role });
+const email = Joi.string()
+    .trim()
+    .lowercase()
+    .max(100)
+    .email({ tlds: { allow: false } })
+    .required()
+    .messages({
+        'any.required': 'Email wajib diisi',
+        'string.empty': 'Email wajib diisi',
+        'string.max': 'Email maksimal 100 karakter',
+        'string.email': 'Format email tidak valid',
+    });
 
-const updateUserSchema = Joi.object({ nama, role });
+const status = Joi.string().valid('Aktif', 'Nonaktif').default('Aktif').messages({
+    'any.only': 'Status harus Aktif atau Nonaktif',
+    'string.empty': 'Status wajib diisi',
+});
+
+const createUserSchema = Joi.object({ nama, email, password, role, status });
+
+const updateUserSchema = Joi.object({
+    nama,
+    email,
+    role,
+    status: status.required().messages({
+        'any.required': 'Status wajib diisi',
+        'string.empty': 'Status wajib diisi',
+    }),
+    // Opsional: kalau dikirim, password diganti (di-hash di controller)
+    password: Joi.string().min(8).max(100).allow('', null).messages({
+        'string.min': 'Password minimal 8 karakter',
+        'string.max': 'Password maksimal 100 karakter',
+    }),
+});
 
 const resetPasswordSchema = Joi.object({
     password_baru: password.messages({
@@ -33,4 +64,14 @@ const resetPasswordSchema = Joi.object({
     }),
 });
 
-module.exports = { createUserSchema, updateUserSchema, resetPasswordSchema };
+const listUserQuerySchema = Joi.object({
+    q: Joi.string().trim().max(100).allow(''),
+    role: Joi.string().valid('Admin', 'Owner').messages({
+        'any.only': 'Role harus Admin atau Owner',
+    }),
+    status: Joi.string().valid('Aktif', 'Nonaktif').messages({
+        'any.only': 'Status harus Aktif atau Nonaktif',
+    }),
+});
+
+module.exports = { createUserSchema, updateUserSchema, resetPasswordSchema, listUserQuerySchema };
