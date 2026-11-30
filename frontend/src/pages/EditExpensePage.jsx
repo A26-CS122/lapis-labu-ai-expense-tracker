@@ -19,7 +19,7 @@ export default function EditExpensePage() {
     try {
       await expenseService.update(id, { ...values, receipt })
       toast.success('Perubahan berhasil disimpan')
-      navigate(`/laporan/${id}`)
+      navigate('/laporan')
     } catch {
       toast.error('Gagal menyimpan, coba lagi')
     } finally {
@@ -40,12 +40,12 @@ export default function EditExpensePage() {
   return (
     <ExpenseForm
       key={data.id}
+      mode="edit"
       initial={data}
       initialReceipt={data.receipt}
-      submitLabel="Simpan Perubahan"
       submitting={submitting}
       onSubmit={handleSubmit}
-      onCancel={() => navigate(`/laporan/${id}`)}
+      onCancel={() => navigate('/laporan')}
     />
   )
 }

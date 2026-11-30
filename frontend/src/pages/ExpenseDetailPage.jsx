@@ -1,21 +1,21 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Info, Paperclip, Pencil, Trash2 } from 'lucide-react'
+import { CircleAlert, CircleCheck, Download, FileText, Info, Pencil, Trash2, TriangleAlert } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useQuery } from '../hooks/useQuery'
 import { expenseService } from '../services/expenseService'
-import { formatBytes, formatDateLong, formatRupiah } from '../lib/format'
+import { firstName, formatBytes, formatDateLong, formatRupiah } from '../lib/format'
 import Button, { LinkButton } from '../components/ui/Button'
 import { Badge, Card } from '../components/ui/Card'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import { EmptyState, PageLoading } from '../components/ui/Feedback'
 
-function Detail({ label, children }) {
+function Row({ label, children }) {
   return (
-    <div>
-      <p className="text-xs text-neutral-500 dark:text-neutral-400">{label}</p>
-      <div className="mt-0.5 font-semibold">{children}</div>
+    <div className="flex items-center justify-between gap-4 py-2 text-sm">
+      <span className="text-neutral-500 dark:text-neutral-400">{label}</span>
+      <span className="text-right font-semibold">{children}</span>
     </div>
   )
 }
@@ -52,56 +52,157 @@ export default function ExpenseDetailPage() {
     )
   }
 
+  const receipt = data.receipt
+  const extension = receipt ? receipt.name.split('.').pop().toUpperCase() : ''
+  const verified = receipt && data.source === 'Pindai Nota'
+
   return (
-    <div className="mx-auto max-w-xl space-y-4">
-      <LinkButton to="/laporan" variant="secondary" className="w-full">
+    <div className="space-y-4">
+      <LinkButton to="/laporan" variant="secondary" className="w-full px-3 py-2 text-xs md:w-auto">
         ‹ Kembali ke Laporan
       </LinkButton>
 
-      <Card className="space-y-4">
-        <p className="text-xs text-neutral-500 dark:text-neutral-400">{data.id}</p>
-        <p className="border-b-2 border-pumpkin/60 pb-3 text-4xl font-bold">{formatRupiah(data.amount)}</p>
-        <Detail label="Tanggal">{formatDateLong(data.date)}</Detail>
-        <Detail label="Kategori"><Badge>{data.category}</Badge></Detail>
-        <Detail label="Pemasok">{data.merchant}</Detail>
-        <Detail label="Catatan">{data.note || '-'}</Detail>
-        <Detail label="Dicatat oleh">{data.createdBy} · {data.source}</Detail>
-      </Card>
-
-      <Card>
-        <p className="mb-2 text-xs text-neutral-500 dark:text-neutral-400">Nota terlampir</p>
-        {data.receipt ? (
-          <div className="flex items-center gap-3">
-            <Paperclip className="h-5 w-5 text-pumpkin" aria-hidden />
-            <div>
-              <p className="text-sm font-semibold">{data.receipt.name}</p>
-              {data.receipt.size ? (
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">{formatBytes(data.receipt.size)}</p>
-              ) : null}
-            </div>
+      {/* Mobile: satu kolom berurutan. Layar lebar: nota di kolom kanan */}
+      <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
+        <Card className="xl:col-start-1">
+          <div className="flex items-center justify-between">
+            <p className="font-mono text-xs text-neutral-500 dark:text-neutral-400">{data.id}</p>
+            <Badge tone="gray">ID Pengeluaran</Badge>
           </div>
-        ) : (
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">Tidak ada lampiran nota.</p>
-        )}
-      </Card>
+          <p className="mt-2 border-b-2 border-pumpkin/70 pb-3 text-3xl font-bold md:font-mono md:text-4xl">
+            {formatRupiah(data.amount)}
+          </p>
+          <div className="mt-2 divide-y divide-black/5 dark:divide-white/10">
+            <Row label="Tanggal">{formatDateLong(data.date)}</Row>
+            <Row label="Pemasok">{data.merchant}</Row>
+            <Row label="Catatan">{data.note || '-'}</Row>
+            <Row label="Dicatat oleh">{firstName(data.createdBy)}</Row>
+          </div>
+        </Card>
 
-      {role === 'admin' ? (
-        <div className="grid grid-cols-2 gap-3">
-          <LinkButton to={`/laporan/${id}/ubah`} variant="secondary">
-            <Pencil className="h-4 w-4" aria-hidden />
-            Ubah
-          </LinkButton>
-          <Button variant="dangerOutline" onClick={() => setConfirmOpen(true)}>
-            <Trash2 className="h-4 w-4" aria-hidden />
-            Hapus
-          </Button>
+        <Card className="xl:col-start-1">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-semibold">Rincian Barang</h2>
+            <Badge>{data.items.length} barang</Badge>
+          </div>
+          <ul className="divide-y divide-black/5 dark:divide-white/10">
+            {data.items.map((item) => (
+              <li key={item.id} className="flex items-start justify-between gap-4 py-3">
+                <div>
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                    {item.name}
+                    <Badge>{item.category}</Badge>
+                  </p>
+                  <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                    {item.quantity} x {formatRupiah(item.unitPrice)}
+                  </p>
+                </div>
+                <p className="whitespace-nowrap text-sm font-bold">{formatRupiah(item.subtotal)}</p>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <Card className="xl:col-start-2 xl:row-span-3 xl:row-start-1">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-semibold">Nota Terlampir</h2>
+            {verified && (
+              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-leaf/10 px-2.5 py-0.5 text-[11px] font-semibold text-leaf">
+                <CircleCheck className="h-3 w-3" aria-hidden />
+                Terverifikasi
+              </span>
+            )}
+          </div>
+
+          {receipt ? (
+            <>
+              {/* Ringkas (mobile) */}
+              <div className="flex items-center gap-3 rounded-xl bg-[#f6efe3] p-3 dark:bg-white/5 md:hidden">
+                <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-white dark:bg-charcoal-card">
+                  {receipt.preview ? (
+                    <img src={receipt.preview} alt="Foto nota" className="h-full w-full object-cover" />
+                  ) : (
+                    <FileText className="h-6 w-6 text-neutral-400" aria-hidden />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">{receipt.name}</p>
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    {receipt.size ? `${formatBytes(receipt.size)} · ` : ''}Format {extension}
+                  </p>
+                  {receipt.preview && (
+                    <a
+                      href={receipt.preview}
+                      download={receipt.name}
+                      className="mt-1 inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-pumpkin"
+                    >
+                      <Download className="h-3 w-3" aria-hidden />
+                      Lihat / Unduh Nota
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              {/* Lebar (tablet dan desktop) */}
+              <div className="hidden md:block">
+                <div className="grid place-items-center rounded-xl bg-neutral-100 p-3 dark:bg-white/5">
+                  {receipt.preview ? (
+                    <img src={receipt.preview} alt="Foto nota" className="max-h-80 rounded-md object-contain" />
+                  ) : (
+                    <FileText className="h-12 w-12 text-neutral-400" aria-hidden />
+                  )}
+                </div>
+                <p className="mt-3 truncate text-center text-sm font-semibold">{receipt.name}</p>
+                <p className="text-center text-xs text-neutral-500 dark:text-neutral-400">
+                  {receipt.size ? `${formatBytes(receipt.size)} · ` : ''}Format {extension}
+                </p>
+                {receipt.preview && (
+                  <a
+                    href={receipt.preview}
+                    download={receipt.name}
+                    className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-pumpkin/10 px-4 py-3 text-sm font-semibold text-pumpkin transition hover:bg-pumpkin/20"
+                  >
+                    <Download className="h-4 w-4" aria-hidden />
+                    Unduh Nota
+                  </a>
+                )}
+              </div>
+            </>
+          ) : (
+            <p className="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
+              <CircleAlert className="h-4 w-4 shrink-0" aria-hidden />
+              Tidak ada lampiran nota.
+            </p>
+          )}
+        </Card>
+
+        {/* Selalu di bawah Nota Terlampir */}
+        <div className="xl:col-start-1">
+          {role === 'admin' ? (
+            <div className="grid grid-cols-2 gap-3">
+              <LinkButton to={`/laporan/${id}/ubah`} variant="secondary">
+                <Pencil className="h-4 w-4" aria-hidden />
+                <span className="md:hidden">Ubah</span>
+                <span className="hidden md:inline">Ubah Pengeluaran</span>
+              </LinkButton>
+              <Button
+                variant="dangerOutline"
+                className="md:bg-danger/10 md:ring-0 md:hover:bg-danger/15"
+                onClick={() => setConfirmOpen(true)}
+              >
+                <Trash2 className="h-4 w-4" aria-hidden />
+                <span className="md:hidden">Hapus</span>
+                <span className="hidden md:inline">Hapus Pengeluaran</span>
+              </Button>
+            </div>
+          ) : (
+            <p className="flex items-center gap-2 rounded-xl bg-neutral-100 p-3 text-xs text-neutral-600 dark:bg-white/5 dark:text-neutral-300">
+              <Info className="h-4 w-4 shrink-0" aria-hidden />
+              Hanya Admin yang dapat mengubah atau menghapus data.
+            </p>
+          )}
         </div>
-      ) : (
-        <p className="flex items-center gap-2 rounded-xl bg-neutral-100 p-3 text-xs text-neutral-600 dark:bg-white/5 dark:text-neutral-300">
-          <Info className="h-4 w-4 shrink-0" aria-hidden />
-          Hanya Admin yang dapat mengubah atau menghapus data.
-        </p>
-      )}
+      </div>
 
       <ConfirmDialog
         open={confirmOpen}
@@ -110,7 +211,17 @@ export default function ExpenseDetailPage() {
         onConfirm={handleDelete}
         onCancel={() => setConfirmOpen(false)}
       >
-        <p className="text-danger">Data yang dihapus tidak dapat dikembalikan.</p>
+        <div className="space-y-3">
+          <div className="rounded-xl bg-[#f6efe3] p-3 text-xs dark:bg-white/5">
+            <p className="text-neutral-500">{data.id} · {formatDateLong(data.date)}</p>
+            <p className="font-medium">{data.items.length} barang · {data.merchant}</p>
+            <p className="mt-1 text-lg font-bold">{formatRupiah(data.amount)}</p>
+          </div>
+          <p className="flex items-center justify-center gap-1 text-xs text-danger">
+            <TriangleAlert className="h-3.5 w-3.5" aria-hidden />
+            Data yang dihapus tidak dapat dikembalikan.
+          </p>
+        </div>
       </ConfirmDialog>
     </div>
   )
