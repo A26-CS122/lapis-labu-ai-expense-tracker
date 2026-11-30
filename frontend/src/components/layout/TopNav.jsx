@@ -1,33 +1,55 @@
-import { Bell } from 'lucide-react'
-import { useLocation } from 'react-router-dom'
+import { Bell, ChevronLeft } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { useNotifications } from '../../context/NotificationContext'
 import { getPageTitle, ROLE_LABEL } from '../../config/navigation'
 import ThemeToggle from './ThemeToggle'
 
 export default function TopNav() {
     const { role } = useAuth()
+    const { unreadCount } = useNotifications()
     const { pathname } = useLocation()
+    const navigate = useNavigate()
+    const onNotifications = pathname === '/notifikasi'
 
     return (
         <header className="sticky top-0 z-20 border-b border-black/5 bg-cream/90 backdrop-blur dark:border-white/10 dark:bg-charcoal/90">
-            <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 xl:px-8">
-                <div>
-                    <h1 className="text-2xl font-bold leading-tight">{getPageTitle(pathname, role)}</h1>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                        Lapis Labu Samarinda / {ROLE_LABEL[role]}
-                    </p>
+            <div className="flex items-center justify-between px-4 py-3 xl:px-8">
+                <div className="flex items-center gap-3">
+                    {onNotifications && (
+                        <button
+                            type="button"
+                            onClick={() => navigate(-1)}
+                            aria-label="Kembali"
+                            className="grid h-9 w-9 place-items-center rounded-full bg-white shadow-sm ring-1 ring-black/5 dark:bg-charcoal-card dark:ring-white/10"
+                        >
+                            <ChevronLeft className="h-5 w-5" />
+                        </button>
+                    )}
+                    <div>
+                        <h1 className="text-2xl font-bold leading-tight">{getPageTitle(pathname, role)}</h1>
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                            Lapis Labu Samarinda / {ROLE_LABEL[role]}
+                        </p>
+                    </div>
                 </div>
 
                 <div className="flex items-center gap-2">
                     {role === 'admin' && (
-                        <button
-                            type="button"
+                        <Link
+                            to="/notifikasi"
                             aria-label="Notifikasi"
-                            className="relative grid h-10 w-10 place-items-center rounded-full bg-white text-charcoal shadow-sm ring-1 ring-black/5 transition hover:bg-cream dark:bg-charcoal-card dark:text-cream dark:ring-white/10 dark:hover:bg-charcoal"
+                            className={`relative h-10 w-10 place-items-center rounded-full shadow-sm ring-1 transition ${onNotifications ? 'hidden md:grid' : 'grid'
+                                } ${onNotifications
+                                    ? 'bg-pumpkin/10 text-pumpkin ring-pumpkin/40'
+                                    : 'bg-white text-charcoal ring-black/5 hover:bg-cream dark:bg-charcoal-card dark:text-cream dark:ring-white/10 dark:hover:bg-charcoal'
+                                }`}
                         >
                             <Bell className="h-5 w-5" />
-                            <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-pumpkin" />
-                        </button>
+                            {unreadCount > 0 && (
+                                <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-pumpkin" />
+                            )}
+                        </Link>
                     )}
                     <ThemeToggle />
                 </div>

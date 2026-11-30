@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import TopNav from './TopNav'
 import BottomNav from './BottomNav'
+import { ToastViewport } from '../../context/ToastContext'
 
 const STORAGE_KEY = 'sidebar_collapsed'
 
@@ -27,7 +28,8 @@ export default function AppLayout() {
                     }`}
             >
                 <TopNav />
-                <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-4 xl:px-8 xl:pb-10">
+                <main className="w-full max-w-350 px-4 pb-28 pt-4 xl:px-8 xl:pb-10">
+                    <ToastViewport />
                     <Outlet />
                 </main>
             </div>

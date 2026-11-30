@@ -29,9 +29,9 @@ export default function ConfirmDialog({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="dialog-title"
-                className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl dark:bg-charcoal-card"
+                className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl dark:bg-charcoal-card"
             >
-                <div className="mb-3 grid h-11 w-11 place-items-center rounded-full bg-danger/10 text-danger">
+                <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-danger/10 text-danger">
                     <Icon className="h-5 w-5" aria-hidden />
                 </div>
                 <h2 id="dialog-title" className="text-lg font-bold">
