@@ -1,6 +1,6 @@
 # Kontrak API — Lapis Labu (Back-End Express.js)
 
-**Versi 0.3 — Draf, menunggu persetujuan tim FE / Gen AI / Data Science.**
+**Versi 0.4 — Draf, menunggu persetujuan tim FE / Gen AI / Data Science.**
 Disusun dari kode aktual (`backend/src/routes`, `controllers`, `validations`) per 30 Nov 2026. Kalau kode berubah, dokumen ini wajib ikut diperbarui.
 
 Cakupan dokumen: **hanya endpoint yang benar-benar ada di kode sekarang**. Fitur yang belum ada ada di bagian [Belum tersedia](#8-belum-tersedia).
@@ -25,6 +25,15 @@ Cakupan dokumen: **hanya endpoint yang benar-benar ada di kode sekarang**. Fitur
 | Bagian | Perubahan |
 |---|---|
 | Notifikasi | Endpoint baru **`GET /notifications`**, **`PATCH /notifications/read`**, **`PATCH /notifications/settings`** (khusus Admin). Dihitung dari data pengeluaran, tanpa tabel baru. |
+
+## Perubahan dari v0.3
+
+| Bagian | Perubahan |
+|---|---|
+| `POST /expenses/scan` | **Sekarang memanggil FastAPI Gen AI** (`/api/scan-nota`): OCR + klasifikasi kategori. Respons dapat `hasil_ai`. Foto tetap tersimpan walau AI gagal. |
+| `POST /expenses/klasifikasi` | Endpoint baru: prediksi kategori satu teks barang lewat FastAPI `/api/klasifikasi`. |
+| `ai_logs` | Setiap panggilan `/scan` dicatat (id `AIL-###`, status `success`/`failed`/`timeout`, `durasi_ms`, `hasil` JSON). |
+| Env | `AI_SERVICE_URL` (bawaan `http://localhost:8000`), `AI_TIMEOUT_MS` (bawaan 30000). |
 
 ---
 
@@ -346,9 +355,9 @@ Field yang tidak dikenal **dibuang diam-diam** (`stripUnknown`), tidak menghasil
 Role: **Admin** (Owner → `403`, dicek **sebelum** file dibaca).
 Content-Type: `multipart/form-data`.
 
-Dua endpoint, **perilaku dan bentuk respons identik**:
-- `POST /expenses/upload` — unggah murni untuk lampiran input manual.
-- `POST /expenses/scan` — kerangka pindai nota. **Belum ada OCR**; hanya memvalidasi dan menyimpan foto.
+Dua endpoint dengan validasi file sama, **perilaku setelah file tersimpan berbeda**:
+- `POST /expenses/upload` — unggah murni untuk lampiran input manual. Tidak memanggil AI.
+- `POST /expenses/scan` — menyimpan foto **lalu** memanggil FastAPI Gen AI (`/api/scan-nota`) untuk OCR + klasifikasi kategori, dan mencatat hasilnya ke `ai_logs`.
 
 | Field | Tipe | Wajib | Keterangan |
 |---|---|---|---|
@@ -375,7 +384,51 @@ Response `200`:
 ```
 Nama file dibuat server (`nota-YYYYMMDD-<8 hex>.<jpg|png>`, tanggal WITA) dan disimpan di folder `uploads/` (atau `UPLOAD_DIR`). Nama dari klien tidak pernah dipakai.
 
-**`/scan` belum ada OCR.** Response **tidak** berisi nominal, tanggal, atau kategori hasil pembacaan — itu tahap berikutnya. Front-End jangan mengharapkan field tersebut.
+#### Respons `POST /expenses/scan` (ada tambahan `hasil_ai`)
+
+```json
+{
+  "status": "success",
+  "message": "Nota berhasil dibaca",
+  "data": {
+    "lampiran": "nota-20261201-439a25f0.jpg",
+    "tipe": "image/jpeg",
+    "ukuran_byte": 185,
+    "hasil_ai": {
+      "status": "success",
+      "nama_toko": "TOKO BERKAH",
+      "tanggal_nota": "2026-09-15",
+      "subtotal": 41500,
+      "total_nominal": 41500,
+      "kategori_rekomendasi": "Bahan Baku",
+      "items": [
+        { "nama_barang": "Terigu Cakra", "jumlah": 2, "harga_satuan": 12000, "total_harga": 24000, "kategori": "Bahan Baku" }
+      ]
+    }
+  }
+}
+```
+
+Kalau AI gagal, respons **tetap `200`** dan foto tetap tersimpan — Admin lanjut isi manual:
+
+```json
+{
+  "status": "success",
+  "message": "Foto tersimpan, nota gagal dibaca otomatis. Silakan isi manual.",
+  "data": {
+    "lampiran": "nota-20261201-94665ae9.png",
+    "tipe": "image/png",
+    "ukuran_byte": 70,
+    "hasil_ai": { "status": "failed", "pesan": "Layanan AI tidak dapat dihubungi, silakan isi manual" }
+  }
+}
+```
+
+`hasil_ai.status` hanya tiga nilai: `success`, `failed`, `timeout`. Field `items[].kategori` memakai nama kategori (`Bahan Baku`, `Kemasan`, `Operasional`, `Lainnya`) — FE menerjemahkan ke `kategori_id` lewat `GET /categories`.
+
+Batas ukuran berbeda: BE menerima sampai 10 MB, tetapi **FastAPI menolak > 5 MB**. Foto 5–10 MB tersimpan lalu `hasil_ai.status = "failed"` dengan pesan batas 5 MB.
+
+Setiap panggilan `/scan` menulis satu baris `ai_logs` (berhasil maupun gagal). Gagal menulis log tidak membatalkan respons.
 
 Error:
 | Kode | Pesan |
@@ -386,6 +439,24 @@ Error:
 | 413 | `Ukuran foto melebihi batas 10 MB` (angka mengikuti `MAX_UPLOAD_MB`) |
 | 401 | masalah token |
 | 403 | role Owner |
+
+### `POST /expenses/klasifikasi`
+
+Role: **Admin**. Body JSON.
+
+| Field | Tipe | Ketentuan |
+|---|---|---|
+| `teks_barang` | string | wajib, 1–200 karakter |
+
+```json
+{ "status": "success", "message": "Kategori berhasil diprediksi", "data": { "kategori_prediksi": "Kemasan" } }
+```
+
+| Kode | Pesan |
+|---|---|
+| 400 | `Validasi gagal` + `errors[0].field = "teks_barang"` |
+| 502 | `Layanan AI tidak dapat dihubungi, silakan isi manual` |
+| 503 | `Layanan AI tidak merespons, silakan isi manual` |
 
 Catatan: file hasil unggahan **belum tercatat di database**. Alur yang dipakai frontend: unggah lewat `/upload`, lalu kirim nama file yang dikembalikan sebagai `lampiran` pada `POST`/`PUT /expenses`. File yang diunggah tetapi tidak pernah dipakai di pengeluaran akan menumpuk di `uploads/`.
 
@@ -680,15 +751,14 @@ Jangan dipakai / jangan diandalkan dulu. Request ke path ini akan dijawab `404 E
 
 | Fitur | Status |
 |---|---|
-| Integrasi FastAPI Gen AI: OCR nota & klasifikasi kategori otomatis | belum ada (`POST /expenses/scan` baru menyimpan foto) |
 | Integrasi FastAPI Data Science (prediksi/rekomendasi) | belum ada |
-| Pencatatan riwayat ke tabel `ai_logs` | tabel ada di DB, **belum dipakai kode** |
 | Push notification sungguhan + penjadwal harian | belum ada (notifikasi dihitung saat request) |
+| Pencatatan `ai_logs` untuk `/expenses/klasifikasi` | belum (baru `/scan` yang dicatat) |
 | Ekspor PDF | belum ada |
 | Deploy / HTTPS | belum ada |
 | Kolom `sumber_barang` / `source` / `supplierType` | belum ada di skema; field dikirim FE akan dibuang diam-diam (`stripUnknown`) |
 
-Yang **sudah** ada: rekap & ringkasan (`GET /expenses/summary`), `search`, filter `dari/sampai/tahun/bulan/minggu/hari/kategori_id` pada `GET /expenses`, dan notifikasi Admin (`/notifications`).
+Yang **sudah** ada: rekap & ringkasan (`GET /expenses/summary`), `search`, filter `dari/sampai/tahun/bulan/minggu/hari/kategori_id` pada `GET /expenses`, notifikasi Admin (`/notifications`), serta integrasi Gen AI (`/expenses/scan`, `/expenses/klasifikasi`) dengan riwayat `ai_logs`.
 
 ---
 

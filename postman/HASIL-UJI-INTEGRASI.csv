@@ -191,3 +191,8 @@
 20.8,Notifikasi Admin,GET /notifications: reminder hilang saat dimatikan,200; reminderEnabled false; tidak ada item reminder,HTTP 200,LULUS,Back-End,
 20.9,Notifikasi Admin,PATCH /notifications/settings body kosong -> 400,400; message; errors.reminderEnabled,HTTP 400,LULUS,Back-End,
 20.10,Notifikasi Admin,PATCH /notifications/settings nyalakan lagi,200; reminderEnabled true,HTTP 200,LULUS,Back-End,
+21.1,Integrasi AI (scan & klasifikasi),POST /expenses/klasifikasi teks kosong -> 400,400; message; errors.teks_barang,HTTP 400,LULUS,Back-End,
+21.2,Integrasi AI (scan & klasifikasi),POST /expenses/klasifikasi tanpa token -> 401,401,HTTP 401,LULUS,Back-End,
+21.3,Integrasi AI (scan & klasifikasi),POST /expenses/klasifikasi Owner -> 403,403,HTTP 403,LULUS,Back-End,
+21.4,Integrasi AI (scan & klasifikasi),POST /expenses/scan: foto tersimpan + hasil_ai terdefinisi,200; lampiran ada; tidak ada password; hasil_ai.status sah; hasil_ai selalu objek,HTTP 200,LULUS,Back-End,
+21.5,Integrasi AI (scan & klasifikasi),POST /expenses/scan Owner -> 403,403,HTTP 403,LULUS,Back-End,

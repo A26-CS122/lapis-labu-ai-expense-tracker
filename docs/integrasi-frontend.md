@@ -160,6 +160,27 @@ Catatan penting untuk `real`:
 
 ---
 
+## 4a. Hasil pindai nota (`POST /expenses/scan`) — ada penerjemahan
+
+Dipakai `services/scanService.js:24-33` → `pages/ScanNotaPage.jsx` → `pages/ManualInputPage.jsx:19` (`aiFields=['date','merchant','items','total']`).
+
+Respons sekarang: `{ lampiran, tipe, ukuran_byte, hasil_ai }`. Kalau AI gagal, `hasil_ai = { status: 'failed'|'timeout', pesan }` dan foto tetap tersimpan — FE cukup tampilkan `pesan` lalu lanjut form manual.
+
+| FE | BE (`hasil_ai`) | Catatan |
+|---|---|---|
+| `date` | `tanggal_nota` | `YYYY-MM-DD`; bisa string kosong kalau tidak terbaca → pakai `todayISO()` |
+| `merchant` | `nama_toko` | bisa `"Tidak Terbaca"` |
+| `amount` | `total_nominal` | bisa `0` → hitung dari `items[].total_harga` |
+| `category` | `kategori_rekomendasi` | nama kategori, bukan `kategori_id` |
+| `items[].name` | `items[].nama_barang` | |
+| `items[].quantity` | `items[].jumlah` | |
+| `items[].unitPrice` | `items[].harga_satuan` | |
+| `items[].category` | `items[].kategori` | |
+| `receipt.name` | `lampiran` | |
+| `receipt.size` | `ukuran_byte` | |
+
+Prediksi kategori untuk item yang diketik manual: `POST /expenses/klasifikasi` body `{ teks_barang }` → `{ kategori_prediksi }`. Jangan panggil FastAPI langsung dari FE.
+
 ## 5. Ringkasan Beranda (`GET /expenses/summary`)
 
 Dibaca `pages/DashboardPage.jsx:43-102`.
@@ -216,7 +237,7 @@ Buat pengguna: `POST /users` body `{ nama, email, password, role, status? }`; `s
 1. **Nama kategori:** database `Bahan Baku` (B besar), frontend `Bahan baku` (`constants/categories.js:1`). Terjemahkan lewat `GET /categories`.
 2. **`source` / `supplierType`:** belum ada kolomnya. Tunggu keputusan tim; jangan ditampilkan sebagai data tersimpan.
 3. **Lampiran:** selalu lewat `fetch` + blob (header Bearer).
-4. **Scan nota (OCR):** `POST /expenses/scan` sekarang **hanya** menyimpan foto (`services/scanService.js:16-24` mengirim field `receipt`), respons `{ lampiran, tipe, ukuran_byte }` — **bukan** `{ date, merchant, amount, category }` yang diharapkan `pages/ScanNotaPage.jsx`. Perilaku "nota tidak terbaca" belum disepakati — usulan `422`.
+4. **Scan nota (OCR):** sudah tersambung ke FastAPI Gen AI. `POST /expenses/scan` menyimpan foto **dan** mengembalikan `hasil_ai` (`nama_toko`, `tanggal_nota`, `total_nominal`, `kategori_rekomendasi`, `items[]`). FE masih perlu menerjemahkan (bagian 4a). Kalau AI gagal, respons tetap `200` dengan `hasil_ai.status = 'failed'|'timeout'` dan `pesan` — tampilkan sebagai notice, jangan blokir form.
 5. **Logout otomatis:** `401` dari endpoint mana pun (selain login) = sesi tidak sah → logout (`lib/axios.js:20-25`).
 6. **Zona waktu:** semua "hari ini/minggu ini/bulan ini" dihitung server memakai WITA (UTC+8). FE tidak perlu mengirim tanggal hari ini. Minggu = Senin–Minggu di kedua sisi (`lib/format.js:52-55`).
 7. **Kategori read-only:** tidak ada UI tambah/ubah/hapus kategori; hanya 4 kategori tetap.
@@ -251,7 +272,8 @@ Ditemukan saat mencocokkan dokumen dengan kode. **Tidak diubah** (folder fronten
 | 4 | `services/userService.js:80` (`real.list`) | `role`/`status` diteruskan apa adanya; filter FE berhuruf kecil (`'owner'`, `'aktif'`) akan ditolak BE `400`. Perlu kapitalisasi. |
 | 5 | `components/expense/ExpenseForm.jsx` | Tidak mengumpulkan `items`; BE mewajibkan minimal 1 item. `POST/PUT /expenses` akan `400` bila `items` tidak dibentuk dari `amount` + `category`. |
 | 6 | `pages/ExpenseDetailPage.jsx:67` | Membaca `data.category` (tunggal); BE tidak menyediakannya di level atas. Perlu diturunkan dari `items`. |
-| 7 | `services/scanService.js:16-24` | `real.scan` mengembalikan `{ lampiran, tipe, ukuran_byte }`, `ScanNotaPage` mengharapkan `{ date, merchant, amount, category }`. Baru bisa beres saat OCR tersedia. |
+| 7 | `services/scanService.js:24-33` | `real.scan` mengembalikan `{ lampiran, tipe, ukuran_byte, hasil_ai }`; `ScanNotaPage`/`ManualInputPage` mengharapkan `{ date, merchant, amount, category, items }`. Penerjemahan lihat bagian 4a. |
+| 8 | `components/expense/ItemModal.jsx` | Belum memakai `POST /expenses/klasifikasi`; kategori item masih dipilih manual dari dropdown. |
 
 ---
 

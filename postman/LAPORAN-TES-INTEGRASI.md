@@ -7,11 +7,11 @@ Koleksi: `postman/Lapis-Labu-API-Tes-Minggu-2.postman_collection.json` · Enviro
 
 | Hal | Hasil |
 |---|---|
-| Jumlah request | **192** |
-| Jumlah assertion | **409** |
-| Lulus | **409** |
+| Jumlah request | **197** |
+| Jumlah assertion | **420** |
+| Lulus | **420** |
 | Gagal | **0** |
-| Durasi | 20,7 detik |
+| Durasi | 22,1 detik |
 | Data uji bersih | **ya** — `user` 2, `pengeluaran` 6, `produk` 10, `detail_pengeluaran` 10, `ai_logs` 0, `uploads/` 0 file, `ZZ-TEST%` 0 baris |
 | Akun uji | `admin@lapislabu.test` / `admin123` (Admin), `owner@lapislabu.test` / `owner123` (Owner) — password tidak diubah |
 
@@ -26,7 +26,7 @@ npx --yes newman@6 run postman/Lapis-Labu-API-Tes-Minggu-2.postman_collection.js
 rm -f postman/fixtures/*.jpg postman/fixtures/*.png uploads/nota-*   # bersihkan sesudahnya
 ```
 
-Rincian per request: `HASIL-UJI-INTEGRASI.csv` (192 baris, kolom: ID Uji, Fitur, Skenario, Hasil Diharapkan, Hasil Aktual, Status, Penanggung Jawab, Tanggal Uji Ulang).
+Rincian per request: `HASIL-UJI-INTEGRASI.csv` (197 baris, kolom: ID Uji, Fitur, Skenario, Hasil Diharapkan, Hasil Aktual, Status, Penanggung Jawab, Tanggal Uji Ulang).
 
 ## 2. Cakupan per fitur
 
@@ -53,6 +53,7 @@ Rincian per request: `HASIL-UJI-INTEGRASI.csv` (192 baris, kolom: ID Uji, Fitur,
 | 18 | Audit hapus lampiran di disk (satu nota, lampiran bersama, PUT ganti/kosongkan/sama, file hilang, traversal) | 18 |
 | 19 | Tes tambahan B1–B9 (login huruf besar, body lama, nonaktifkan diri, filter status, ringkasan lintas halaman, rekap, summary selisih, 7 hari lalu, kategori teratas) | 25 |
 | 20 | Notifikasi Admin (`GET`, `PATCH /read`, `PATCH /settings`, akses peran, validasi body) | 10 |
+| 21 | Integrasi AI (`/expenses/scan` hasil_ai, `/expenses/klasifikasi`, akses peran, validasi) | 5 |
 
 ## 3. Uji tambahan di luar koleksi (skrip sekali pakai, sudah dihapus)
 
@@ -127,7 +128,7 @@ Semua dijalankan lewat newman (folder `19`, 25 request).
 | B8 | Nota bertanggal 7 hari lalu | **LULUS** — `hari_ini` dan `minggu_ini` tidak berubah, grafik hari terakhir tidak berubah, `bulan_ini` sesuai cakupan tanggal (masih November → ikut) |
 | B9 | Nota 900.000.000 pada KAT-004 bulan ini | **LULUS** — `kategori_teratas` = `KAT-004`; setelah nota dihapus kembali bukan `KAT-004` |
 
-**Hasil newman keseluruhan:** 192 request, 409 assertion, **0 gagal**, 20,7 detik.
+**Hasil newman keseluruhan:** 197 request, 420 assertion, **0 gagal**, 22,1 detik.
 
 ---
 
@@ -206,6 +207,41 @@ Akses `Admin` saja (`Owner` → `403`). Bentuk balikan `{ items, reminderEnabled
 
 ---
 
+## 3e. Tugas E — integrasi Gen AI (FastAPI) + `ai_logs`
+
+**Sumber kontrak:** zip `lapis-labu-ai-expense-tracker-feature-genai` (tim Gen AI), `main.py`:
+
+| Endpoint FastAPI | Dipakai BE |
+|---|---|
+| `POST /api/scan-nota` (multipart `file`) | `POST /expenses/scan` |
+| `POST /api/klasifikasi` (`{teks_barang}`) | `POST /expenses/klasifikasi` |
+
+**File baru:** `src/services/ai.service.js` — `scanNota()`, `klasifikasi()`, `catatLog()`, kelas `AiError`.
+**Diubah:** `src/controllers/expense.controller.js` (`scanExpense`, `klasifikasiExpense`), `src/routes/expense.routes.js` (+1 route), `src/validations/expense.validation.js` (`klasifikasiSchema`), `.env.example` (`AI_SERVICE_URL`, `AI_TIMEOUT_MS`).
+
+**Keputusan desain:**
+- HTTP client memakai **`fetch` bawaan Node 24** — tidak menambah library (aturan "jangan tambah dependency" tetap dipatuhi).
+- Timeout 30 s (`AbortSignal.timeout`); 429/503 dari FastAPI dicatat sebagai `timeout`, error lain `failed`.
+- AI gagal **tidak** menggagalkan pindai: foto tetap tersimpan, respons `200`, `hasil_ai.status = failed|timeout`, Admin lanjut isi manual (alur <90 detik tidak putus).
+- Setiap `/scan` menulis satu baris `ai_logs` (`AIL-###`, `id_user`, `lampiran`, `hasil` JSON, `status`, `pesan_error`, `durasi_ms`). Gagal menulis log tidak membatalkan respons.
+- Batas ukuran BE 10 MB vs FastAPI 5 MB: foto 5–10 MB tetap tersimpan, AI mengembalikan `failed` dengan pesan batas 5 MB.
+
+**Bukti uji — dijalankan, bukan dibaca:**
+
+| Cek | Hasil |
+|---|---|
+| Stub FastAPI (server Node sementara di port 8000, dihapus setelah uji) | `POST /expenses/scan` → `200 "Nota berhasil dibaca"`, `hasil_ai.status=success`, `nama_toko="TOKO STUB"`, 2 item, `kategori_rekomendasi="Bahan Baku"` |
+| `ai_logs` setelah pindai sukses | `AIL-001 | USR-001 | nota-...jpg | success | durasi_ms=294` |
+| `POST /expenses/klasifikasi` `"Plastik kemasan 500gr"` | `200`, `kategori_prediksi="Kemasan"` |
+| `POST /expenses/klasifikasi` `"   "` | `400`, `errors[0].field="teks_barang"` |
+| Stub dimatikan → `POST /expenses/scan` | `200 "Foto tersimpan, nota gagal dibaca otomatis"`, `hasil_ai.status=failed`, `ai_logs AIL-002 status=failed` |
+| Stub dimatikan → `POST /expenses/klasifikasi` | `502 "Layanan AI tidak dapat dihubungi, silakan isi manual"` |
+| Cleanup | `ai_logs` kembali 0 baris, `uploads/` 0 file, `pengeluaran` 6, `user` 2, sisa `ZZ-TEST` 0 |
+
+**TIDAK DIUJI (jujur):** panggilan ke **Gemini asli**. Mesin ini Python 3.14.9 tanpa `scikit-learn`; `requirements.txt` Gen AI mem-pin `scikit-learn==1.6.1` yang belum punya wheel untuk 3.14, dan `GEMINI_API_KEY` tidak tersedia. Yang teruji adalah kontrak HTTP, pemetaan respons, pencatatan `ai_logs`, dan jalur gagal. Uji ke model asli harus dijalankan di mesin dengan Python 3.12 + API key.
+
+---
+
 ## 4. Temuan / bug
 
 Tidak ada bug baru. Tiga temuan Minggu 2 sebelumnya sudah diperbaiki dan diverifikasi ulang:
@@ -252,9 +288,9 @@ Catatan (bukan bug, sudah sesuai spesifikasi):
 | `backend/.env.example` | `MAX_UPLOAD_MB=10`, `CORS_ORIGIN=` |
 | `backend/docs/api-contract.md` | diperbarui ke v0.2 |
 | `backend/docs/integrasi-frontend.md` | **baru** — pemetaan FE ↔ BE untuk Zahra, v0.3 dengan kolom `file:baris` hasil verifikasi kode FE |
-| `backend/postman/Lapis-Labu-API-Tes-Minggu-2.postman_collection.json` | folder `12`–`20` (104 request baru) |
+| `backend/postman/Lapis-Labu-API-Tes-Minggu-2.postman_collection.json` | folder `12`–`21` (109 request baru) |
 | `backend/postman/Lapis-Labu-Tes-Minggu-2.postman_environment.json` | variabel baru (`nonaktifUserId`, `ubahUserId`, `lampiranExpenseId`, `tokoUji`) |
-| `backend/postman/HASIL-UJI-INTEGRASI.csv` | **baru** — 192 baris hasil uji |
+| `backend/postman/HASIL-UJI-INTEGRASI.csv` | **baru** — 197 baris hasil uji |
 | `backend/postman/LAPORAN-TES-INTEGRASI.md` | **baru** — laporan ini |
 
 Tidak ada commit. Tidak ada dependency baru.
@@ -290,9 +326,10 @@ Tidak ada commit. Tidak ada dependency baru.
    - dibuat_oleh objek, lampiran_info, batas foto 10 MB
    - CORS via CORS_ORIGIN, utilitas waktu WITA
    - docs: api-contract v0.2 + integrasi-frontend
-   - postman: koleksi + laporan tes integrasi (192 request, 409 assertion lulus)
+   - postman: koleksi + laporan tes integrasi (197 request, 420 assertion lulus)
    - fix: lampiran yatim saat PUT ganti/kosongkan, lampiran dipakai nota lain tidak dihapus
    - feat: endpoint notifikasi Admin (GET /notifications, PATCH /read, PATCH /settings)
+   - feat: integrasi FastAPI Gen AI (scan OCR + klasifikasi) dan riwayat ai_logs
    ```
 
 ## 7. Risiko, keterbatasan, dan pertanyaan terbuka
@@ -303,6 +340,8 @@ Tidak ada commit. Tidak ada dependency baru.
 - Verifikasi Tugas C memakai salinan frontend dari paket Khai, **bukan** checkout Zahra. Path folder frontend Zahra belum diisi di prompt.
 - `ai_logs` masih kosong; kolom `id_user` NOT NULL + FK RESTRICT sudah diperhitungkan pada pesan 409 hapus pengguna.
 - Status notifikasi (`read`, `reminderEnabled`) disimpan di memori proses: hilang saat server restart, dan tidak dibagi antar instance kalau nanti dijalankan lebih dari satu proses.
+- ID `ai_logs` dihitung dalam satu statement `INSERT..SELECT`; dua pindai yang benar-benar bersamaan bisa menabrak PRIMARY KEY. Naikkan ke advisory lock kalau volume naik (sudah ditandai `ponytail:` di kode).
+- Integrasi AI bergantung pada FastAPI yang harus jalan terpisah (`AI_SERVICE_URL`). Kalau mati, pindai tetap jalan tapi tanpa OCR.
 
 **Pertanyaan terbuka**
 1. Folder frontend Zahra di komputer ini di mana? Verifikasi `file:baris` perlu diulang di checkout aslinya.

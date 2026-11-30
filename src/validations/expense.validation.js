@@ -131,4 +131,13 @@ const listExpenseQuerySchema = Joi.object({
     }),
 });
 
-module.exports = { createExpenseSchema, listExpenseQuerySchema };
+const klasifikasiSchema = Joi.object({
+    teks_barang: Joi.string().trim().min(1).max(200).required().messages({
+        'any.required': 'Teks barang wajib diisi',
+        'string.empty': 'Teks barang tidak boleh kosong',
+        'string.min': 'Teks barang tidak boleh kosong',
+        'string.max': 'Teks barang maksimal 200 karakter',
+    }),
+});
+
+module.exports = { createExpenseSchema, listExpenseQuerySchema, klasifikasiSchema };

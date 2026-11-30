@@ -7,6 +7,7 @@ const { uploadFoto, validateImage } = require('../middlewares/upload');
 const {
     createExpenseSchema,
     listExpenseQuerySchema,
+    klasifikasiSchema,
 } = require('../validations/expense.validation');
 const {
     createExpense,
@@ -16,6 +17,7 @@ const {
     deleteExpense,
     scanExpense,
     uploadExpense,
+    klasifikasiExpense,
     unduhLampiran,
     ringkasanExpense,
 } = require('../controllers/expense.controller');
@@ -26,6 +28,7 @@ router.post('/', authenticate, authorize('Admin'), validate(createExpenseSchema)
 router.get('/summary', authenticate, authorize('Admin', 'Owner'), ringkasanExpense);
 router.post('/upload', authenticate, authorize('Admin'), uploadFoto, validateImage, uploadExpense);
 router.post('/scan', authenticate, authorize('Admin'), uploadFoto, validateImage, scanExpense);
+router.post('/klasifikasi', authenticate, authorize('Admin'), validate(klasifikasiSchema), klasifikasiExpense);
 router.get('/:id/lampiran', authenticate, authorize('Admin', 'Owner'), unduhLampiran);
 router.get('/:id', authenticate, authorize('Admin', 'Owner'), getExpense);
 router.put('/:id', authenticate, authorize('Admin'), validate(createExpenseSchema), updateExpense);
