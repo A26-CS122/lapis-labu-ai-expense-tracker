@@ -16,7 +16,7 @@ const getCategories = async (req, res) => {
 const getCategory = async (req, res) => {
     try {
         const result = await pool.query(
-            'SELECT id, nama_kategori FROM kategori_barang WHERE id = $1',
+            'SELECT id, nama_kategori AS nama FROM kategori_barang WHERE id = $1',
             [req.params.id]
         );
         if (result.rows.length === 0) return error(res, 'Kategori tidak ditemukan', 404);

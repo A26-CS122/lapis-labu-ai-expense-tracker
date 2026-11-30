@@ -2,7 +2,24 @@ const express = require('express');
 const cors = require('cors');
 
 const app = express();
-app.use(cors());
+
+// CORS_ORIGIN: daftar origin dipisah koma. Kosong = izinkan semua (pengembangan lokal).
+const daftarOrigin = (process.env.CORS_ORIGIN || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
+app.use(
+    cors(
+        daftarOrigin.length === 0
+            ? {}
+            : {
+                  origin: daftarOrigin,
+                  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+                  allowedHeaders: ['Authorization', 'Content-Type'],
+              }
+    )
+);
 app.use(express.json());
 
 app.get('/api/v1/health', (req, res) => {
@@ -30,6 +47,7 @@ app.use('/api/v1/profile', require('./routes/profile.routes'));
 app.use('/api/v1/categories', require('./routes/category.routes'));
 app.use('/api/v1/expenses', require('./routes/expense.routes'));
 app.use('/api/v1/users', require('./routes/user.routes'));
+app.use('/api/v1/notifications', require('./routes/notification.routes'));
 
 app.use(require('./middlewares/notFound'));
 app.use(require('./middlewares/errorHandler'));

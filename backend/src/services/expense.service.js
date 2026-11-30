@@ -1,10 +1,60 @@
+const fs = require('fs');
+const path = require('path');
 const pool = require('../config/db');
+
+const POLA_LAMPIRAN = /^[A-Za-z0-9._-]{1,200}$/;
+
+const dirUpload = () => path.resolve(__dirname, '../../', process.env.UPLOAD_DIR || 'uploads');
+
+// Hapus file lampiran HANYA bila namanya aman, path tetap di dalam UPLOAD_DIR,
+// dan tidak ada baris pengeluaran lain yang masih memakai nama file itu.
+// Dipanggil setelah COMMIT; kegagalan hapus file tidak boleh menggagalkan response.
+const hapusLampiranJikaYatim = async (nama) => {
+    if (!nama || !POLA_LAMPIRAN.test(nama)) return false;
+
+    const dipakai = await pool.query('SELECT 1 FROM pengeluaran WHERE lampiran = $1 LIMIT 1', [nama]);
+    if (dipakai.rows.length > 0) return false;
+
+    const dir = dirUpload();
+    const berkas = path.resolve(dir, nama);
+    // Tolak nama seperti '..' atau path yang keluar dari folder upload
+    if (berkas !== path.join(dir, path.basename(nama))) return false;
+
+    try {
+        fs.unlinkSync(berkas);
+        return true;
+    } catch (err) {
+        // ENOENT = file memang sudah tidak ada; selain itu cukup dicatat, bukan error API
+        if (err.code !== 'ENOENT') console.error('Gagal menghapus lampiran:', err.message);
+        return false;
+    }
+};
+
+// Info file lampiran; null bila nama tidak aman, tidak diisi, atau file tidak ada
+const infoLampiran = (nama) => {
+    if (!nama || !POLA_LAMPIRAN.test(nama)) return null;
+    try {
+        const berkas = path.join(dirUpload(), nama);
+        const stat = fs.statSync(berkas);
+        if (!stat.isFile()) return null;
+        return {
+            nama,
+            ukuran_byte: stat.size,
+            format: path.extname(nama).slice(1).toUpperCase(),
+        };
+    } catch (err) {
+        return null;
+    }
+};
 
 const getExpenseDetail = async (id) => {
     const head = await pool.query(
-        `SELECT id, id_user, total_harga, lampiran, catatan, nama_toko,
-            TO_CHAR(tanggal_nota, 'YYYY-MM-DD') AS tanggal
-            FROM pengeluaran WHERE id = $1`,
+        `SELECT p.id, p.id_user, p.total_harga, p.lampiran, p.catatan, p.nama_toko,
+            TO_CHAR(p.tanggal_nota, 'YYYY-MM-DD') AS tanggal,
+            u.nama AS nama_user
+            FROM pengeluaran p
+            LEFT JOIN "user" u ON u.id = p.id_user
+            WHERE p.id = $1`,
         [id]
     );
     if (head.rows.length === 0) return null;
@@ -27,8 +77,9 @@ const getExpenseDetail = async (id) => {
         nama_toko: h.nama_toko,
         total: Number(h.total_harga),
         lampiran: h.lampiran,
+        lampiran_info: infoLampiran(h.lampiran),
         catatan: h.catatan,
-        dibuat_oleh: h.id_user,
+        dibuat_oleh: { id: h.id_user, nama: h.nama_user },
         items: items.rows.map((r) => ({
             id: r.id,
             nama_barang: r.nama_barang,
@@ -41,4 +92,4 @@ const getExpenseDetail = async (id) => {
     };
 };
 
-module.exports = { getExpenseDetail };
+module.exports = { getExpenseDetail, infoLampiran, dirUpload, POLA_LAMPIRAN, hapusLampiranJikaYatim };

@@ -10,7 +10,7 @@ const errorHandler = (err, req, res, next) => {
 
     if (err instanceof multer.MulterError) {
         if (err.code === 'LIMIT_FILE_SIZE') {
-            const batas = Number(process.env.MAX_UPLOAD_MB) || 5;
+            const batas = Number(process.env.MAX_UPLOAD_MB) || 10;
             return error(res, `Ukuran foto melebihi batas ${batas} MB`, 413);
         }
         if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') {

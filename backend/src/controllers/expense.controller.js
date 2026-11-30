@@ -3,28 +3,77 @@ const path = require('path');
 const crypto = require('crypto');
 const pool = require('../config/db');
 const { success, error } = require('../utils/response');
-const { getExpenseDetail } = require('../services/expense.service');
+const {
+    getExpenseDetail,
+    dirUpload,
+    POLA_LAMPIRAN,
+    hapusLampiranJikaYatim,
+} = require('../services/expense.service');
 const { maxNumber, formatId } = require('../utils/id');
+const waktu = require('../utils/waktu');
 
 // Simpan foto nota ke disk (nama file dibuat server, bukan dari klien)
+const simpanFoto = (req) => {
+    // Relatif terhadap folder backend, bukan cwd proses
+    const dir = dirUpload();
+    fs.mkdirSync(dir, { recursive: true });
+
+    const tanggal = waktu.hariIni().replaceAll('-', '');
+    const acak = crypto.randomBytes(4).toString('hex');
+    const lampiran = `nota-${tanggal}-${acak}.${req.detected.ext}`;
+
+    fs.writeFileSync(path.join(dir, lampiran), req.file.buffer);
+
+    return { lampiran, tipe: req.detected.tipe, ukuran_byte: req.file.size };
+};
+
+// Unggah murni untuk lampiran input manual (tanpa OCR)
+const uploadExpense = async (req, res) => {
+    try {
+        return success(res, simpanFoto(req), 'Foto nota berhasil diunggah');
+    } catch (err) {
+        console.error(err);
+        return error(res, 'Terjadi kesalahan pada server', 500);
+    }
+};
+
+// Kerangka pindai nota: masih hanya menyimpan foto
 const scanExpense = async (req, res) => {
     try {
-        // Relatif terhadap folder backend, bukan cwd proses
-        const dir = path.resolve(__dirname, '../../', process.env.UPLOAD_DIR || 'uploads');
-        fs.mkdirSync(dir, { recursive: true });
+        // TODO tahap berikutnya: panggil layanan OCR (FastAPI) dan kembalikan hasil bacaan
+        return success(res, simpanFoto(req), 'Foto nota berhasil diunggah');
+    } catch (err) {
+        console.error(err);
+        return error(res, 'Terjadi kesalahan pada server', 500);
+    }
+};
 
-        const tanggal = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }).replaceAll('-', '');
-        const acak = crypto.randomBytes(4).toString('hex');
-        const lampiran = `nota-${tanggal}-${acak}.${req.detected.ext}`;
+// Unduh/tampilkan file lampiran nota
+const unduhLampiran = async (req, res) => {
+    try {
+        const hasil = await pool.query('SELECT lampiran FROM pengeluaran WHERE id = $1', [req.params.id]);
+        if (hasil.rows.length === 0) return error(res, 'Pengeluaran tidak ditemukan', 404);
 
-        fs.writeFileSync(path.join(dir, lampiran), req.file.buffer);
+        const lampiran = hasil.rows[0].lampiran;
+        if (!lampiran || !POLA_LAMPIRAN.test(lampiran)) {
+            return error(res, 'Lampiran tidak ditemukan', 404);
+        }
 
-        // TODO Minggu 3: panggil layanan OCR (FastAPI) di sini
-        return success(
-            res,
-            { lampiran, tipe: req.detected.tipe, ukuran_byte: req.file.size },
-            'Foto nota berhasil diunggah'
-        );
+        // Path di-resolve lalu dipastikan tetap di dalam folder upload (cegah path traversal)
+        const dir = dirUpload();
+        const berkas = path.resolve(dir, lampiran);
+        if (berkas !== path.join(dir, path.basename(lampiran)) || !fs.existsSync(berkas)) {
+            return error(res, 'Lampiran tidak ditemukan', 404);
+        }
+
+        const ext = path.extname(lampiran).slice(1).toLowerCase();
+        const tipe = ext === 'png' ? 'image/png' : 'image/jpeg';
+        const disposisi = req.query.unduh === '1' ? 'attachment' : 'inline';
+
+        res.setHeader('Content-Type', tipe);
+        res.setHeader('Content-Disposition', `${disposisi}; filename="${lampiran}"`);
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        return fs.createReadStream(berkas).pipe(res);
     } catch (err) {
         console.error(err);
         return error(res, 'Terjadi kesalahan pada server', 500);
@@ -105,7 +154,12 @@ const getExpense = async (req, res) => {
 
 const listExpenses = async (req, res) => {
     try {
-        const { search, tahun, bulan, minggu, hari, kategori_id, page, limit } = req.validatedQuery;
+        const { search, dari, sampai, tahun, bulan, minggu, hari, kategori_id, page, limit } =
+            req.validatedQuery;
+
+        if (dari && sampai && sampai < dari) {
+            return error(res, 'Tanggal akhir tidak boleh sebelum tanggal awal', 400);
+        }
 
         const conditions = [];
         const params = [];
@@ -117,13 +171,15 @@ const listExpenses = async (req, res) => {
         if (search) {
             const kata = `%${search.replace(/[\\%_]/g, '\\$&')}%`;
             add(
-                `(p.nama_toko ILIKE ? OR EXISTS (
+                `(p.nama_toko ILIKE ? OR p.id ILIKE ? OR p.catatan ILIKE ? OR EXISTS (
                    SELECT 1 FROM detail_pengeluaran d
                    JOIN produk pr ON pr.id = d.id_produk
                    WHERE d.id_pengeluaran = p.id AND pr.nama_barang ILIKE ?))`,
                 kata
             );
         }
+        if (dari) add('p.tanggal_nota >= ?::date', dari);
+        if (sampai) add('p.tanggal_nota <= ?::date', sampai);
         if (tahun) add('EXTRACT(YEAR FROM p.tanggal_nota) = ?', tahun);
         if (bulan) add('EXTRACT(MONTH FROM p.tanggal_nota) = ?', bulan);
         if (minggu) add('EXTRACT(WEEK FROM p.tanggal_nota) = ?', minggu);
@@ -146,12 +202,37 @@ const listExpenses = async (req, res) => {
         );
         const totalData = Number(countResult.rows[0].jumlah);
 
+        // Ringkasan & rekap dihitung atas SELURUH hasil terfilter, bukan hanya halaman ini
+        const ringkasanResult = await pool.query(
+            `SELECT COALESCE(SUM(p.total_harga), 0) AS total, COUNT(*) AS jumlah
+             FROM pengeluaran p ${where}`,
+            params
+        );
+        const rekapResult = await pool.query(
+            `SELECT pr.id_kategori AS kategori_id,
+                    k.nama_kategori AS kategori,
+                    SUM(pr.subtotal) AS total
+             FROM pengeluaran p
+             JOIN detail_pengeluaran d ON d.id_pengeluaran = p.id
+             JOIN produk pr ON pr.id = d.id_produk
+             JOIN kategori_barang k ON k.id = pr.id_kategori
+             ${where}
+             GROUP BY pr.id_kategori, k.nama_kategori
+             HAVING SUM(pr.subtotal) > 0
+             ORDER BY pr.id_kategori`,
+            params
+        );
+
         const offset = (page - 1) * limit;
         const dataResult = await pool.query(
             `SELECT p.id,
                     TO_CHAR(p.tanggal_nota, 'YYYY-MM-DD') AS tanggal,
                     p.nama_toko,
                     p.total_harga,
+                    p.id_user,
+                    u.nama AS nama_user,
+                    (SELECT COUNT(*) FROM detail_pengeluaran d
+                      WHERE d.id_pengeluaran = p.id) AS jumlah_barang,
                     ARRAY(
                       SELECT DISTINCT k.nama_kategori
                       FROM detail_pengeluaran d
@@ -161,6 +242,7 @@ const listExpenses = async (req, res) => {
                       ORDER BY k.nama_kategori
                     ) AS kategori
              FROM pengeluaran p
+             LEFT JOIN "user" u ON u.id = p.id_user
              ${where}
              ORDER BY p.tanggal_nota DESC, p.id DESC
              LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
@@ -176,6 +258,17 @@ const listExpenses = async (req, res) => {
                 nama_toko: r.nama_toko,
                 total: Number(r.total_harga),
                 kategori: r.kategori,
+                jumlah_barang: Number(r.jumlah_barang),
+                dibuat_oleh: { id: r.id_user, nama: r.nama_user },
+            })),
+            ringkasan: {
+                total: Number(ringkasanResult.rows[0].total),
+                jumlah_transaksi: Number(ringkasanResult.rows[0].jumlah),
+            },
+            rekap_kategori: rekapResult.rows.map((r) => ({
+                kategori_id: r.kategori_id,
+                kategori: r.kategori,
+                total: Number(r.total),
             })),
             pagination: {
                 page,
@@ -184,6 +277,107 @@ const listExpenses = async (req, res) => {
                 total_page: Math.ceil(totalData / limit),
             },
         });
+    } catch (err) {
+        console.error(err);
+        return error(res, 'Terjadi kesalahan pada server', 500);
+    }
+};
+
+// Ringkasan beranda: total hari ini / minggu ini / bulan ini (WITA), grafik 7 hari, kategori teratas
+const ringkasanExpense = async (req, res) => {
+    try {
+        const hari = waktu.hariIni();
+        const minggu = waktu.rentangMinggu(hari);
+        const bulan = waktu.rentangBulan(hari);
+
+        const totalResult = await pool.query(
+            `SELECT COALESCE(SUM(total_harga) FILTER (WHERE tanggal_nota = $1::date), 0) AS hari_ini,
+                    COALESCE(SUM(total_harga) FILTER (WHERE tanggal_nota BETWEEN $2::date AND $3::date), 0) AS minggu_ini,
+                    COALESCE(SUM(total_harga) FILTER (WHERE tanggal_nota BETWEEN $4::date AND $5::date), 0) AS bulan_ini
+             FROM pengeluaran
+             WHERE tanggal_nota BETWEEN LEAST($1::date, $2::date, $4::date)
+                                    AND GREATEST($1::date, $3::date, $5::date)`,
+            [hari, minggu.dari, minggu.sampai, bulan.dari, bulan.sampai]
+        );
+
+        const tujuh = waktu.tujuhHariTerakhir(hari);
+        const grafikResult = await pool.query(
+            `SELECT TO_CHAR(tanggal_nota, 'YYYY-MM-DD') AS tanggal, SUM(total_harga) AS total
+             FROM pengeluaran
+             WHERE tanggal_nota BETWEEN $1::date AND $2::date
+             GROUP BY tanggal_nota`,
+            [tujuh[0], tujuh[6]]
+        );
+        const petaGrafik = new Map(grafikResult.rows.map((r) => [r.tanggal, Number(r.total)]));
+
+        const kategoriResult = await pool.query(
+            `SELECT pr.id_kategori AS kategori_id,
+                    k.nama_kategori AS kategori,
+                    SUM(pr.subtotal) AS total
+             FROM pengeluaran p
+             JOIN detail_pengeluaran d ON d.id_pengeluaran = p.id
+             JOIN produk pr ON pr.id = d.id_produk
+             JOIN kategori_barang k ON k.id = pr.id_kategori
+             WHERE p.tanggal_nota BETWEEN $1::date AND $2::date
+             GROUP BY pr.id_kategori, k.nama_kategori
+             HAVING SUM(pr.subtotal) > 0
+             ORDER BY SUM(pr.subtotal) DESC, pr.id_kategori
+             LIMIT 1`,
+            [bulan.dari, bulan.sampai]
+        );
+
+        const terbaruResult = await pool.query(
+            `SELECT p.id,
+                    TO_CHAR(p.tanggal_nota, 'YYYY-MM-DD') AS tanggal,
+                    p.nama_toko,
+                    p.total_harga,
+                    p.id_user,
+                    u.nama AS nama_user,
+                    (SELECT COUNT(*) FROM detail_pengeluaran d
+                      WHERE d.id_pengeluaran = p.id) AS jumlah_barang
+             FROM pengeluaran p
+             LEFT JOIN "user" u ON u.id = p.id_user
+             ORDER BY p.tanggal_nota DESC, p.id DESC
+             LIMIT 3`
+        );
+
+        const top = kategoriResult.rows[0];
+
+        return success(
+            res,
+            {
+                periode: {
+                    hari_ini: hari,
+                    minggu_dari: minggu.dari,
+                    minggu_sampai: minggu.sampai,
+                    bulan_dari: bulan.dari,
+                    bulan_sampai: bulan.sampai,
+                    bulan_label: waktu.labelBulan(hari),
+                },
+                total: {
+                    hari_ini: Number(totalResult.rows[0].hari_ini),
+                    minggu_ini: Number(totalResult.rows[0].minggu_ini),
+                    bulan_ini: Number(totalResult.rows[0].bulan_ini),
+                },
+                grafik_7_hari: tujuh.map((tanggal) => ({
+                    tanggal,
+                    hari: waktu.labelHari(tanggal),
+                    total: petaGrafik.get(tanggal) || 0,
+                })),
+                kategori_teratas: top
+                    ? { kategori_id: top.kategori_id, kategori: top.kategori, total: Number(top.total) }
+                    : null,
+                terbaru: terbaruResult.rows.map((r) => ({
+                    id: r.id,
+                    tanggal: r.tanggal,
+                    nama_toko: r.nama_toko,
+                    total: Number(r.total_harga),
+                    jumlah_barang: Number(r.jumlah_barang),
+                    dibuat_oleh: { id: r.id_user, nama: r.nama_user },
+                })),
+            },
+            'Ringkasan pengeluaran berhasil diambil'
+        );
     } catch (err) {
         console.error(err);
         return error(res, 'Terjadi kesalahan pada server', 500);
@@ -200,11 +394,12 @@ const updateExpense = async (req, res) => {
         // Kunci yang sama dengan POST, supaya pembuatan ID tidak bentrok
         await client.query('SELECT pg_advisory_xact_lock(7001)');
 
-        const ada = await client.query('SELECT id FROM pengeluaran WHERE id = $1', [id]);
+        const ada = await client.query('SELECT lampiran FROM pengeluaran WHERE id = $1', [id]);
         if (ada.rows.length === 0) {
             await client.query('ROLLBACK');
             return error(res, 'Pengeluaran tidak ditemukan', 404);
         }
+        const lampiranLama = ada.rows[0].lampiran;
 
         const lama = await client.query(
             'SELECT id_produk FROM detail_pengeluaran WHERE id_pengeluaran = $1',
@@ -248,6 +443,12 @@ const updateExpense = async (req, res) => {
         }
 
         await client.query('COMMIT');
+
+        // Lampiran lama yang diganti/dikosongkan dibersihkan setelah COMMIT,
+        // dan hanya bila tidak dipakai nota lain
+        if (lampiranLama && lampiranLama !== lampiran) {
+            await hapusLampiranJikaYatim(lampiranLama);
+        }
 
         const detail = await getExpenseDetail(id);
         return success(res, detail, 'Pengeluaran berhasil diubah');
@@ -296,11 +497,9 @@ const deleteExpense = async (req, res) => {
         await client.query('COMMIT');
 
         // Foto nota ikut dibersihkan supaya tidak menumpuk di uploads/
-        const lampiran = kepala.rows[0] && kepala.rows[0].lampiran;
-        if (lampiran && /^[A-Za-z0-9._-]{1,200}$/.test(lampiran)) {
-            const dir = path.resolve(__dirname, '../../', process.env.UPLOAD_DIR || 'uploads');
-            fs.unlink(path.join(dir, lampiran), () => {});
-        }
+        // (setelah COMMIT, dan hanya bila tidak dipakai nota lain)
+        const lampiranLama = kepala.rows[0] && kepala.rows[0].lampiran;
+        if (lampiranLama) await hapusLampiranJikaYatim(lampiranLama);
 
         return success(res, null, 'Pengeluaran berhasil dihapus');
     } catch (err) {
@@ -312,4 +511,14 @@ const deleteExpense = async (req, res) => {
     }
 };
 
-module.exports = { createExpense, getExpense, listExpenses, updateExpense, deleteExpense, scanExpense };
+module.exports = {
+    createExpense,
+    getExpense,
+    listExpenses,
+    updateExpense,
+    deleteExpense,
+    scanExpense,
+    uploadExpense,
+    unduhLampiran,
+    ringkasanExpense,
+};

@@ -18,12 +18,17 @@ const authenticate = async (req, res, next) => {
     }
 
     try {
-        // Token masih sah, tapi akunnya bisa sudah dihapus Owner: akses harus ikut dicabut
-        const hasil = await pool.query('SELECT id FROM "user" WHERE id = $1', [payload.id]);
+        // Token masih sah, tapi akun bisa sudah dihapus/dinonaktifkan Owner:
+        // role dan status selalu diambil dari database, bukan dari isi token
+        const hasil = await pool.query('SELECT id, role, status FROM "user" WHERE id = $1', [payload.id]);
         if (hasil.rows.length === 0) {
             return error(res, 'Akun tidak valid, silakan login ulang', 401);
         }
-        req.user = payload;
+        const akun = hasil.rows[0];
+        if (akun.status !== 'Aktif') {
+            return error(res, 'Akun Anda nonaktif, silakan hubungi Owner', 401);
+        }
+        req.user = { id: akun.id, role: akun.role };
         next();
     } catch (err) {
         console.error(err);

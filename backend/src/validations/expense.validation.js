@@ -1,7 +1,7 @@
 const Joi = require('joi');
+const waktu = require('../utils/waktu');
 
-const todayWIB = () =>
-    new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+const todayWIB = () => waktu.hariIni();
 
 const tanggal = Joi.string()
     .pattern(/^\d{4}-\d{2}-\d{2}$/)
@@ -65,6 +65,32 @@ const createExpenseSchema = Joi.object({
 
 const listExpenseQuerySchema = Joi.object({
     search: Joi.string().trim().max(100).allow(''),
+    dari: Joi.string()
+        .pattern(/^\d{4}-\d{2}-\d{2}$/)
+        .custom((value, helpers) => {
+            const d = new Date(`${value}T00:00:00Z`);
+            if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== value) {
+                return helpers.error('any.invalid');
+            }
+            return value;
+        })
+        .messages({
+            'string.pattern.base': 'Format tanggal harus YYYY-MM-DD',
+            'any.invalid': 'Tanggal tidak valid',
+        }),
+    sampai: Joi.string()
+        .pattern(/^\d{4}-\d{2}-\d{2}$/)
+        .custom((value, helpers) => {
+            const d = new Date(`${value}T00:00:00Z`);
+            if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== value) {
+                return helpers.error('any.invalid');
+            }
+            return value;
+        })
+        .messages({
+            'string.pattern.base': 'Format tanggal harus YYYY-MM-DD',
+            'any.invalid': 'Tanggal tidak valid',
+        }),
     tahun: Joi.number().integer().min(2000).max(2100).messages({
         'number.base': 'Tahun harus berupa angka',
         'number.min': 'Tahun tidak valid',
