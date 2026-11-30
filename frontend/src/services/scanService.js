@@ -6,9 +6,16 @@ import { todayISO } from '../lib/format'
 const mock = {
     async scan(file) {
         await delay(1800)
-        // Untuk menguji kondisi gagal: beri nama file yang mengandung kata "buram"
+        // Untuk menguji gagal baca: beri nama file yang mengandung kata "buram"
         if (file.name.toLowerCase().includes('buram')) throw new Error('UNREADABLE')
-        return { date: todayISO(), merchant: 'Toko Bahan Kue', amount: 185000, category: 'Bahan baku' }
+        return {
+            date: todayISO(),
+            merchant: 'Toko Bahan Kue',
+            items: [
+                { name: 'Labu Kuning (5 kg)', category: 'Bahan baku', quantity: 5, unitPrice: 15000 },
+                { name: 'Tepung Terigu (10 kg)', category: 'Bahan baku', quantity: 10, unitPrice: 11000 },
+            ],
+        }
     },
 }
 

@@ -7,8 +7,12 @@ const DAYS_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
 
 const pad = (n) => String(n).padStart(2, '0')
 
+export function formatNumber(value) {
+    return new Intl.NumberFormat('id-ID').format(Number(value) || 0)
+}
+
 export function formatRupiah(value) {
-    return `Rp${new Intl.NumberFormat('id-ID').format(Number(value) || 0)}`
+    return `Rp${formatNumber(value)}`
 }
 
 export function formatBytes(bytes) {
@@ -24,6 +28,10 @@ export function getInitials(name) {
         .slice(0, 2)
         .join('')
         .toUpperCase()
+}
+
+export function firstName(name) {
+    return name.split(' ')[0]
 }
 
 export function toISODate(date) {
@@ -45,6 +53,27 @@ export function addDays(iso, amount) {
     return toISODate(date)
 }
 
+export function currentMonthValue() {
+    return todayISO().slice(0, 7)
+}
+
+// 6 bulan terakhir untuk pilihan bulan di Beranda
+export function getMonthOptions(count = 6) {
+    const now = new Date()
+    return Array.from({ length: count }, (_, i) => {
+        const date = new Date(now.getFullYear(), now.getMonth() - i, 1)
+        return {
+            value: `${date.getFullYear()}-${pad(date.getMonth() + 1)}`,
+            label: `${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}`,
+        }
+    })
+}
+
+export function monthRange(yearMonth) {
+    const [year, month] = yearMonth.split('-').map(Number)
+    return { from: toISODate(new Date(year, month - 1, 1)), to: toISODate(new Date(year, month, 0)) }
+}
+
 // Rentang tanggal untuk tab Harian / Mingguan / Bulanan
 export function getPeriodRange(period, refISO) {
     const ref = parseISODate(refISO)
@@ -54,14 +83,17 @@ export function getPeriodRange(period, refISO) {
         const from = addDays(refISO, -offset)
         return { from, to: addDays(from, 6) }
     }
-    const first = new Date(ref.getFullYear(), ref.getMonth(), 1)
-    const last = new Date(ref.getFullYear(), ref.getMonth() + 1, 0)
-    return { from: toISODate(first), to: toISODate(last) }
+    return monthRange(refISO.slice(0, 7))
 }
 
 export function formatDateShort(iso) {
     const date = parseISODate(iso)
     return `${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}`
+}
+
+export function formatDateMedium(iso) {
+    const date = parseISODate(iso)
+    return `${date.getDate()} ${MONTHS_SHORT[date.getMonth()]} ${date.getFullYear()}`
 }
 
 export function formatDateLong(iso) {
@@ -78,6 +110,7 @@ export function dayLabel(iso) {
     return DAYS_SHORT[parseISODate(iso).getDay()]
 }
 
+// Contoh: 01–30 Nov 2026
 export function formatRange(from, to) {
     if (from === to) return formatDateLong(from)
     const a = parseISODate(from)
@@ -86,4 +119,14 @@ export function formatRange(from, to) {
         return `${pad(a.getDate())}–${pad(b.getDate())} ${MONTHS_SHORT[b.getMonth()]} ${b.getFullYear()}`
     }
     return `${formatDateShort(from)} – ${formatDateLong(to)}`
+}
+
+// Contoh: 9–15 November 2026
+export function formatRangeLong(from, to) {
+    const a = parseISODate(from)
+    const b = parseISODate(to)
+    if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) {
+        return `${a.getDate()}–${b.getDate()} ${MONTHS_LONG[b.getMonth()]} ${b.getFullYear()}`
+    }
+    return `${a.getDate()} ${MONTHS_LONG[a.getMonth()]} – ${b.getDate()} ${MONTHS_LONG[b.getMonth()]} ${b.getFullYear()}`
 }

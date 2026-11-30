@@ -15,10 +15,20 @@ export function validateExpense(values) {
     if (!values.date) errors.date = 'Tanggal wajib diisi'
     else if (values.date > todayISO()) errors.date = 'Tanggal tidak boleh di masa depan'
     if (!values.merchant.trim()) errors.merchant = 'Nama toko wajib diisi'
+    if (!values.items || values.items.length === 0) {
+        errors.items = 'Minimal 1 barang wajib ditambahkan'
+        errors.total = 'Total harga harus lebih dari 0'
+    }
+    return errors
+}
+
+export function validateItem(values) {
+    const errors = {}
+    if (!values.name.trim()) errors.name = 'Nama barang wajib diisi'
     if (!values.category) errors.category = 'Kategori wajib dipilih'
-    const amount = Number(values.amount)
-    if (!values.amount || !Number.isFinite(amount) || amount <= 0) {
-        errors.amount = 'Jumlah harus lebih dari 0'
+    if (!(Number(values.unitPrice) > 0)) errors.unitPrice = 'Harus lebih dari 0'
+    if (!Number.isFinite(values.quantity) || values.quantity <= 0) {
+        errors.quantity = 'Harus lebih dari 0'
     }
     return errors
 }
@@ -31,7 +41,7 @@ export function validateUser(values, { requirePassword }) {
         errors.email = 'Format email tidak valid'
     }
     if (requirePassword && !values.password) {
-        errors.password = 'Kata sandi sementara wajib diisi'
+        errors.password = 'Kata sandi wajib diisi'
     } else if (values.password && values.password.length < 8) {
         errors.password = 'Kata sandi minimal 8 karakter'
     }
