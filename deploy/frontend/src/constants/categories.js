@@ -1,1 +1,0 @@
-export const CATEGORIES = ['Bahan baku', 'Kemasan', 'Operasional', 'Lainnya']
