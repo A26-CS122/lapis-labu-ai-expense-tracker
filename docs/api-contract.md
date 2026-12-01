@@ -1,6 +1,6 @@
 # Kontrak API — Lapis Labu (Back-End Express.js)
 
-**Versi 0.4 — Draf, menunggu persetujuan tim FE / Gen AI / Data Science.**
+**Versi 0.5 — Draf, menunggu persetujuan tim FE / Gen AI / Data Science.**
 Disusun dari kode aktual (`backend/src/routes`, `controllers`, `validations`) per 30 Nov 2026. Kalau kode berubah, dokumen ini wajib ikut diperbarui.
 
 Cakupan dokumen: **hanya endpoint yang benar-benar ada di kode sekarang**. Fitur yang belum ada ada di bagian [Belum tersedia](#8-belum-tersedia).
@@ -34,6 +34,14 @@ Cakupan dokumen: **hanya endpoint yang benar-benar ada di kode sekarang**. Fitur
 | `POST /expenses/klasifikasi` | Endpoint baru: prediksi kategori satu teks barang lewat FastAPI `/api/klasifikasi`. |
 | `ai_logs` | Setiap panggilan `/scan` dicatat (id `AIL-###`, status `success`/`failed`/`timeout`, `durasi_ms`, `hasil` JSON). |
 | Env | `AI_SERVICE_URL` (bawaan `http://localhost:8000`), `AI_TIMEOUT_MS` (bawaan 30000). |
+
+## Perubahan dari v0.4
+
+| Bagian | Perubahan |
+|---|---|
+| `GET /expenses/insights` | Endpoint baru: komposisi kategori + persentase, rata-rata per hari, total per minggu, `rekomendasi` teks, dan blok `prediksi` dari layanan DS. |
+| Integrasi DS | `src/services/ds.service.js` memanggil `POST {DS_SERVICE_URL}/api/prediksi`. Prediksi gagal/lambat **tidak** menggagalkan endpoint: `prediksi.status` = `success`/`failed`/`timeout`/`tidak_dikonfigurasi`/`tidak_ada_data`, dan `rekomendasi` tetap dihitung dari data sendiri. |
+| Env | `DS_SERVICE_URL` (kosong = prediksi tidak dipakai), `DS_TIMEOUT_MS` (bawaan 15000). |
 
 ---
 
@@ -305,6 +313,53 @@ Response `200`:
 - `terbaru` = maksimal 3 nota terbaru (`tanggal_nota` DESC, `id` DESC); bisa array kosong.
 
 Error: `401`, `403`, `500`.
+
+### `GET /expenses/insights`
+Role: **Admin, Owner**. Insight satu bulan + prediksi (dipakai widget "Insight" di FE). Bahan untuk menjawab dua pertanyaan bisnis proyek: kategori terbesar dan hari tersibuk.
+
+| Query | Tipe | Wajib | Ketentuan |
+|---|---|---|---|
+| `bulan` | string | tidak | `YYYY-MM`, bawaan **bulan berjalan (WITA)** |
+
+Response `200`:
+```json
+{
+  "status": "success",
+  "message": "Insight pengeluaran berhasil diambil",
+  "data": {
+    "periode": { "dari": "2026-11-01", "sampai": "2026-11-30", "label": "November 2026", "jumlah_nota": 2 },
+    "kategori": [
+      { "kategori_id": "KAT-001", "kategori": "Bahan Baku", "total": 1398000, "persen": 58.3 }
+    ],
+    "kategori_teratas": { "kategori_id": "KAT-001", "kategori": "Bahan Baku", "total": 1398000, "persen": 58.3 },
+    "hari": [ { "hari": "Sen", "jumlah_hari": 1, "rata_rata": 468000 } ],
+    "hari_termahal": { "hari": "Sen", "jumlah_hari": 1, "rata_rata": 468000 },
+    "mingguan": [ { "dari": "2026-11-23", "sampai": "2026-11-29", "total": 2398000 } ],
+    "rekomendasi": [
+      "Pengeluaran terbesar ada di kategori Bahan Baku (58.3% dari total periode, Rp1.398.000).",
+      "Rata-rata pengeluaran tertinggi jatuh pada hari Sel (Rp1.930.000). Siapkan dana kas sejak hari Sen."
+    ],
+    "prediksi": { "status": "tidak_dikonfigurasi", "pesan": "Layanan prediksi belum dikonfigurasi", "hasil": null }
+  }
+}
+```
+
+- `kategori[].persen` = Σ `subtotal` item kategori ÷ Σ semua kategori × 100, satu desimal.
+- `hari[]` hanya berisi hari yang ada transaksinya; `rata_rata` = Σ total harian ÷ `jumlah_hari` (rata-rata per hari kejadian, bukan per tanggal kalender).
+- `mingguan[]` = total per minggu **Senin–Minggu**, urut menaik.
+- `prediksi.status`: `success` | `failed` | `timeout` | `tidak_dikonfigurasi` (env kosong) | `tidak_ada_data`. `prediksi.hasil` = `{ prediksi_total, satuan, model, metrik }` saat `success`.
+- Endpoint **selalu `200`** selama data terbaca; kegagalan layanan DS hanya mengubah `prediksi.status`. `rekomendasi` tetap berisi hasil hitungan dari data sendiri.
+
+Kontrak yang harus disediakan tim DS — `POST {DS_SERVICE_URL}/api/prediksi`:
+```json
+{ "periode": { "dari": "2026-11-01", "sampai": "2026-11-30" },
+  "harian": [ { "tanggal": "2026-11-25", "total": 468000 } ],
+  "mingguan": [ { "dari": "2026-11-23", "sampai": "2026-11-29", "total": 2398000 } ],
+  "kategori": [ { "kategori_id": "KAT-001", "kategori": "Bahan Baku", "total": 1398000, "persen": 58.3 } ] }
+```
+Balasan yang dibaca BE: `{ "status": "success", "data": { "prediksi_total": 1234567, "satuan": "Rp", "model": "...", "metrik": { } } }`.
+
+Error: `400` (format `bulan` salah), `401`, `403`, `500`.
 
 ### `POST /expenses`
 Role: **Admin** (Owner → `403`).

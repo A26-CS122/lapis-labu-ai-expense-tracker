@@ -140,4 +140,17 @@ const klasifikasiSchema = Joi.object({
     }),
 });
 
-module.exports = { createExpenseSchema, listExpenseQuerySchema, klasifikasiSchema };
+const insightQuerySchema = Joi.object({
+    bulan: Joi.string()
+        .pattern(/^\d{4}-(0[1-9]|1[0-2])$/)
+        .messages({
+            'string.pattern.base': 'Format bulan harus YYYY-MM',
+        }),
+});
+
+module.exports = {
+    createExpenseSchema,
+    listExpenseQuerySchema,
+    klasifikasiSchema,
+    insightQuerySchema,
+};

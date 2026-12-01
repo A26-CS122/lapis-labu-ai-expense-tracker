@@ -8,6 +8,7 @@ const {
     createExpenseSchema,
     listExpenseQuerySchema,
     klasifikasiSchema,
+    insightQuerySchema,
 } = require('../validations/expense.validation');
 const {
     createExpense,
@@ -20,12 +21,14 @@ const {
     klasifikasiExpense,
     unduhLampiran,
     ringkasanExpense,
+    insightExpense,
 } = require('../controllers/expense.controller');
 
 router.get('/', authenticate, authorize('Admin', 'Owner'), validateQuery(listExpenseQuerySchema), listExpenses);
 router.post('/', authenticate, authorize('Admin'), validate(createExpenseSchema), createExpense);
 // Rute statis didaftarkan sebelum /:id agar tidak tertangkap rute dinamis
 router.get('/summary', authenticate, authorize('Admin', 'Owner'), ringkasanExpense);
+router.get('/insights', authenticate, authorize('Admin', 'Owner'), validateQuery(insightQuerySchema), insightExpense);
 router.post('/upload', authenticate, authorize('Admin'), uploadFoto, validateImage, uploadExpense);
 router.post('/scan', authenticate, authorize('Admin'), uploadFoto, validateImage, scanExpense);
 router.post('/klasifikasi', authenticate, authorize('Admin'), validate(klasifikasiSchema), klasifikasiExpense);

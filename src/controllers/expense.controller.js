@@ -11,6 +11,7 @@ const {
 } = require('../services/expense.service');
 const { maxNumber, formatId } = require('../utils/id');
 const ai = require('../services/ai.service');
+const ds = require('../services/ds.service');
 const waktu = require('../utils/waktu');
 
 // Simpan foto nota ke disk (nama file dibuat server, bukan dari klien)
@@ -438,6 +439,155 @@ const ringkasanExpense = async (req, res) => {
     }
 };
 
+const rupiah = (nilai) => `Rp${new Intl.NumberFormat('id-ID').format(Math.round(Number(nilai) || 0))}`;
+
+const persen = (bagian, total) => (total > 0 ? Math.round((bagian / total) * 1000) / 10 : 0);
+
+const URUTAN_HARI = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+// Insight periode: komposisi kategori, rata-rata per hari, tren mingguan, lalu
+// prediksi dari layanan DS bila tersedia. Prediksi gagal TIDAK menggagalkan endpoint.
+const insightExpense = async (req, res) => {
+    try {
+        const bulan = req.query.bulan || waktu.hariIni().slice(0, 7);
+        const rentang = waktu.rentangBulan(`${bulan}-01`);
+
+        const [kategoriResult, harianResult] = await Promise.all([
+            pool.query(
+                `SELECT pr.id_kategori AS kategori_id,
+                        k.nama_kategori AS kategori,
+                        SUM(pr.subtotal) AS total
+                 FROM pengeluaran p
+                 JOIN detail_pengeluaran d ON d.id_pengeluaran = p.id
+                 JOIN produk pr ON pr.id = d.id_produk
+                 JOIN kategori_barang k ON k.id = pr.id_kategori
+                 WHERE p.tanggal_nota BETWEEN $1::date AND $2::date
+                 GROUP BY pr.id_kategori, k.nama_kategori
+                 ORDER BY SUM(pr.subtotal) DESC, pr.id_kategori`,
+                [rentang.dari, rentang.sampai]
+            ),
+            pool.query(
+                `SELECT TO_CHAR(tanggal_nota, 'YYYY-MM-DD') AS tanggal, SUM(total_harga) AS total
+                 FROM pengeluaran
+                 WHERE tanggal_nota BETWEEN $1::date AND $2::date
+                 GROUP BY tanggal_nota
+                 ORDER BY tanggal_nota`,
+                [rentang.dari, rentang.sampai]
+            ),
+        ]);
+
+        const totalKategori = kategoriResult.rows.reduce((n, r) => n + Number(r.total), 0);
+        const kategori = kategoriResult.rows.map((r) => ({
+            kategori_id: r.kategori_id,
+            kategori: r.kategori,
+            total: Number(r.total),
+            persen: persen(Number(r.total), totalKategori),
+        }));
+        const teratas = kategori[0] || null;
+
+        // Satu query harian dipakai untuk dua turunan: rata-rata per hari dan total per minggu
+        const harian = harianResult.rows.map((r) => ({ tanggal: r.tanggal, total: Number(r.total) }));
+
+        const petaMinggu = new Map();
+        const petaHari = new Map();
+        harian.forEach((r) => {
+            const m = waktu.rentangMinggu(r.tanggal);
+            if (!petaMinggu.has(m.dari)) petaMinggu.set(m.dari, { dari: m.dari, sampai: m.sampai, total: 0 });
+            petaMinggu.get(m.dari).total += r.total;
+
+            const label = waktu.labelHari(r.tanggal);
+            if (!petaHari.has(label)) petaHari.set(label, { hari: label, jumlah_hari: 0, total: 0 });
+            const h = petaHari.get(label);
+            h.jumlah_hari += 1;
+            h.total += r.total;
+        });
+
+        const mingguan = [...petaMinggu.values()].sort((a, b) => a.dari.localeCompare(b.dari));
+        const perHari = URUTAN_HARI.filter((h) => petaHari.has(h)).map((h) => {
+            const s = petaHari.get(h);
+            return { hari: h, jumlah_hari: s.jumlah_hari, rata_rata: Math.round(s.total / s.jumlah_hari) };
+        });
+        const hariTermahal = [...perHari].sort((a, b) => b.rata_rata - a.rata_rata)[0] || null;
+
+        let prediksi = null;
+        let prediksiStatus = 'tidak_dikonfigurasi';
+        let prediksiPesan = 'Layanan prediksi belum dikonfigurasi (DS_SERVICE_URL kosong)';
+        if (harian.length > 0) {
+            try {
+                prediksi = await ds.prediksi({
+                    periode: { dari: rentang.dari, sampai: rentang.sampai },
+                    harian,
+                    mingguan,
+                    kategori,
+                });
+                prediksiStatus = 'success';
+                prediksiPesan = null;
+            } catch (err) {
+                prediksiStatus = err.status || 'failed';
+                prediksiPesan = err.message;
+            }
+        } else {
+            prediksiStatus = 'tidak_ada_data';
+            prediksiPesan = 'Belum ada pengeluaran pada periode ini';
+        }
+
+        const rekomendasi = [];
+        if (teratas) {
+            rekomendasi.push(
+                `Pengeluaran terbesar ada di kategori ${teratas.kategori} (${teratas.persen}% dari total periode, ${rupiah(teratas.total)}).`
+            );
+        }
+        if (hariTermahal) {
+            const sebelumnya = URUTAN_HARI[(URUTAN_HARI.indexOf(hariTermahal.hari) + 6) % 7];
+            rekomendasi.push(
+                `Rata-rata pengeluaran tertinggi jatuh pada hari ${hariTermahal.hari} (${rupiah(hariTermahal.rata_rata)}). Siapkan dana kas sejak hari ${sebelumnya}.`
+            );
+        }
+        if (mingguan.length >= 2) {
+            const rataMinggu = mingguan.reduce((n, m) => n + m.total, 0) / mingguan.length;
+            const akhir = mingguan[mingguan.length - 1];
+            const beda = rataMinggu > 0 ? Math.round(((akhir.total - rataMinggu) / rataMinggu) * 1000) / 10 : 0;
+            if (beda > 10) {
+                rekomendasi.push(
+                    `Minggu terakhir (${akhir.dari} s.d. ${akhir.sampai}) ${beda}% di atas rata-rata mingguan. Periksa apakah ada belanja partai besar.`
+                );
+            } else if (beda < -10) {
+                rekomendasi.push(
+                    `Minggu terakhir (${akhir.dari} s.d. ${akhir.sampai}) ${Math.abs(beda)}% di bawah rata-rata mingguan.`
+                );
+            } else {
+                rekomendasi.push('Minggu terakhir masih mendekati rata-rata mingguan, ritme belanja stabil.');
+            }
+        }
+        if (prediksi) {
+            rekomendasi.push(`Perkiraan pengeluaran periode berikutnya ${rupiah(prediksi.prediksi_total)}.`);
+        }
+
+        return success(
+            res,
+            {
+                periode: {
+                    dari: rentang.dari,
+                    sampai: rentang.sampai,
+                    label: waktu.labelBulan(`${bulan}-01`),
+                    jumlah_nota: harian.length,
+                },
+                kategori,
+                kategori_teratas: teratas,
+                hari: perHari,
+                hari_termahal: hariTermahal,
+                mingguan,
+                rekomendasi,
+                prediksi: { status: prediksiStatus, pesan: prediksiPesan, hasil: prediksi },
+            },
+            'Insight pengeluaran berhasil diambil'
+        );
+    } catch (err) {
+        console.error(err);
+        return error(res, 'Terjadi kesalahan pada server', 500);
+    }
+};
+
 const updateExpense = async (req, res) => {
     const { id } = req.params;
     const { tanggal, nama_toko, catatan, lampiran, items } = req.body;
@@ -576,4 +726,5 @@ module.exports = {
     klasifikasiExpense,
     unduhLampiran,
     ringkasanExpense,
+    insightExpense,
 };
