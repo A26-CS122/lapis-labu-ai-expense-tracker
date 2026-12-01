@@ -37,6 +37,13 @@ export default function ScanDesktop({ status, fileError, receipt, onFile, onRevi
 
             <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
                 <div className="space-y-4">
+                    {status === 'done' && <Notice tone="success" title="Nota berhasil dibaca" />}
+                    {status === 'error' && (
+                        <Notice tone="error" title="Nota sulit dibaca">
+                            Coba foto ulang dengan pencahayaan lebih terang, atau isi secara manual.
+                        </Notice>
+                    )}
+
                     <div
                         onDragOver={(e) => {
                             e.preventDefault()
@@ -92,16 +99,10 @@ export default function ScanDesktop({ status, fileError, receipt, onFile, onRevi
                         )}
                     </div>
 
-                    {status === 'done' && <Notice tone="success" title="Nota berhasil dibaca" />}
                     {status === 'error' && (
-                        <>
-                            <Notice tone="error" title="Nota sulit dibaca">
-                                Coba foto ulang dengan pencahayaan lebih terang, atau isi secara manual.
-                            </Notice>
-                            <LinkButton to="/manual" variant="secondary" className="w-full">
-                                Isi Manual
-                            </LinkButton>
-                        </>
+                        <LinkButton to="/manual" variant="secondary" className="w-full">
+                            Isi Manual
+                        </LinkButton>
                     )}
 
                     <Button

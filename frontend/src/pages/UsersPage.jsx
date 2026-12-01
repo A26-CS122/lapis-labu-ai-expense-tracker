@@ -129,7 +129,10 @@ export default function UsersPage() {
               Tambah Pengguna
             </LinkButton>
           </div>
-          <div className="grid gap-3 md:grid-cols-[auto_minmax(0,1fr)_200px_200px]">
+          <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_200px_200px_auto]">
+            {searchInput}
+            {roleSelect}
+            {statusSelect}
             <button
               type="button"
               onClick={applyFilters}
@@ -137,9 +140,6 @@ export default function UsersPage() {
             >
               Terapkan
             </button>
-            {searchInput}
-            {roleSelect}
-            {statusSelect}
           </div>
         </>
       )}

@@ -10,7 +10,7 @@ import { validateImageFile } from '../lib/validators'
 
 export default function ScanNotaPage() {
   const navigate = useNavigate()
-  const isMobile = useMediaQuery('(max-width: 767px)')
+  const isMobile = useMediaQuery('(max-width: 1366px)')
   const [status, setStatus] = useState('idle') // idle | reading | done | error
   const [fileError, setFileError] = useState('')
   const [receipt, setReceipt] = useState(null)

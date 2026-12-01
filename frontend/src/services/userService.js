@@ -8,6 +8,32 @@ const unwrap = (response) => response.data?.data ?? response.data
 const emailTaken = () =>
     Object.assign(new Error('Email sudah digunakan'), { code: 'EMAIL_TAKEN' })
 
+function capitalizeRole(role) {
+    if (!role) return undefined
+    const v = String(role).toLowerCase()
+    if (v === 'owner') return 'Owner'
+    if (v === 'admin') return 'Admin'
+    return role
+}
+
+function capitalizeStatus(status) {
+    if (!status) return undefined
+    const v = String(status).toLowerCase()
+    if (v === 'aktif') return 'Aktif'
+    if (v === 'nonaktif') return 'Nonaktif'
+    return status
+}
+
+function mapUserFromBe(u) {
+    return {
+        id: u.id,
+        name: u.nama ?? u.name ?? '',
+        email: u.email ?? '',
+        role: String(u.role ?? '').toLowerCase(),
+        status: String(u.status ?? '').toLowerCase(),
+    }
+}
+
 const mock = {
     async list({ q, role, status } = {}) {
         await delay(300)
@@ -80,18 +106,50 @@ const mock = {
 }
 
 const real = {
-    async list(params) {
-        return unwrap(await api.get('/users', { params }))
+    async list(params = {}) {
+        const query = {}
+        if (params.q) query.q = params.q
+        if (params.role) query.role = capitalizeRole(params.role)
+        if (params.status) query.status = capitalizeStatus(params.status)
+
+        const res = await api.get('/users', { params: query })
+        const body = res.data ?? {}
+        const rows = Array.isArray(body.data) ? body.data : []
+        return {
+            items: rows.map(mapUserFromBe),
+            total: Number(body.total_pengguna ?? rows.length),
+        }
     },
+
     async get(id) {
-        return unwrap(await api.get(`/users/${id}`))
+        const raw = unwrap(await api.get(`/users/${id}`))
+        return mapUserFromBe(raw)
     },
+
     async create(payload) {
-        return unwrap(await api.post('/users', payload))
+        const body = {
+            nama: payload.name?.trim() ?? payload.nama?.trim(),
+            email: payload.email?.trim(),
+            password: payload.password,
+            role: capitalizeRole(payload.role),
+            ...(payload.status ? { status: capitalizeStatus(payload.status) } : {}),
+        }
+        const raw = unwrap(await api.post('/users', body))
+        return mapUserFromBe(raw)
     },
+
     async update(id, payload) {
-        return unwrap(await api.put(`/users/${id}`, payload))
+        const body = {
+            nama: payload.name?.trim() ?? payload.nama?.trim(),
+            email: payload.email?.trim(),
+            role: capitalizeRole(payload.role),
+            status: capitalizeStatus(payload.status),
+        }
+        if (payload.password) body.password = payload.password
+        const raw = unwrap(await api.put(`/users/${id}`, body))
+        return mapUserFromBe(raw)
     },
+
     async remove(id) {
         await api.delete(`/users/${id}`)
     },

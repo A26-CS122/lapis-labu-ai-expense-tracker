@@ -10,6 +10,150 @@ import {
 
 const unwrap = (response) => response.data?.data ?? response.data
 
+const CATEGORY_ID_BY_BE = {
+    'Bahan Baku': 'KAT-001',
+    Kemasan: 'KAT-002',
+    Operasional: 'KAT-003',
+    Lainnya: 'KAT-004',
+}
+
+const CATEGORY_ID_BY_FE = {
+    'Bahan baku': 'KAT-001',
+    'bahan baku': 'KAT-001',
+    Kemasan: 'KAT-002',
+    kemasan: 'KAT-002',
+    Operasional: 'KAT-003',
+    operasional: 'KAT-003',
+    Lainnya: 'KAT-004',
+    lainnya: 'KAT-004',
+}
+
+const BE_TO_FE_CATEGORY = {
+    'Bahan Baku': 'Bahan baku',
+    Kemasan: 'Kemasan',
+    Operasional: 'Operasional',
+    Lainnya: 'Lainnya',
+}
+
+function toFeCategoryName(name) {
+    if (!name) return 'Lainnya'
+    return BE_TO_FE_CATEGORY[name] ?? name
+}
+
+function toCategoryId(categoryOrId) {
+    if (!categoryOrId) return 'KAT-004'
+    if (String(categoryOrId).startsWith('KAT-')) return categoryOrId
+    return CATEGORY_ID_BY_FE[categoryOrId] ?? CATEGORY_ID_BY_BE[categoryOrId] ?? 'KAT-004'
+}
+
+let cachedCategoryMap = null
+async function resolveCategoryId(categoryInput) {
+    if (!categoryInput) return 'KAT-004'
+    if (String(categoryInput).startsWith('KAT-')) return categoryInput
+    if (!cachedCategoryMap) {
+        try {
+            const res = await api.get('/categories')
+            const list = unwrap(res)
+            if (Array.isArray(list)) {
+                cachedCategoryMap = Object.fromEntries(
+                    list.map((c) => [String(c.nama ?? c.name ?? '').toLowerCase(), c.id]),
+                )
+            }
+        } catch {
+            cachedCategoryMap = null
+        }
+    }
+    const key = String(categoryInput).toLowerCase()
+    return cachedCategoryMap?.[key] ?? toCategoryId(categoryInput)
+}
+
+async function uploadReceiptFile(file) {
+    if (!file) return null
+    const formData = new FormData()
+    formData.append('receipt', file)
+    const res = await api.post('/expenses/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    const payload = unwrap(res)
+    return payload?.lampiran ?? null
+}
+
+async function buildExpenseBody(payload) {
+    let lampiran = payload.lampiran ?? null
+    if (payload.receiptFile) {
+        lampiran = await uploadReceiptFile(payload.receiptFile)
+    } else if (payload.receipt && typeof payload.receipt === 'object') {
+        lampiran = payload.receipt.name ?? lampiran
+    }
+
+    const rawItems = Array.isArray(payload.items) && payload.items.length > 0
+        ? payload.items
+        : [
+            {
+                name: payload.merchant?.trim() || 'Pengeluaran',
+                category: payload.category || 'Lainnya',
+                quantity: 1,
+                unitPrice: Number(payload.amount) || 0,
+            },
+        ]
+
+    const items = await Promise.all(
+        rawItems.map(async (item) => ({
+            nama_barang: String(item.name ?? item.nama_barang ?? '').trim(),
+            harga_satuan: Math.round(Number(item.unitPrice ?? item.harga_satuan ?? 0)),
+            jumlah: Number(item.quantity ?? item.jumlah ?? 1),
+            kategori_id: await resolveCategoryId(item.category_id ?? item.category ?? item.kategori),
+        })),
+    )
+
+    return {
+        tanggal: payload.date ?? payload.tanggal,
+        nama_toko: payload.merchant ?? payload.nama_toko ?? '',
+        catatan: payload.note ?? payload.catatan ?? '',
+        lampiran,
+        items,
+    }
+}
+
+function mapDetailResponse(raw) {
+    const d = raw?.data ?? raw ?? {}
+    const mappedItems = (d.items ?? []).map((item, idx) => {
+        const categoryFe = toFeCategoryName(item.kategori ?? item.category)
+        const quantity = Number(item.jumlah ?? item.quantity ?? 1)
+        const unitPrice = Number(item.harga_satuan ?? item.unitPrice ?? 0)
+        const subtotal = Number(item.subtotal ?? calcSubtotal(quantity, unitPrice))
+        return {
+            id: item.id ?? `item-${idx}`,
+            name: item.nama_barang ?? item.name ?? '',
+            category: categoryFe,
+            categoryId: item.kategori_id ?? toCategoryId(categoryFe),
+            quantity,
+            unitPrice,
+            subtotal,
+        }
+    })
+
+    const topItem = [...mappedItems].sort((a, b) => b.subtotal - a.subtotal)[0]
+    const receipt = d.lampiran_info
+        ? { name: d.lampiran_info.nama, size: d.lampiran_info.ukuran_byte, format: d.lampiran_info.format }
+        : d.lampiran
+            ? { name: d.lampiran, size: 0 }
+            : null
+
+    return {
+        id: d.id,
+        date: d.tanggal ?? d.date ?? '',
+        merchant: d.nama_toko ?? d.merchant ?? '',
+        note: d.catatan ?? d.note ?? '',
+        amount: Number(d.total ?? d.amount ?? calcTotal(mappedItems)),
+        createdBy: d.dibuat_oleh?.nama ?? d.createdBy ?? '',
+        createdById: d.dibuat_oleh?.id ?? null,
+        category: topItem?.category ?? '',
+        receipt,
+        items: mappedItems,
+    }
+}
+
 const sortExpenses = (list) =>
     [...list].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
 
@@ -19,7 +163,6 @@ function matchesKeyword(expense, keyword) {
     return text.join(' ').toLowerCase().includes(keyword)
 }
 
-// Jumlah yang ditampilkan di tabel: total transaksi, atau subtotal kategori bila difilter kategori
 function toRow(expense, category) {
     const relevant = category ? expense.items.filter((item) => item.category === category) : expense.items
     return {
@@ -184,23 +327,123 @@ const mock = {
 }
 
 const real = {
-    async list(params) {
-        return unwrap(await api.get('/expenses', { params }))
+    async list(params = {}) {
+        const query = {}
+        if (params.from) query.dari = params.from
+        if (params.to) query.sampai = params.to
+        if (params.q) query.search = params.q
+        if (params.year) query.tahun = params.year
+        if (params.month) query.bulan = params.month
+        if (params.week) query.minggu = params.week
+        if (params.day) query.hari = params.day
+        if (params.category) query.kategori_id = await resolveCategoryId(params.category)
+        if (params.kategori_id) query.kategori_id = params.kategori_id
+        if (params.page) query.page = params.page
+        if (params.pageSize) query.limit = params.pageSize
+
+        const res = await api.get('/expenses', { params: query })
+        const body = res.data ?? {}
+        const rows = Array.isArray(body.data) ? body.data : []
+        const pagination = body.pagination ?? {}
+        const ringkasan = body.ringkasan ?? {}
+        const rekap = Array.isArray(body.rekap_kategori) ? body.rekap_kategori : []
+
+        const items = rows.map((row) => ({
+            id: row.id,
+            date: row.tanggal,
+            merchant: row.nama_toko,
+            amount: Number(row.total ?? 0),
+            displayAmount: Number(row.total ?? 0),
+            itemCount: Number(row.jumlah_barang ?? 0),
+            createdBy: row.dibuat_oleh?.nama ?? '',
+            createdById: row.dibuat_oleh?.id ?? null,
+            category: Array.isArray(row.kategori) ? row.kategori.map(toFeCategoryName) : [],
+        }))
+
+        const total = Number(pagination.total_data ?? items.length)
+        const totalAmount = Number(ringkasan.total ?? 0)
+        const totalTransactions = Number(ringkasan.jumlah_transaksi ?? total)
+
+        return {
+            items,
+            total,
+            totalAmount,
+            totalTransactions,
+            averageAmount: totalTransactions ? Math.round(totalAmount / totalTransactions) : 0,
+            byCategory: rekap.map((c) => ({
+                category: toFeCategoryName(c.kategori),
+                categoryId: c.kategori_id,
+                amount: Number(c.total ?? 0),
+            })),
+            page: Number(pagination.page ?? 1),
+            pageSize: Number(pagination.limit ?? params.pageSize ?? 10),
+            totalPages: Number(pagination.total_page ?? 1),
+        }
     },
+
     async get(id) {
-        return unwrap(await api.get(`/expenses/${id}`))
+        const res = await api.get(`/expenses/${id}`)
+        return mapDetailResponse(res.data)
     },
+
     async create(payload) {
-        return unwrap(await api.post('/expenses', payload))
+        const body = await buildExpenseBody(payload)
+        const res = await api.post('/expenses', body)
+        return mapDetailResponse(res.data)
     },
+
     async update(id, payload) {
-        return unwrap(await api.put(`/expenses/${id}`, payload))
+        const body = await buildExpenseBody(payload)
+        const res = await api.put(`/expenses/${id}`, body)
+        return mapDetailResponse(res.data)
     },
+
     async remove(id) {
         await api.delete(`/expenses/${id}`)
     },
+
     async summary(month) {
-        return unwrap(await api.get('/expenses/summary', { params: { month } }))
+        const res = await api.get('/expenses/summary', { params: month ? { month } : {} })
+        const d = unwrap(res) ?? {}
+        const periode = d.periode ?? {}
+        const total = d.total ?? {}
+        const grafik = Array.isArray(d.grafik_7_hari) ? d.grafik_7_hari : []
+        const top = d.kategori_teratas
+        const terbaru = Array.isArray(d.terbaru) ? d.terbaru : []
+
+        return {
+            month: month || currentMonthValue(),
+            monthLabel: periode.bulan_label ?? '',
+            monthTotal: Number(total.bulan_ini ?? 0),
+            monthCount: terbaru.length,
+            todayTotal: Number(total.hari_ini ?? 0),
+            weekTotal: Number(total.minggu_ini ?? 0),
+            weekRange: {
+                from: periode.minggu_dari ?? todayISO(),
+                to: periode.minggu_sampai ?? todayISO(),
+            },
+            chart: grafik.map((g) => ({
+                date: g.tanggal,
+                label: g.hari,
+                amount: Number(g.total ?? 0),
+            })),
+            topCategory: top
+                ? {
+                    category: toFeCategoryName(top.kategori),
+                    categoryId: top.kategori_id,
+                    amount: Number(top.total ?? 0),
+                }
+                : null,
+            recent: terbaru.map((r) => ({
+                id: r.id,
+                date: r.tanggal,
+                merchant: r.nama_toko,
+                amount: Number(r.total ?? 0),
+                itemCount: Number(r.jumlah_barang ?? 0),
+                createdBy: r.dibuat_oleh?.nama ?? '',
+                isNew: false,
+            })),
+        }
     },
 }
 

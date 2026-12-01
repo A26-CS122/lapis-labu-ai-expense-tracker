@@ -17,12 +17,23 @@ function StatCard({ label, value }) {
   return (
     <Card className="border-b-4 border-pumpkin/70 p-4">
       <p className="text-xs text-neutral-500 dark:text-neutral-400">{label}</p>
-      <p className="mt-1 text-xl font-bold sm:text-2xl">{value}</p>
+      <p className="mt-1 whitespace-nowrap text-xl font-bold md:text-lg lg:text-2xl">{value}</p>
     </Card>
   )
 }
 
 function WeekChart({ data }) {
+  if (!data || data.length === 0) {
+    return (
+      <div className="mt-4">
+        <EmptyState
+          title="Belum ada data grafik"
+          description="Grafik mingguan akan muncul saat transaksi tercatat."
+        />
+      </div>
+    )
+  }
+
   const max = Math.max(...data.map((day) => day.amount), 1)
   const peak = data.reduce((best, day) => (day.amount > best.amount ? day : best), data[0])
 
@@ -41,7 +52,7 @@ function WeekChart({ data }) {
               <div key={day.date} className="flex h-full flex-1 items-end justify-center">
                 <div
                   title={formatRupiah(day.amount)}
-                  className={`w-full max-w-12 rounded-t-md ${isPeak ? 'bg-leaf' : 'bg-pumpkin'}`}
+                  className={`w-full max-w-12 rounded-t-md transition-all duration-300 ${isPeak ? 'bg-leaf' : 'bg-pumpkin'}`}
                   style={{ height: `${Math.max((day.amount / max) * 100, 3)}%` }}
                 />
               </div>
@@ -55,7 +66,7 @@ function WeekChart({ data }) {
           return (
             <span
               key={day.date}
-              className={`flex-1 text-center text-[11px] ${isPeak ? 'font-bold text-leaf' : 'text-neutral-500 dark:text-neutral-400'
+              className={`flex-1 text-center text-[11px] transition-colors duration-200 ${isPeak ? 'font-bold text-leaf' : 'text-neutral-500 dark:text-neutral-400'
                 }`}
             >
               {day.label}
@@ -77,7 +88,14 @@ export default function DashboardPage() {
   if (!data && error) return <ErrorState onRetry={reload} />
 
   return (
-    <div className={loading ? 'space-y-4 opacity-60 transition-opacity' : 'space-y-4'}>
+    <div
+      aria-busy={loading}
+      className={
+        loading
+          ? 'pointer-events-none space-y-4 opacity-60 transition-opacity duration-200'
+          : 'space-y-4 opacity-100 transition-opacity duration-200'
+      }
+    >
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-semibold">Ringkasan Pengeluaran</h2>
         <div className="hidden w-44 md:block">
@@ -132,7 +150,7 @@ export default function DashboardPage() {
           <WeekChart data={data.chart} />
         </Card>
 
-        <div className="flex flex-col rounded-2xl border border-leaf/30 bg-leaf/10 p-5">
+        <div className="flex flex-col rounded-2xl border border-leaf/30 bg-leaf/10 p-4 sm:p-5">
           <h2 className="flex items-center gap-2 font-semibold text-leaf">
             <Lightbulb className="h-4 w-4" aria-hidden />
             Rekomendasi
@@ -142,13 +160,13 @@ export default function DashboardPage() {
               <p className="mt-3 hidden font-bold md:block">
                 {data.topCategory.category}: {formatRupiah(data.topCategory.amount)}
               </p>
-              <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300 md:mt-1">
+              <p className="mt-1.5 text-[11px] leading-[1.35] text-neutral-600 dark:text-neutral-300 sm:mt-2 sm:text-sm sm:leading-normal md:mt-1">
                 Biaya {data.topCategory.category.toLowerCase()} paling besar. Bandingkan harga pemasok
                 sebelum belanja berikutnya.
               </p>
             </>
           ) : (
-            <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
+            <p className="mt-1.5 text-[11px] leading-[1.35] text-neutral-600 dark:text-neutral-300 sm:mt-2 sm:text-sm sm:leading-normal">
               Belum ada pengeluaran pada bulan ini.
             </p>
           )}
@@ -164,12 +182,18 @@ export default function DashboardPage() {
       <Card>
         <h2 className="mb-2 hidden font-semibold md:block">Pengeluaran Terbaru</h2>
         {data.recent.length === 0 ? (
-          <EmptyState title="Belum ada pengeluaran" />
+          <EmptyState
+            title="Belum ada pengeluaran"
+            description="Catat pengeluaran pertama pada periode ini agar muncul di sini."
+          />
         ) : (
           <ul className="divide-y divide-black/5 dark:divide-white/10">
             {data.recent.map((item) => (
               <li key={item.id}>
-                <Link to={`/laporan/${item.id}`} className="flex items-center gap-2 py-3 text-sm">
+                <Link
+                  to={`/laporan/${item.id}`}
+                  className="flex items-center gap-2 rounded-lg py-3 text-sm transition hover:bg-black/5 dark:hover:bg-white/5"
+                >
                   <span className="shrink-0 whitespace-nowrap text-neutral-500 dark:text-neutral-400 md:hidden">
                     {formatDateShort(item.date)}
                   </span>

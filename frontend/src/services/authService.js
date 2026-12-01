@@ -20,11 +20,18 @@ const mock = {
 
 const real = {
     async login({ email, password }) {
-        const response = await api.post('/auth/login', { email, password })
+        const response = await api.post('/auth/login', { email: email.trim(), password })
         const payload = response.data?.data ?? response.data
+        const rawUser = payload.user ?? {}
         return {
             token: payload.token,
-            user: { ...payload.user, role: String(payload.user.role).toLowerCase() },
+            user: {
+                id: rawUser.id,
+                name: rawUser.nama ?? rawUser.name ?? '',
+                email: rawUser.email ?? '',
+                role: String(rawUser.role ?? '').toLowerCase(),
+                status: String(rawUser.status ?? '').toLowerCase(),
+            },
         }
     },
 }

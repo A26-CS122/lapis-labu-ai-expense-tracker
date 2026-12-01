@@ -16,7 +16,6 @@ function getErrorMessage(error) {
     return 'Gagal masuk, coba lagi'
 }
 
-/* Ikon Labu Lucu untuk Dekorasi Desktop */
 function CutePumpkin({ className = 'w-10 h-10' }) {
     return (
         <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
@@ -50,22 +49,21 @@ function CutePumpkin({ className = 'w-10 h-10' }) {
     )
 }
 
-/* Header Gelombang Lembut Khusus Mobile & Tablet (sampai iPad Pro 13) */
 function MobileWavePhotoHeader() {
     return (
-        <div className="relative h-[32vh] min-h-60 max-h-96 w-full shrink-0 overflow-hidden xl:hidden">
+        <div className="relative h-64 w-full shrink-0 overflow-hidden sm:h-72 md:h-80 xl:hidden">
             <img
                 src={mobileBannerImg}
                 alt="Aneka Lapis Labu Samarinda"
                 className="h-full w-full object-cover object-center dark:brightness-75"
             />
 
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-cream via-cream/65 to-transparent dark:from-charcoal dark:via-charcoal/75" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-cream via-cream/65 to-transparent sm:h-24 dark:from-charcoal dark:via-charcoal/75" />
 
             <svg
                 viewBox="0 0 1440 140"
                 preserveAspectRatio="none"
-                className="pointer-events-none absolute -bottom-px left-0 h-14 w-full fill-cream sm:h-16 dark:fill-charcoal"
+                className="pointer-events-none absolute -bottom-px left-0 h-12 w-full fill-cream sm:h-14 md:h-16 dark:fill-charcoal"
                 aria-hidden="true"
             >
                 <path d="M0,36 C480,138 960,138 1440,36 L1440,140 L0,140 Z" />
@@ -74,7 +72,6 @@ function MobileWavePhotoHeader() {
     )
 }
 
-/* Ilustrasi Kue Lapis Labu di Folder public/products/ */
 const ALL_8_PRODUCTS = [
     {
         title: 'Lapis Labu 1',
@@ -155,7 +152,6 @@ function ProductPolaroid({ item, slot }) {
     )
 }
 
-/* Panel Kiri Khusus Desktop (xl ke atas) */
 function DesktopShowcasePanel() {
     const [pageIndex, setPageIndex] = useState(0)
 
@@ -179,7 +175,6 @@ function DesktopShowcasePanel() {
                 className="pointer-events-none absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-pumpkin/20 blur-3xl"
             />
 
-            {/* Header Brand */}
             <div className="relative z-10 max-w-md">
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-xs font-semibold text-pumpkin shadow-xs backdrop-blur-xs dark:bg-charcoal-card/90">
                     <Sparkles className="h-3.5 w-3.5" />
@@ -193,14 +188,12 @@ function DesktopShowcasePanel() {
                 </p>
             </div>
 
-            {/* Grid 2x2 Kartu Polaroid Lucu */}
             <div className="relative z-10 my-5 grid grid-cols-2 gap-4 px-1">
                 {visibleCards.map((item, idx) => (
                     <ProductPolaroid key={`${pageIndex}-${item.title}`} item={item} slot={CARD_SLOTS[idx]} />
                 ))}
             </div>
 
-            {/* Indikator Titik Pindah-Pindah di Tengah */}
             <div className="relative z-10 flex items-center justify-center pt-1">
                 <div className="flex items-center gap-2.5" role="tablist" aria-label="Slide galeri">
                     {[0, 1].map((idx) => (
@@ -232,6 +225,17 @@ export default function LoginPage() {
     const [showPassword, setShowPassword] = useState(false)
     const [loading, setLoading] = useState(false)
 
+    useEffect(() => {
+        const fontId = 'londrina-solid-font'
+        if (!document.getElementById(fontId)) {
+            const link = document.createElement('link')
+            link.id = fontId
+            link.rel = 'stylesheet'
+            link.href = 'https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&display=swap'
+            document.head.appendChild(link)
+        }
+    }, [])
+
     function setField(name, value) {
         setForm((current) => ({ ...current, [name]: value }))
         setErrors((current) => ({ ...current, [name]: undefined }))
@@ -258,109 +262,105 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="relative flex min-h-dvh flex-col justify-between bg-cream text-charcoal xl:flex-row xl:items-center xl:justify-center xl:p-8 dark:bg-charcoal dark:text-cream">
-            {/* Header Gelombang Lembut Khusus Mobile & iPad */}
+        <div className="relative flex min-h-dvh flex-col justify-start bg-cream text-charcoal xl:flex-row xl:items-center xl:justify-center xl:p-8 dark:bg-charcoal dark:text-cream">
             <MobileWavePhotoHeader />
 
-            {/* Tombol Theme Toggle */}
             <div className="absolute right-4 top-4 z-20 xl:right-8 xl:top-8">
                 <ThemeToggle />
             </div>
 
-            {/* Container Utama */}
-            <div className="relative z-10 -mt-12 flex w-full flex-1 flex-col justify-between px-5 pb-6 xl:mt-0 xl:grid xl:max-w-5xl xl:flex-none xl:grid-cols-2 xl:overflow-hidden xl:rounded-3xl xl:bg-white xl:p-0 xl:shadow-2xl xl:ring-1 xl:ring-black/5 dark:xl:bg-charcoal-card dark:xl:ring-white/10">
-                {/* Kiri (Desktop): Kumpulan Gambar Produk Lucu */}
+            <div className="relative z-10 -mt-12 flex w-full flex-1 flex-col justify-start px-5 pb-10 sm:-mt-14 md:-mt-16 md:px-10 md:pb-12 xl:mt-0 xl:grid xl:max-w-5xl xl:flex-none xl:grid-cols-2 xl:overflow-hidden xl:rounded-3xl xl:bg-white xl:p-0 xl:shadow-2xl xl:ring-1 xl:ring-black/5 dark:xl:bg-charcoal-card dark:xl:ring-white/10">
                 <DesktopShowcasePanel />
 
-                {/* Kanan (Desktop) / Tengah (Mobile & iPad): Seimbang secara vertikal */}
-                <div className="my-auto flex flex-col justify-center py-4 xl:my-0 xl:bg-white xl:p-10 dark:xl:bg-charcoal-card">
-                    <div className="mx-auto w-full max-w-sm sm:max-w-md xl:max-w-sm">
-                        <div className="mb-5 flex flex-col items-center text-center">
-                            <div className="mb-2.5 grid h-20 w-20 place-items-center overflow-hidden rounded-full bg-white p-1 shadow-md ring-2 ring-pumpkin/30 sm:h-24 sm:w-24 xl:h-20 xl:w-20">
-                                <img
-                                    src={brandLogo}
-                                    alt="Logo Fanny's Lapis Labu"
-                                    className="h-full w-full rounded-full object-contain"
-                                />
-                            </div>
-                            <h1 className="text-2xl font-bold sm:text-3xl xl:text-2xl">Catat Pengeluaran</h1>
-                            <p className="text-sm text-neutral-500 dark:text-neutral-400">Lapis Labu Samarinda</p>
-                            <p className="mt-1.5 text-xs leading-snug text-neutral-400 xl:hidden dark:text-neutral-500">
-                                Kelola pengeluaran harian usaha
-                            </p>
-                        </div>
-
-                        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-                            <div>
-                                <h2 className="text-base font-bold">Masuk ke Akun</h2>
-                                <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                                    Silakan masuk menggunakan email dan kata sandi Anda
+                <div className="flex flex-1 flex-col justify-start pt-0 xl:my-auto xl:flex-none xl:justify-center xl:bg-white xl:p-10 dark:xl:bg-charcoal-card">
+                    <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-between sm:max-w-md md:max-w-xl lg:max-w-2xl xl:block xl:max-w-sm xl:flex-none">
+                        <div>
+                            <div className="mb-6 flex flex-col items-center text-center md:mb-8">
+                                <div className="mb-2.5 grid h-20 w-20 place-items-center overflow-hidden rounded-full bg-white p-1 shadow-md ring-2 ring-pumpkin/30 sm:h-24 sm:w-24 md:h-28 md:w-28 xl:h-20 xl:w-20">
+                                    <img
+                                        src={brandLogo}
+                                        alt="Logo Fanny's Lapis Labu"
+                                        className="h-full w-full rounded-full object-contain"
+                                    />
+                                </div>
+                                <h1
+                                    style={{ fontFamily: "'Londrina Solid', sans-serif" }}
+                                    className="text-[38px] font-semibold leading-[1.05] tracking-wide sm:text-[46px] md:text-[54px] xl:text-[32px]"
+                                >
+                                    <span className="block">Catat</span>
+                                    <span className="block">Pengeluaran</span>
+                                </h1>
+                                <p className="mt-3 text-lg font-medium text-neutral-500 sm:mt-3.5 sm:text-xl md:mt-4 md:text-2xl xl:mt-2 xl:text-sm dark:text-neutral-400">
+                                    Lapis Labu Samarinda
                                 </p>
                             </div>
 
-                            {serverError && (
-                                <div
-                                    role="alert"
-                                    className="flex items-center gap-2 rounded-xl bg-danger/10 px-4 py-3 text-sm text-danger"
-                                >
-                                    <CircleAlert className="h-4 w-4 shrink-0" aria-hidden />
-                                    {serverError}
+                            <form onSubmit={handleSubmit} noValidate className="space-y-6 sm:space-y-7 md:space-y-8 xl:space-y-4">
+                                <div className="mb-4 sm:mb-5 md:mb-6 xl:mb-2">
+                                    <h2 className="text-base font-bold md:text-lg xl:text-base">Masuk ke Akun</h2>
+                                    <p className="mt-1.5 text-xs text-neutral-500 sm:mt-2 md:text-sm xl:text-xs dark:text-neutral-400">
+                                        Silakan masuk menggunakan email dan kata sandi Anda
+                                    </p>
                                 </div>
-                            )}
 
-                            <FormField label="Email" htmlFor="email" required error={errors.email}>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    icon={Mail}
-                                    autoComplete="username"
-                                    placeholder="nama@lapislabu.id"
-                                    value={form.email}
-                                    error={errors.email}
-                                    onChange={(e) => setField('email', e.target.value)}
-                                />
-                            </FormField>
-
-                            <FormField label="Kata Sandi" htmlFor="password" required error={errors.password}>
-                                <div className="relative">
-                                    <Input
-                                        id="password"
-                                        type={showPassword ? 'text' : 'password'}
-                                        icon={Lock}
-                                        autoComplete="current-password"
-                                        placeholder="Masukkan kata sandi"
-                                        className="pr-12"
-                                        value={form.password}
-                                        error={errors.password}
-                                        onChange={(e) => setField('password', e.target.value)}
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowPassword((current) => !current)}
-                                        aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-charcoal dark:hover:text-cream"
+                                {serverError && (
+                                    <div
+                                        role="alert"
+                                        className="flex items-center gap-2 rounded-xl bg-danger/10 px-4 py-3 text-sm text-danger"
                                     >
-                                        {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                                    </button>
-                                </div>
-                            </FormField>
+                                        <CircleAlert className="h-4 w-4 shrink-0" aria-hidden />
+                                        {serverError}
+                                    </div>
+                                )}
 
-                            <Button type="submit" loading={loading} className="w-full">
-                                Masuk
-                            </Button>
-                        </form>
+                                <FormField label="Email" htmlFor="email" required error={errors.email}>
+                                    <Input
+                                        id="email"
+                                        type="email"
+                                        icon={Mail}
+                                        autoComplete="username"
+                                        placeholder="nama@lapislabu.id"
+                                        value={form.email}
+                                        error={errors.email}
+                                        onChange={(e) => setField('email', e.target.value)}
+                                    />
+                                </FormField>
 
-                        {/* Footer versi Desktop */}
-                        <p className="mt-6 hidden text-center text-xs text-neutral-400 xl:block">
-                            Catat Pengeluaran • Lapis Labu Samarinda
-                        </p>
+                                <FormField label="Kata Sandi" htmlFor="password" required error={errors.password}>
+                                    <div className="relative">
+                                        <Input
+                                            id="password"
+                                            type={showPassword ? 'text' : 'password'}
+                                            icon={Lock}
+                                            autoComplete="current-password"
+                                            placeholder="Masukkan kata sandi"
+                                            className="pr-12"
+                                            value={form.password}
+                                            error={errors.password}
+                                            onChange={(e) => setField('password', e.target.value)}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowPassword((current) => !current)}
+                                            aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-charcoal dark:hover:text-cream"
+                                        >
+                                            {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                                        </button>
+                                    </div>
+                                </FormField>
+
+                                <Button type="submit" loading={loading} className="mt-6 w-full sm:mt-7 md:mt-8 xl:mt-4">
+                                    Masuk
+                                </Button>
+                            </form>
+                        </div>
+
+                        <footer className="mt-8 text-center text-xs text-neutral-400 sm:mt-9 md:mt-10 xl:mt-7 dark:text-neutral-500">
+                            Lapis Labu Samarinda @ All right reserved
+                        </footer>
                     </div>
                 </div>
-
-                {/* Footer versi Mobile & iPad: nempel rapi di bawah layar */}
-                <p className="pt-2 text-center text-xs text-neutral-400 xl:hidden">
-                    Catat Pengeluaran • Lapis Labu Samarinda
-                </p>
             </div>
         </div>
     )

@@ -56,6 +56,7 @@ export default function ExpenseForm({
     )
     const [errors, setErrors] = useState({})
     const [receipt, setReceipt] = useState(initialReceipt)
+    const [receiptFile, setReceiptFile] = useState(null)
     const [receiptError, setReceiptError] = useState('')
     const [modal, setModal] = useState(null) // null | { index: number | null }
     const fileInput = useRef(null)
@@ -81,6 +82,12 @@ export default function ExpenseForm({
         setItems((current) => current.filter((_, i) => i !== index))
     }
 
+    function handleRemoveReceipt() {
+        setReceipt(null)
+        setReceiptFile(null)
+        setReceiptError('')
+    }
+
     async function handleFile(event) {
         const file = event.target.files?.[0]
         event.target.value = ''
@@ -92,6 +99,7 @@ export default function ExpenseForm({
         }
         setReceiptError('')
         const preview = await createReceiptPreview(file)
+        setReceiptFile(file)
         setReceipt({ name: file.name, size: file.size, preview, date: todayISO() })
         if (!isEdit) toast.success('Nota berhasil diunggah')
     }
@@ -101,7 +109,7 @@ export default function ExpenseForm({
         const found = validateExpense({ ...values, items })
         setErrors(found)
         if (Object.keys(found).length) return
-        onSubmit({ ...values, items }, receipt)
+        onSubmit({ ...values, items, receiptFile }, receipt)
     }
 
     const receiptMeta = receipt
@@ -221,10 +229,10 @@ export default function ExpenseForm({
                     <FormField label="Total harga" required error={errors.total} badge={badgeFor('total')}>
                         <div
                             className={`flex items-center justify-between rounded-xl border bg-[#f6efe3] px-4 py-3 dark:bg-white/5 ${errors.total
-                                    ? 'border-danger'
-                                    : aiFields.includes('total')
-                                        ? 'border-pumpkin ring-2 ring-pumpkin/20'
-                                        : 'border-black/10 dark:border-white/10'
+                                ? 'border-danger'
+                                : aiFields.includes('total')
+                                    ? 'border-pumpkin ring-2 ring-pumpkin/20'
+                                    : 'border-black/10 dark:border-white/10'
                                 }`}
                         >
                             <span className="flex items-baseline gap-2">
@@ -273,14 +281,14 @@ export default function ExpenseForm({
                                         >
                                             Ganti
                                         </button>
-                                        <button type="button" onClick={() => setReceipt(null)} aria-label="Hapus lampiran" className="shrink-0">
+                                        <button type="button" onClick={handleRemoveReceipt} aria-label="Hapus lampiran" className="shrink-0">
                                             <Trash2 className="h-4 w-4 text-danger" />
                                         </button>
                                     </>
                                 ) : (
                                     <button
                                         type="button"
-                                        onClick={() => setReceipt(null)}
+                                        onClick={handleRemoveReceipt}
                                         className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-danger"
                                     >
                                         <Trash2 className="h-3.5 w-3.5" aria-hidden />

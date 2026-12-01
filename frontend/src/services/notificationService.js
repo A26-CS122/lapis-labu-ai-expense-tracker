@@ -28,13 +28,17 @@ const mock = {
 
 const real = {
     async list() {
-        return unwrap(await api.get('/notifications'))
+        const data = unwrap(await api.get('/notifications'))
+        return {
+            items: Array.isArray(data?.items) ? data.items : [],
+            reminderEnabled: Boolean(data?.reminderEnabled),
+        }
     },
     async markAllRead() {
-        await api.patch('/notifications/read')
+        return unwrap(await api.patch('/notifications/read'))
     },
     async setReminder(enabled) {
-        await api.patch('/notifications/settings', { reminderEnabled: enabled })
+        return unwrap(await api.patch('/notifications/settings', { reminderEnabled: Boolean(enabled) }))
     },
 }
 

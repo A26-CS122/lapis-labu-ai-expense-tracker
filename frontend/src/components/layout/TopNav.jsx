@@ -38,16 +38,19 @@ export default function TopNav() {
                     {role === 'admin' && (
                         <Link
                             to="/notifikasi"
-                            aria-label="Notifikasi"
+                            aria-label={unreadCount > 0 ? 'Notifikasi (ada yang belum dibaca)' : 'Notifikasi'}
                             className={`relative h-10 w-10 place-items-center rounded-full shadow-sm ring-1 transition ${onNotifications ? 'hidden md:grid' : 'grid'
                                 } ${onNotifications
                                     ? 'bg-pumpkin/10 text-pumpkin ring-pumpkin/40'
                                     : 'bg-white text-charcoal ring-black/5 hover:bg-cream dark:bg-charcoal-card dark:text-cream dark:ring-white/10 dark:hover:bg-charcoal'
                                 }`}
                         >
-                            <Bell className="h-5 w-5" />
+                            <Bell className="h-5 w-5" aria-hidden />
                             {unreadCount > 0 && (
-                                <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-pumpkin" />
+                                <span
+                                    aria-hidden
+                                    className="absolute right-2 top-2 h-2 w-2 rounded-full bg-pumpkin ring-2 ring-white dark:ring-charcoal-card"
+                                />
                             )}
                         </Link>
                     )}

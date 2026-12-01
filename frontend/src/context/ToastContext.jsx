@@ -54,26 +54,31 @@ export function useToast() {
     return ctx
 }
 
-// Dipasang di dalam layout, tepat di bawah header (mendorong konten ke bawah)
+// Dipasang di dalam area konten utama, tepat di bawah header (mendorong konten ke bawah)
 export function ToastViewport() {
     const { toasts, dismiss } = useContext(ToastListContext)
     if (toasts.length === 0) return null
 
     return (
-        <div aria-live="polite" className="mb-4 flex flex-col gap-2">
+        <div aria-live="polite" className="relative z-20 mb-4 flex w-full flex-col gap-2">
             {toasts.map((toast) => {
                 const Icon = ICONS[toast.type]
                 return (
                     <div
                         key={toast.id}
                         role="status"
-                        className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-sm ${STYLES[toast.type]}`}
+                        className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-sm ${STYLES[toast.type]}`}
                     >
                         <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/20">
                             <Icon className="h-4 w-4" aria-hidden />
                         </span>
-                        <span className="flex-1">{toast.message}</span>
-                        <button type="button" onClick={() => dismiss(toast.id)} aria-label="Tutup notifikasi">
+                        <span className="min-w-0 flex-1">{toast.message}</span>
+                        <button
+                            type="button"
+                            onClick={() => dismiss(toast.id)}
+                            aria-label="Tutup notifikasi"
+                            className="shrink-0 rounded-md p-0.5 transition hover:bg-white/15"
+                        >
                             <X className="h-4 w-4" />
                         </button>
                     </div>

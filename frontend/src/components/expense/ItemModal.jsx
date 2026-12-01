@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Minus, Plus, X } from 'lucide-react'
+import { Minus, Plus, Sparkles, X } from 'lucide-react'
 import Button from '../ui/Button'
 import { FormField, Input, Select } from '../ui/Field'
 import { CATEGORIES } from '../../constants/categories'
+import { USE_MOCK } from '../../lib/env'
+import { scanService } from '../../services/scanService'
 import { calcSubtotal } from '../../lib/money'
 import { formatNumber } from '../../lib/format'
 import { validateItem } from '../../lib/validators'
@@ -15,6 +17,7 @@ export default function ItemModal({ item, onSave, onClose }) {
         quantity: item ? String(item.quantity) : '1',
     }))
     const [errors, setErrors] = useState({})
+    const [classifying, setClassifying] = useState(false)
 
     useEffect(() => {
         function handleKey(event) {
@@ -36,6 +39,25 @@ export default function ItemModal({ item, onSave, onClose }) {
         const current = Number.isFinite(quantity) ? quantity : 0
         const next = delta < 0 ? Math.max(current + delta, 1) : current + delta
         setField('quantity', String(next))
+    }
+
+    async function handlePredictCategory() {
+        const text = form.name.trim()
+        if (!text) {
+            setErrors((current) => ({ ...current, name: 'Isi nama barang dulu untuk prediksi kategori' }))
+            return
+        }
+        setClassifying(true)
+        try {
+            const predicted = await scanService.classifyItem(text)
+            if (predicted && CATEGORIES.includes(predicted)) {
+                setField('category', predicted)
+            }
+        } catch {
+            // Biarkan pengguna memilih kategori secara manual jika layanan AI gagal/tidak merespons
+        } finally {
+            setClassifying(false)
+        }
     }
 
     function handleSubmit(event) {
@@ -93,7 +115,25 @@ export default function ItemModal({ item, onSave, onClose }) {
                     />
                 </FormField>
 
-                <FormField label="Kategori" htmlFor="item-category" required error={errors.category}>
+                <FormField
+                    label="Kategori"
+                    htmlFor="item-category"
+                    required
+                    error={errors.category}
+                    action={
+                        !USE_MOCK && (
+                            <button
+                                type="button"
+                                disabled={classifying}
+                                onClick={handlePredictCategory}
+                                className="inline-flex items-center gap-1 rounded-lg bg-pumpkin/10 px-2 py-0.5 text-[11px] font-semibold text-pumpkin transition hover:bg-pumpkin/20 disabled:opacity-50"
+                            >
+                                <Sparkles className="h-3 w-3" aria-hidden />
+                                {classifying ? 'Memprediksi...' : 'Prediksi AI'}
+                            </button>
+                        )
+                    }
+                >
                     <Select
                         id="item-category"
                         value={form.category}

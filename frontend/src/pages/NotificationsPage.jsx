@@ -29,13 +29,35 @@ export default function NotificationsPage() {
     }
 
     const tabClass = (active) =>
-        `inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold transition ${active
+        `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition sm:gap-2 sm:px-4 ${active
             ? 'bg-pumpkin text-white'
             : 'bg-white text-neutral-600 ring-1 ring-black/10 dark:bg-charcoal-card dark:text-neutral-300 dark:ring-white/10'
         }`
 
     return (
         <div className="space-y-4">
+            <style>{`
+                @media (max-width: 376px) {
+                    .notif-toolbar-scroll {
+                        overflow-x: scroll;
+                        scrollbar-width: thin;
+                        scrollbar-color: #F08519 rgba(240, 133, 25, 0.16);
+                    }
+                    .notif-toolbar-scroll::-webkit-scrollbar {
+                        display: block;
+                        height: 6px;
+                    }
+                    .notif-toolbar-scroll::-webkit-scrollbar-track {
+                        background: rgba(240, 133, 25, 0.14);
+                        border-radius: 9999px;
+                    }
+                    .notif-toolbar-scroll::-webkit-scrollbar-thumb {
+                        background-color: #F08519;
+                        border-radius: 9999px;
+                    }
+                }
+            `}</style>
+
             <Card className="flex items-center gap-4 p-4">
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-pumpkin/10 text-pumpkin">
                     <Bell className="h-5 w-5" aria-hidden />
@@ -59,8 +81,8 @@ export default function NotificationsPage() {
                 </button>
             </Card>
 
-            <div className="flex items-center justify-between gap-2">
-                <div className="flex gap-2">
+            <div className="notif-toolbar-scroll flex items-center justify-between gap-2 max-[376px]:gap-5 max-[376px]:pb-2 max-[376px]:pr-6">
+                <div className="flex shrink-0 gap-1.5 sm:gap-2">
                     <button type="button" onClick={() => setTab('all')} className={tabClass(tab === 'all')}>
                         Semua
                         <span className="rounded-full bg-white/30 px-1.5 text-[10px]">{items.length}</span>
@@ -74,9 +96,9 @@ export default function NotificationsPage() {
                     type="button"
                     onClick={handleMarkAll}
                     disabled={unreadCount === 0}
-                    className="inline-flex max-w-22 items-center gap-1 text-right text-xs font-semibold leading-tight text-pumpkin disabled:opacity-40 md:max-w-none"
+                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-right text-xs font-semibold text-pumpkin disabled:opacity-40"
                 >
-                    <Check className="hidden h-3.5 w-3.5 md:block" aria-hidden="true" />
+                    <Check className="hidden h-3.5 w-3.5 sm:block" aria-hidden="true" />
                     Tandai semua dibaca
                 </button>
             </div>

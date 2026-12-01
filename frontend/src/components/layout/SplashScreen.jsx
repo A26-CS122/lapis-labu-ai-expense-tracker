@@ -3,27 +3,34 @@ import brandLogo from '../../assets/logo.jpeg';
 
 export default function SplashScreen({ onFinish, duration = 3000 }) {
     const [isExiting, setIsExiting] = useState(false);
-    const [textHalfWidth, setTextHalfWidth] = useState(64);
-    const textRef = useRef(null);
+    const [centerOffsetPx, setCenterOffsetPx] = useState(64);
+    const groupRef = useRef(null);
+    const logoColRef = useRef(null);
 
     useLayoutEffect(() => {
-        const updateOffset = () => {
-            if (!textRef.current) return;
-            const width = textRef.current.getBoundingClientRect().width;
-            setTextHalfWidth(Math.round(width / 2));
+        const measureCenterOffset = () => {
+            if (!groupRef.current || !logoColRef.current) return;
+            const groupRect = groupRef.current.getBoundingClientRect();
+            const logoRect = logoColRef.current.getBoundingClientRect();
+
+            // Jarak dari pusat seluruh grup ke pusat lingkaran logo
+            const groupCenterX = groupRect.left + groupRect.width / 2;
+            const logoCenterX = logoRect.left + logoRect.width / 2;
+            const deltaToCenterLogo = Math.round(groupCenterX - logoCenterX);
+
+            setCenterOffsetPx(deltaToCenterLogo);
         };
 
-        updateOffset();
+        measureCenterOffset();
 
-        const observer = new ResizeObserver(updateOffset);
-        if (textRef.current) {
-            observer.observe(textRef.current);
-        }
-        window.addEventListener('resize', updateOffset);
+        const observer = new ResizeObserver(measureCenterOffset);
+        if (groupRef.current) observer.observe(groupRef.current);
+        if (logoColRef.current) observer.observe(logoColRef.current);
+        window.addEventListener('resize', measureCenterOffset);
 
         return () => {
             observer.disconnect();
-            window.removeEventListener('resize', updateOffset);
+            window.removeEventListener('resize', measureCenterOffset);
         };
     }, []);
 
@@ -46,10 +53,38 @@ export default function SplashScreen({ onFinish, duration = 3000 }) {
         <div
             role="status"
             aria-label="Memuat Lapis Labu Samarinda"
-            style={{ '--splash-start-x': `${textHalfWidth}px` }}
-            className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-cream px-4 text-charcoal transition-all duration-500 ease-out sm:px-6 dark:bg-charcoal dark:text-cream ${isExiting ? 'pointer-events-none scale-[1.02] opacity-0' : 'scale-100 opacity-100'
+            style={{ '--splash-start-x': `${centerOffsetPx}px` }}
+            className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-linear-to-br from-cream via-[#FFF4E2] to-[#FCE4C4] px-4 text-charcoal transition-all duration-500 ease-out sm:px-6 dark:from-charcoal dark:via-[#231E1A] dark:to-[#2C241E] dark:text-cream ${isExiting ? 'pointer-events-none scale-[1.02] opacity-0' : 'scale-100 opacity-100'
                 }`}
         >
+            {/* Aksen latar halus: cahaya hangat & lengkungan tipis di sudut */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-pumpkin/12 blur-3xl sm:h-96 sm:w-96 dark:bg-pumpkin/10" />
+                <div className="absolute -bottom-28 -right-24 h-80 w-80 rounded-full bg-amber-300/20 blur-3xl sm:h-104 sm:w-104 dark:bg-pumpkin/5" />
+
+                <svg
+                    viewBox="0 0 1440 320"
+                    preserveAspectRatio="none"
+                    className="absolute -left-10 -top-10 h-44 w-[115%] -rotate-3 opacity-35 sm:h-56 dark:opacity-15"
+                >
+                    <path
+                        d="M0,120 C360,210 780,30 1440,140 L1440,0 L0,0 Z"
+                        className="fill-pumpkin/15"
+                    />
+                </svg>
+
+                <svg
+                    viewBox="0 0 1440 320"
+                    preserveAspectRatio="none"
+                    className="absolute -bottom-8 -right-8 h-40 w-[115%] rotate-2 opacity-35 sm:h-52 dark:opacity-15"
+                >
+                    <path
+                        d="M0,210 C460,90 980,270 1440,130 L1440,320 L0,320 Z"
+                        className="fill-amber-500/12"
+                    />
+                </svg>
+            </div>
+
             <style>{`
                 /* Bayangan hanya ada saat logo muncul dari bawah & memantul, lalu hilang saat logo bergeser ke kiri */
                 @keyframes splashShadowBounceOut {
@@ -147,13 +182,17 @@ export default function SplashScreen({ onFinish, duration = 3000 }) {
             `}</style>
 
             <div
+                ref={groupRef}
                 style={{
                     animation: `splashMoveLeft ${duration * 0.72}ms cubic-bezier(0.22, 1, 0.36, 1) forwards`,
                 }}
                 className="relative z-10 flex items-center"
             >
                 {/* Kolom Logo + Bayangan Hitam (Hanya Saat Muncul & Memantul) */}
-                <div className="relative flex h-28 w-28 shrink-0 items-center justify-center sm:h-36 sm:w-36">
+                <div
+                    ref={logoColRef}
+                    className="relative flex h-28 w-28 shrink-0 items-center justify-center sm:h-36 sm:w-36"
+                >
                     <div
                         aria-hidden="true"
                         style={{
@@ -180,7 +219,6 @@ export default function SplashScreen({ onFinish, duration = 3000 }) {
 
                 {/* Teks Besar di Kanan Logo: Muncul Setelah Logo Berhenti di Kiri */}
                 <div
-                    ref={textRef}
                     style={{
                         animation: `splashTextShow ${duration * 0.82}ms cubic-bezier(0.22, 1, 0.36, 1) forwards`,
                     }}
