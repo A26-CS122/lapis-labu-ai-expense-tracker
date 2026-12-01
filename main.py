@@ -70,7 +70,9 @@ class InputTeksKlasifikasi(BaseModel):
 
 # --- Fungsi Helper Preprocessing ---
 def clean_text(text: str) -> str:
-    text = str(text).lower()
+    # Pisahkan CamelCase (misal: "leMinerale" -> "le Minerale", "tehKotak" -> "teh Kotak")
+    text = re.sub(r"([a-z])([A-Z])", r"\1 \2", str(text))
+    text = text.lower()
     text = re.sub(r"\b\d+x\d+(?:[a-z]+)?\b", " ", text)
     text = re.sub(r"\b\d+(?:[.,]\d+)?\s*(?:kg|gr|g|ml|l|liter|pak|pcs|dos|piring|dus)\b", " ", text)
     text = re.sub(r"[^a-z\s]", " ", text)
@@ -89,10 +91,23 @@ def prediksi_satu_teks(teks: str) -> str:
     teks_bersih = clean_text(teks)
     if not teks_bersih:
         return "Lainnya"
+
+    # Jika tidak ada satu pun kata yang dikenali TF-IDF (OOV), kembalikan "Lainnya"
+    # agar bias/intercept model LinearSVC tidak memaksa menebak "Bahan Baku".
+    if hasattr(model_klasifikasi, "named_steps") and "tfidf" in model_klasifikasi.named_steps:
+        vektor = model_klasifikasi.named_steps["tfidf"].transform([teks_bersih])
+        if vektor.nnz == 0:
+            return "Lainnya"
+
     return str(model_klasifikasi.predict([teks_bersih])[0])
 
 
-FALLBACK_MODELS = ["gemini-3.1-flash-lite", "gemini-3.8-flash"]
+FALLBACK_MODELS = [
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-3.8-flash",
+]
 
 
 def generate_ocr_with_fallback(processed_img, prompt: str) -> dict:
@@ -114,7 +129,7 @@ def generate_ocr_with_fallback(processed_img, prompt: str) -> dict:
                 last_err = err
                 err_str = str(err)
                 if "503" in err_str or "UNAVAILABLE" in err_str or "429" in err_str:
-                    time.sleep(1.5)
+                    time.sleep(1.0)
                     continue
                 else:
                     break
