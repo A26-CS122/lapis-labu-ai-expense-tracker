@@ -111,7 +111,7 @@ FALLBACK_MODELS = [
 
 
 def generate_ocr_with_fallback(processed_img, prompt: str) -> dict:
-    last_err = None
+    last_err: Exception | None = None
     for model_name in FALLBACK_MODELS:
         for attempt in range(2):
             try:
@@ -133,7 +133,9 @@ def generate_ocr_with_fallback(processed_img, prompt: str) -> dict:
                     continue
                 else:
                     break
-    raise last_err
+    if last_err is not None:
+        raise last_err
+    raise RuntimeError("Tidak ada model Gemini yang tersedia.")
 
 
 # --- Endpoints ---
