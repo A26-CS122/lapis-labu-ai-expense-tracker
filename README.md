@@ -1,6 +1,11 @@
 # lapis-labu-ai-expense-tracker
 AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 
+> **Data demo lokal:** `deploy/sql/001_...schema.sql` + `003_seed_pengeluaran.sql` sudah diterapkan
+> (653 nota Agu–Nov 2026, 55 produk, 653 foto nota) dengan akun `admin@lapislabu.test` /
+> `admin123` (Admin) dan `owner@lapislabu.test` / `owner123` (Owner). Skema di-drop dulu, jadi
+> menjalankan ulang SQL itu akan mengulang dari kosong.
+
 ---
 
 # Project Progress Tracker Backend
@@ -32,8 +37,8 @@ AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 | 10 | Rekap + grafik kategori | ✅ | `/expenses/summary`: hari/minggu/bulan, grafik 7 hari, kategori teratas |
 | 11 | Search + filter gabungan | ✅ | `search`, `dari`, `sampai`, `tahun`, `bulan`, `minggu`, `hari`, `kategori_id` (semua di-AND) |
 | 12 | Notifikasi Admin | ✅ | `GET /notifications`, `PATCH /read`, `PATCH /settings`; dihitung dari data, tanpa tabel. Note: status di memori, restart = reset |
-| 13 | FastAPI Gen AI (OCR/klasifikasi) | ✅ | `src/services/ai.service.js` → `/api/scan-nota` & `/api/klasifikasi`; dipakai `POST /expenses/scan` dan `POST /expenses/klasifikasi`. Teruji ke stub + jalur gagal; **Gemini asli belum diuji** |
-| 14 | FastAPI DS (prediksi) | ⚠️ | Sisi BE selesai: `src/services/ds.service.js` → `POST {DS_SERVICE_URL}/api/prediksi`, dipakai `GET /expenses/insights` (kategori+persen, rata-rata per hari, mingguan, rekomendasi teks, blok `prediksi`). Kontrak kirim/terima di `api-contract.md` v0.5. Teruji stub: sukses / timeout / error 500 / `tidak_dikonfigurasi`. **Layanan DS belum ada** (branch DS baru notebook EDA) |
+| 13 | FastAPI Gen AI (OCR/klasifikasi) | ✅ | `ai-service/` (salinan branch `feature/genai`) dijalankan lokal; `src/services/ai.service.js` memanggilnya lewat `AI_SERVICE_URL`. `/expenses/klasifikasi` teruji nyata (LinearSVC: "Gula pasir 5 kg" → Bahan Baku); `/expenses/scan` teruji nyata dengan kunci valid (OCR Gemini terbaca, `hasil_ai.status: "success"`, `ai_logs` mencatat). Panduan: `docs/cara-menjalankan-layanan-ai.md` |
+| 14 | FastAPI DS (prediksi) | ✅ | `ds-service/` membungkus model `LinearRegression` dari notebook ML menjadi `POST /api/prediksi`; dipakai `GET /expenses/insights` lewat `DS_SERVICE_URL`. Uji nyata: `prediksi.status: "success"`, total Rp31,8 jt untuk Nov 2026 |
 | 15 | `ai_logs` | ✅ | `catatLog()` menulis `AIL-###`, `id_user`, `lampiran`, `hasil` JSON, `status`, `durasi_ms`. Terbukti terisi saat uji (AIL-001 success, AIL-002 failed), lalu baris uji dihapus → tabel sekarang 0 |
 | 16 | Fallback AI lambat/kuota | ✅ | Gen AI: timeout 30 s (`AbortSignal`), 429/503 → `status='timeout'`, foto tetap tersimpan, respons `200` + `hasil_ai.status`; `/klasifikasi` → `502/503`. DS: `prediksi.status` = `success`/`failed`/`timeout`/`tidak_dikonfigurasi`/`tidak_ada_data`, endpoint tetap `200`, rekomendasi tetap dihitung dari data sendiri |
 
@@ -41,7 +46,7 @@ AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 
 | # | Item | Bukti |
 |---|---|---|
-| 17 | Uji Postman semua skenario | **433 `pm.test`**, folder 00–22, 201 request, 0 gagal (sukses, input salah, tanpa login, lintas role) |
+| 17 | Uji Postman semua skenario | **460 `pm.test`**, folder 00–22, 213 request, 0 gagal (sukses, input salah, tanpa login, lintas role) |
 | 18 | Rahasia di `.env` | `.gitignore:2`, `.env` tidak ter-track, `.env.example` nilai kosong (`AI_SERVICE_URL`, `AI_TIMEOUT_MS`, `DS_SERVICE_URL`, `DS_TIMEOUT_MS` tanpa rahasia) |
 
 ## Main Quest — 2/2 ✅
@@ -58,6 +63,6 @@ AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 | 21 | Gen AI lewat Backend | ✅ FE → BE → FastAPI, FE tidak memanggil AI langsung |
 | 22 | Riwayat Gen AI di DB | ✅ `ai_logs` ditulis tiap `/scan` |
 | 23 | Validasi Joi | ✅ |
-| 24 | Kegagalan AI/DS ditangani | ✅ Gen AI (502/503 + `hasil_ai.status`, alur manual tetap jalan); DS (`prediksi.status` + rekomendasi fallback) |
+| 24 | Kegagalan AI/DS ditangani | ✅ Gen AI (502/503 + `hasil_ai.status`, alur manual tetap jalan); DS (`failed`/`timeout`/`tidak_dikonfigurasi`, endpoint tetap `200`). Keduanya teruji mati dan hidup |
 | 25 | Kontrak API disepakati | ✅ v0.5 |
 
