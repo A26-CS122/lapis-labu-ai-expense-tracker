@@ -7,11 +7,11 @@ Koleksi: `postman/Lapis-Labu-API-Tes-Minggu-2.postman_collection.json` · Enviro
 
 | Hal | Hasil |
 |---|---|
-| Jumlah request | **201** |
-| Jumlah assertion | **433** |
-| Lulus | **433** |
+| Jumlah request | **213** |
+| Jumlah assertion | **460** |
+| Lulus | **460** |
 | Gagal | **0** |
-| Durasi | 21 detik |
+| Durasi | 24,5 detik |
 | Data uji bersih | **ya** — `user` 2, `pengeluaran` 6, `produk` 10, `detail_pengeluaran` 10, `ai_logs` 0, `uploads/` 0 file, `ZZ-TEST%` 0 baris |
 | Akun uji | `admin@lapislabu.test` / `admin123` (Admin), `owner@lapislabu.test` / `owner123` (Owner) — password tidak diubah |
 
@@ -26,7 +26,7 @@ npx --yes newman@6 run postman/Lapis-Labu-API-Tes-Minggu-2.postman_collection.js
 rm -f postman/fixtures/*.jpg postman/fixtures/*.png uploads/nota-*   # bersihkan sesudahnya
 ```
 
-Rincian per request: `HASIL-UJI-INTEGRASI.csv` (201 baris, kolom: ID Uji, Fitur, Skenario, Hasil Diharapkan, Hasil Aktual, Status, Penanggung Jawab, Tanggal Uji Ulang).
+Rincian per request: `HASIL-UJI-INTEGRASI.csv` (211 baris, kolom: ID Uji, Fitur, Skenario, Hasil Diharapkan, Hasil Aktual, Status, Penanggung Jawab, Tanggal Uji Ulang).
 
 ## 2. Cakupan per fitur
 
@@ -128,7 +128,7 @@ Semua dijalankan lewat newman (folder `19`, 25 request).
 | B8 | Nota bertanggal 7 hari lalu | **LULUS** — `hari_ini` dan `minggu_ini` tidak berubah, grafik hari terakhir tidak berubah, `bulan_ini` sesuai cakupan tanggal (masih November → ikut) |
 | B9 | Nota 900.000.000 pada KAT-004 bulan ini | **LULUS** — `kategori_teratas` = `KAT-004`; setelah nota dihapus kembali bukan `KAT-004` |
 
-**Hasil newman keseluruhan:** 201 request, 433 assertion, **0 gagal**, 21 detik. Termasuk folder **`22`** (4 request) untuk `GET /expenses/insights` + jalur prediksi DS.
+**Hasil newman keseluruhan:** 213 request, 460 assertion, **0 gagal**, 24,5 detik. Termasuk folder **`22`** (4 request) untuk `GET /expenses/insights` + jalur prediksi DS, dan lanjutan folder **`20`** (10 request: `20.11`–`20.20`) untuk item `receipt` dan `summary`.
 
 ---
 
@@ -290,7 +290,7 @@ Catatan (bukan bug, sudah sesuai spesifikasi):
 | `backend/docs/integrasi-frontend.md` | **baru** — pemetaan FE ↔ BE untuk Zahra, v0.3 dengan kolom `file:baris` hasil verifikasi kode FE |
 | `backend/postman/Lapis-Labu-API-Tes-Minggu-2.postman_collection.json` | folder `12`–`21` (109 request baru) |
 | `backend/postman/Lapis-Labu-Tes-Minggu-2.postman_environment.json` | variabel baru (`nonaktifUserId`, `ubahUserId`, `lampiranExpenseId`, `tokoUji`) |
-| `backend/postman/HASIL-UJI-INTEGRASI.csv` | **baru** — 201 baris hasil uji |
+| `backend/postman/HASIL-UJI-INTEGRASI.csv` | **baru** — 211 baris hasil uji |
 | `backend/postman/LAPORAN-TES-INTEGRASI.md` | **baru** — laporan ini |
 
 Tidak ada commit. Tidak ada dependency baru.
@@ -326,7 +326,7 @@ Tidak ada commit. Tidak ada dependency baru.
    - dibuat_oleh objek, lampiran_info, batas foto 10 MB
    - CORS via CORS_ORIGIN, utilitas waktu WITA
    - docs: api-contract v0.2 + integrasi-frontend
-   - postman: koleksi + laporan tes integrasi (201 request, 433 assertion lulus)
+   - postman: koleksi + laporan tes integrasi (213 request, 460 assertion lulus)
    - fix: lampiran yatim saat PUT ganti/kosongkan, lampiran dipakai nota lain tidak dihapus
    - feat: endpoint notifikasi Admin (GET /notifications, PATCH /read, PATCH /settings)
    - feat: integrasi FastAPI Gen AI (scan OCR + klasifikasi) dan riwayat ai_logs

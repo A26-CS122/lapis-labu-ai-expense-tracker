@@ -1,8 +1,6 @@
 const Joi = require('joi');
 const waktu = require('../utils/waktu');
-
 const todayWIB = () => waktu.hariIni();
-
 const tanggal = Joi.string()
     .pattern(/^\d{4}-\d{2}-\d{2}$/)
     .required()
@@ -21,7 +19,6 @@ const tanggal = Joi.string()
         'any.invalid': 'Tanggal tidak valid',
         'date.future': 'Tanggal tidak boleh di masa depan',
     });
-
 const itemSchema = Joi.object({
     nama_barang: Joi.string().trim().max(150).required().messages({
         'any.required': 'Nama barang wajib diisi',
@@ -43,12 +40,10 @@ const itemSchema = Joi.object({
         'string.empty': 'Kategori wajib dipilih',
     }),
 });
-
 const createExpenseSchema = Joi.object({
     tanggal,
     nama_toko: Joi.string().trim().max(150).allow('', null),
     catatan: Joi.string().trim().max(1000).allow('', null),
-    // Hanya nama file aman (cegah path traversal saat file diakses nanti)
     lampiran: Joi.string()
         .trim()
         .pattern(/^[A-Za-z0-9._-]{1,200}$/)
@@ -62,7 +57,6 @@ const createExpenseSchema = Joi.object({
         'array.base': 'Item pengeluaran harus berupa daftar',
     }),
 });
-
 const listExpenseQuerySchema = Joi.object({
     search: Joi.string().trim().max(100).allow(''),
     dari: Joi.string()
@@ -130,7 +124,6 @@ const listExpenseQuerySchema = Joi.object({
         'number.max': 'Limit maksimal 100',
     }),
 });
-
 const klasifikasiSchema = Joi.object({
     teks_barang: Joi.string().trim().min(1).max(200).required().messages({
         'any.required': 'Teks barang wajib diisi',
@@ -139,7 +132,6 @@ const klasifikasiSchema = Joi.object({
         'string.max': 'Teks barang maksimal 200 karakter',
     }),
 });
-
 const insightQuerySchema = Joi.object({
     bulan: Joi.string()
         .pattern(/^\d{4}-(0[1-9]|1[0-2])$/)
@@ -147,7 +139,6 @@ const insightQuerySchema = Joi.object({
             'string.pattern.base': 'Format bulan harus YYYY-MM',
         }),
 });
-
 module.exports = {
     createExpenseSchema,
     listExpenseQuerySchema,

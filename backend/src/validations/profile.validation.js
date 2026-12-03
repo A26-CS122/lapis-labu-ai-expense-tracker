@@ -1,5 +1,4 @@
 const Joi = require('joi');
-
 const updateProfileSchema = Joi.object({
     nama: Joi.string().trim().min(1).max(100).required().messages({
         'any.required': 'Nama wajib diisi',
@@ -8,7 +7,6 @@ const updateProfileSchema = Joi.object({
         'string.max': 'Nama maksimal 100 karakter',
     }),
 });
-
 const changePasswordSchema = Joi.object({
     password_lama: Joi.string().max(100).required().messages({
         'any.required': 'Password lama wajib diisi',
@@ -27,5 +25,4 @@ const changePasswordSchema = Joi.object({
             'any.invalid': 'Password baru tidak boleh sama dengan password lama',
         }),
 });
-
 module.exports = { updateProfileSchema, changePasswordSchema };

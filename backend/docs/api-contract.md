@@ -747,6 +747,10 @@ Konsekuensi untuk FE: request apa pun dari sesi lama bisa gagal `401`, jadi FE h
 
 Notifikasi **dihitung saat request** dari data `pengeluaran`; tidak ada tabel notifikasi dan tidak ada job terjadwal. `type` mengikuti FE: `reminder`, `receipt`, `summary`.
 
+**Cakupan data:** semua hitungan dan status baca dibatasi pada nota **milik pengguna yang login** (`id_user`), bukan seluruh pengguna. Dua Admin tidak saling melihat notifikasi satu sama lain.
+
+**Role:** hanya `Admin`; `Owner` mendapat `403` pada ketiga endpoint — disengaja, karena notifikasi mengikuti orang yang mencatat pengeluaran.
+
 ### `GET /notifications`
 
 | Aspek | Ketentuan |
@@ -795,6 +799,8 @@ Menandai **semua** item yang sedang tampil sebagai sudah dibaca.
 ```
 
 Body tidak valid → `400 Validasi gagal` dengan `errors[].field = "reminderEnabled"`.
+
+**Ambang jam pengingat:** env `NOTIF_JAM_PENGINGAT` (bilangan bulat 0–23, bawaan `20` WITA; kosong atau tidak valid = `20`). Isi `0` untuk menguji item `reminder` kapan saja. Teks dan `timeLabel` pengingat tidak berubah walau ambangnya diubah.
 
 **Batasan yang disepakati:** status `read` dan `reminderEnabled` disimpan di memori proses. Server restart = semua notifikasi kembali belum dibaca dan pengingat kembali aktif. Belum ada push notification sungguhan maupun penjadwal harian.
 

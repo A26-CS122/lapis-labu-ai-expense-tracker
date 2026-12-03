@@ -1,5 +1,4 @@
 const { error } = require('../utils/response');
-
 const validate = (schema) => (req, res, next) => {
     const { error: err, value } = schema.validate(req.body, {
         abortEarly: false,
@@ -15,5 +14,4 @@ const validate = (schema) => (req, res, next) => {
     req.body = value;
     next();
 };
-
 module.exports = validate;

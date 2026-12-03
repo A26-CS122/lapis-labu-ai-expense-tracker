@@ -1,5 +1,4 @@
 const Joi = require('joi');
-
 const loginSchema = Joi.object({
     email: Joi.string()
         .trim()
@@ -18,5 +17,4 @@ const loginSchema = Joi.object({
         'string.empty': 'Password tidak boleh kosong',
     }),
 });
-
 module.exports = { loginSchema };
