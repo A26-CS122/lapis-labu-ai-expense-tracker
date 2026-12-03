@@ -48,9 +48,9 @@ Restart `npm run dev` setelah mengubah `.env`. Lalu uji:
 
 ## Catatan
 
-- `ai-service/` dan `ds-service/` adalah salinan dari branch tim (`feature/genai`,
-  `feature/machine-learning`) supaya bisa dijalankan lokal; kalau tim memperbarui branch-nya,
-  salin ulang berkasnya.
+- `ai-service/` dan `ds-service/` **tidak ikut di repo ini**; keduanya salinan branch tim
+  (`feature/genai`, `feature/machine-learning`) yang ditaruh di samping `backend/` untuk uji
+  lokal. Kalau tim memperbarui branch-nya, salin ulang berkasnya.
 - Model klasifikasi memakai `LinearSVC`; kata di luar kosakata latih dipetakan ke `Lainnya`.
 - Model prediksi dilatih per transaksi (bukan per bulan), jadi `prediksi_total` adalah
   penjumlahan prediksi harian sisa periode. `metrik` bersifat in-sample.
