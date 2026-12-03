@@ -11,11 +11,8 @@ const {
     updateProfile,
     changePassword,
 } = require('../controllers/profile.controller');
-
 router.use(authenticate, authorize('Admin', 'Owner'));
-
 router.get('/', getProfile);
 router.put('/', validate(updateProfileSchema), updateProfile);
 router.put('/password', validate(changePasswordSchema), changePassword);
-
 module.exports = router;

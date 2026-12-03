@@ -1,6 +1,5 @@
 const pool = require('../config/db');
 const { success, error } = require('../utils/response');
-
 const getCategories = async (req, res) => {
     try {
         const result = await pool.query(
@@ -12,7 +11,6 @@ const getCategories = async (req, res) => {
         return error(res, 'Terjadi kesalahan pada server', 500);
     }
 };
-
 const getCategory = async (req, res) => {
     try {
         const result = await pool.query(
@@ -26,5 +24,4 @@ const getCategory = async (req, res) => {
         return error(res, 'Terjadi kesalahan pada server', 500);
     }
 };
-
 module.exports = { getCategories, getCategory };

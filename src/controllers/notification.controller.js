@@ -1,6 +1,5 @@
 const { success, error } = require('../utils/response');
 const notifikasi = require('../services/notification.service');
-
 const getNotifications = async (req, res) => {
     try {
         const data = await notifikasi.daftarNotifikasi(req.user.id);
@@ -10,8 +9,6 @@ const getNotifications = async (req, res) => {
         return error(res, 'Terjadi kesalahan pada server', 500);
     }
 };
-
-// Menandai semua notifikasi yang sedang tampil, bukan hanya yang belum dibaca
 const markAllRead = async (req, res) => {
     try {
         const data = await notifikasi.daftarNotifikasi(req.user.id);
@@ -22,7 +19,6 @@ const markAllRead = async (req, res) => {
         return error(res, 'Terjadi kesalahan pada server', 500);
     }
 };
-
 const updateSettings = async (req, res) => {
     try {
         const aktif = notifikasi.setPengingat(req.user.id, req.body.reminderEnabled);
@@ -32,5 +28,4 @@ const updateSettings = async (req, res) => {
         return error(res, 'Terjadi kesalahan pada server', 500);
     }
 };
-
 module.exports = { getNotifications, markAllRead, updateSettings };
