@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bell, Camera, Check, CircleCheck, Clock } from 'lucide-react'
+import { Bell, BellOff, Camera, Check, CircleCheck, Clock } from 'lucide-react'
 import { useNotifications } from '../context/NotificationContext'
 import { useToast } from '../context/ToastContext'
 import { Card } from '../components/ui/Card'
@@ -35,7 +35,7 @@ export default function NotificationsPage() {
         }`
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-4 pb-2">
             <style>{`
                 @media (max-width: 376px) {
                     .notif-toolbar-scroll {
@@ -58,28 +58,42 @@ export default function NotificationsPage() {
                 }
             `}</style>
 
-            <Card className="flex items-center gap-4 p-4">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-pumpkin/10 text-pumpkin">
-                    <Bell className="h-5 w-5" aria-hidden />
-                </div>
-                <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold md:text-base">Pengingat Otomatis (Push Notification)</p>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">Jadwal harian pukul 20.00 WITA</p>
-                </div>
-                <button
-                    type="button"
-                    role="switch"
-                    aria-checked={reminderEnabled}
-                    aria-label="Pengingat otomatis"
-                    onClick={handleToggle}
-                    className={`relative h-7 w-12 shrink-0 rounded-full transition ${reminderEnabled ? 'bg-pumpkin' : 'bg-neutral-300 dark:bg-white/20'
-                        }`}
-                >
-                    <span
-                        className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${reminderEnabled ? 'left-5.5' : 'left-0.5'}`}
-                    />
-                </button>
-            </Card>
+            <div className="space-y-2.5">
+                <Card className="flex items-center gap-4 p-4">
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-pumpkin/10 text-pumpkin">
+                        <Bell className="h-5 w-5" aria-hidden />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold md:text-base">Pengingat Otomatis (Push Notification)</p>
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400">Jadwal harian pukul 20.00 WITA</p>
+                    </div>
+                    <button
+                        type="button"
+                        role="switch"
+                        aria-checked={reminderEnabled}
+                        aria-label="Pengingat otomatis"
+                        onClick={handleToggle}
+                        className={`relative h-7 w-12 shrink-0 rounded-full transition ${reminderEnabled ? 'bg-pumpkin' : 'bg-neutral-300 dark:bg-white/20'
+                            }`}
+                    >
+                        <span
+                            className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${reminderEnabled ? 'left-5.5' : 'left-0.5'}`}
+                        />
+                    </button>
+                </Card>
+
+                {!reminderEnabled && (
+                    <div
+                        role="status"
+                        className="flex items-start gap-2.5 rounded-2xl bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-900 ring-1 ring-amber-300/60 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-400/20"
+                    >
+                        <BellOff className="mt-0.5 h-4 w-4 shrink-0 text-pumpkin" aria-hidden />
+                        <p className="leading-relaxed">
+                            Pengingat jam 20.00 WITA sedang nonaktif. Catatan pengeluaran harian perlu dicek manual.
+                        </p>
+                    </div>
+                )}
+            </div>
 
             <div className="notif-toolbar-scroll flex items-center justify-between gap-2 max-[376px]:gap-5 max-[376px]:pb-2 max-[376px]:pr-6">
                 <div className="flex shrink-0 gap-1.5 sm:gap-2">

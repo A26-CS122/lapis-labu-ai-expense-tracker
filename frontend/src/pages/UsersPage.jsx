@@ -11,9 +11,19 @@ import { LinkButton } from '../components/ui/Button'
 import { Badge, Card } from '../components/ui/Card'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import { EmptyState, ErrorState, PageLoading } from '../components/ui/Feedback'
-import { Input, Select } from '../components/ui/Field'
+import { DropdownSelect, Input } from '../components/ui/Field'
 
 const COLUMNS = 'grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.5fr)_90px_100px_150px]'
+const ROLE_OPTIONS = [
+  { value: '', label: 'Peran: Semua' },
+  { value: 'owner', label: 'Owner' },
+  { value: 'admin', label: 'Admin' },
+]
+const STATUS_OPTIONS = [
+  { value: '', label: 'Status: Semua' },
+  { value: 'aktif', label: 'Aktif' },
+  { value: 'nonaktif', label: 'Nonaktif' },
+]
 const roleLabel = (role) => (role === 'owner' ? 'Owner' : 'Admin')
 const statusLabel = (status) => (status === 'aktif' ? 'Aktif' : 'Nonaktif')
 const Divider = () => <span className="h-3 w-px bg-black/15 dark:bg-white/20" />
@@ -93,18 +103,22 @@ export default function UsersPage() {
     />
   )
   const roleSelect = (
-    <Select aria-label="Peran" value={draft.role} onChange={(e) => update({ role: e.target.value })}>
-      <option value="">Peran: Semua</option>
-      <option value="owner">Owner</option>
-      <option value="admin">Admin</option>
-    </Select>
+    <DropdownSelect
+      aria-label="Peran"
+      value={draft.role}
+      options={ROLE_OPTIONS}
+      placeholder="Peran: Semua"
+      onChange={(e) => update({ role: e.target.value })}
+    />
   )
   const statusSelect = (
-    <Select aria-label="Status" value={draft.status} onChange={(e) => update({ status: e.target.value })}>
-      <option value="">Status: Semua</option>
-      <option value="aktif">Aktif</option>
-      <option value="nonaktif">Nonaktif</option>
-    </Select>
+    <DropdownSelect
+      aria-label="Status"
+      value={draft.status}
+      options={STATUS_OPTIONS}
+      placeholder="Status: Semua"
+      onChange={(e) => update({ status: e.target.value })}
+    />
   )
 
   return (
@@ -116,7 +130,7 @@ export default function UsersPage() {
             Tambah Pengguna
           </LinkButton>
           {searchInput}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2.5">
             {roleSelect}
             {statusSelect}
           </div>

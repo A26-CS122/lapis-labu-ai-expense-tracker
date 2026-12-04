@@ -35,6 +35,14 @@ const BE_TO_FE_CATEGORY = {
     Lainnya: 'Lainnya',
 }
 
+const SAFE_LAMPIRAN_REGEX = /^[A-Za-z0-9._-]{1,200}$/
+
+function sanitizeLampiran(value) {
+    if (!value || typeof value !== 'string') return null
+    const trimmed = value.trim()
+    return SAFE_LAMPIRAN_REGEX.test(trimmed) ? trimmed : null
+}
+
 function toFeCategoryName(name) {
     if (!name) return 'Lainnya'
     return BE_TO_FE_CATEGORY[name] ?? name
@@ -75,15 +83,18 @@ async function uploadReceiptFile(file) {
         headers: { 'Content-Type': 'multipart/form-data' },
     })
     const payload = unwrap(res)
-    return payload?.lampiran ?? null
+    return sanitizeLampiran(payload?.lampiran ?? null)
 }
 
 async function buildExpenseBody(payload) {
-    let lampiran = payload.lampiran ?? null
+    let lampiran = sanitizeLampiran(payload.lampiran ?? null)
+
     if (payload.receiptFile) {
         lampiran = await uploadReceiptFile(payload.receiptFile)
     } else if (payload.receipt && typeof payload.receipt === 'object') {
-        lampiran = payload.receipt.name ?? lampiran
+        lampiran = sanitizeLampiran(payload.receipt.name) ?? lampiran
+    } else if (typeof payload.receipt === 'string') {
+        lampiran = sanitizeLampiran(payload.receipt) ?? lampiran
     }
 
     const rawItems = Array.isArray(payload.items) && payload.items.length > 0
@@ -93,23 +104,27 @@ async function buildExpenseBody(payload) {
                 name: payload.merchant?.trim() || 'Pengeluaran',
                 category: payload.category || 'Lainnya',
                 quantity: 1,
-                unitPrice: Number(payload.amount) || 0,
+                unitPrice: Number(payload.amount) || 1,
             },
         ]
 
     const items = await Promise.all(
-        rawItems.map(async (item) => ({
-            nama_barang: String(item.name ?? item.nama_barang ?? '').trim(),
-            harga_satuan: Math.round(Number(item.unitPrice ?? item.harga_satuan ?? 0)),
-            jumlah: Number(item.quantity ?? item.jumlah ?? 1),
-            kategori_id: await resolveCategoryId(item.category_id ?? item.category ?? item.kategori),
-        })),
+        rawItems.map(async (item) => {
+            const qty = Number(item.quantity ?? item.jumlah ?? 1)
+            const price = Math.round(Number(item.unitPrice ?? item.harga_satuan ?? 0))
+            return {
+                nama_barang: String(item.name ?? item.nama_barang ?? '').trim(),
+                harga_satuan: price > 0 ? price : 1,
+                jumlah: qty > 0 ? Number(qty.toFixed(2)) : 1,
+                kategori_id: await resolveCategoryId(item.category_id ?? item.category ?? item.kategori),
+            }
+        }),
     )
 
     return {
         tanggal: payload.date ?? payload.tanggal,
-        nama_toko: payload.merchant ?? payload.nama_toko ?? '',
-        catatan: payload.note ?? payload.catatan ?? '',
+        nama_toko: String(payload.merchant ?? payload.nama_toko ?? ''),
+        catatan: String(payload.note ?? payload.catatan ?? ''),
         lampiran,
         items,
     }

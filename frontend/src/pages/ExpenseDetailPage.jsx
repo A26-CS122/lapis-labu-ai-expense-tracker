@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CircleAlert, CircleCheck, Download, FileText, Info, Pencil, Trash2, TriangleAlert } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useQuery } from '../hooks/useQuery'
 import { expenseService } from '../services/expenseService'
+import api from '../lib/axios'
+import { USE_MOCK } from '../lib/env'
 import { firstName, formatBytes, formatDateLong, formatRupiah } from '../lib/format'
 import Button, { LinkButton } from '../components/ui/Button'
 import { Badge, Card } from '../components/ui/Card'
@@ -27,7 +29,63 @@ export default function ExpenseDetailPage() {
   const toast = useToast()
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [downloading, setDownloading] = useState(false)
+  const [blobState, setBlobState] = useState({ key: '', url: '' })
   const { data, loading, error } = useQuery(`expense-${id}`, () => expenseService.get(id))
+
+  const receiptName = data?.receipt?.name || ''
+  const existingPreview = data?.receipt?.preview || ''
+  const blobKey = `${id}|${receiptName}|${existingPreview}`
+  const blobPreview = blobState.key === blobKey ? blobState.url : ''
+
+  useEffect(() => {
+    let active = true
+    let createdUrl = ''
+
+    async function loadLampiran() {
+      if (!receiptName || USE_MOCK || existingPreview) return
+      try {
+        const res = await api.get(`/expenses/${id}/lampiran`, { responseType: 'blob' })
+        createdUrl = URL.createObjectURL(res.data)
+        if (active) setBlobState({ key: blobKey, url: createdUrl })
+      } catch {
+        if (active) setBlobState({ key: blobKey, url: '' })
+      }
+    }
+
+    loadLampiran()
+    return () => {
+      active = false
+      if (createdUrl) URL.revokeObjectURL(createdUrl)
+    }
+  }, [id, receiptName, existingPreview, blobKey])
+
+  async function handleDownload(e) {
+    if (!receipt) return
+    if (USE_MOCK && receipt.preview) return
+
+    e.preventDefault()
+    if (downloading) return
+    setDownloading(true)
+    try {
+      const res = await api.get(`/expenses/${id}/lampiran`, {
+        params: { unduh: 1 },
+        responseType: 'blob',
+      })
+      const url = URL.createObjectURL(res.data)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = receipt.name || `nota-${id}.jpg`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch {
+      toast.error('Gagal mengunduh lampiran nota')
+    } finally {
+      setDownloading(false)
+    }
+  }
 
   async function handleDelete() {
     setDeleting(true)
@@ -52,7 +110,7 @@ export default function ExpenseDetailPage() {
     )
   }
 
-  const receipt = data.receipt
+  const receipt = data.receipt ? { ...data.receipt, preview: existingPreview || blobPreview } : null
   const extension = receipt ? receipt.name.split('.').pop().toUpperCase() : ''
   const verified = receipt && data.source === 'Pindai Nota'
 
@@ -93,7 +151,7 @@ export default function ExpenseDetailPage() {
                     {item.name}
                     <Badge>{item.category}</Badge>
                   </p>
-                  <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                  <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">
                     {item.quantity} x {formatRupiah(item.unitPrice)}
                   </p>
                 </div>
@@ -130,16 +188,15 @@ export default function ExpenseDetailPage() {
                   <p className="text-xs text-neutral-500 dark:text-neutral-400">
                     {receipt.size ? `${formatBytes(receipt.size)} · ` : ''}Format {extension}
                   </p>
-                  {receipt.preview && (
-                    <a
-                      href={receipt.preview}
-                      download={receipt.name}
-                      className="mt-1 inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-pumpkin"
-                    >
-                      <Download className="h-3 w-3" aria-hidden />
-                      Lihat / Unduh Nota
-                    </a>
-                  )}
+                  <a
+                    href={receipt.preview || '#'}
+                    download={receipt.name}
+                    onClick={handleDownload}
+                    className="mt-1 inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-pumpkin"
+                  >
+                    <Download className="h-3 w-3" aria-hidden />
+                    {downloading ? 'Mengunduh...' : 'Unduh Nota'}
+                  </a>
                 </div>
               </div>
 
@@ -156,16 +213,15 @@ export default function ExpenseDetailPage() {
                 <p className="text-center text-xs text-neutral-500 dark:text-neutral-400">
                   {receipt.size ? `${formatBytes(receipt.size)} · ` : ''}Format {extension}
                 </p>
-                {receipt.preview && (
-                  <a
-                    href={receipt.preview}
-                    download={receipt.name}
-                    className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-pumpkin/10 px-4 py-3 text-sm font-semibold text-pumpkin transition hover:bg-pumpkin/20"
-                  >
-                    <Download className="h-4 w-4" aria-hidden />
-                    Unduh Nota
-                  </a>
-                )}
+                <a
+                  href={receipt.preview || '#'}
+                  download={receipt.name}
+                  onClick={handleDownload}
+                  className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-pumpkin/10 px-4 py-3 text-sm font-semibold text-pumpkin transition hover:bg-pumpkin/20"
+                >
+                  <Download className="h-4 w-4" aria-hidden />
+                  {downloading ? 'Mengunduh...' : 'Unduh Nota'}
+                </a>
               </div>
             </>
           ) : (
