@@ -1,4 +1,5 @@
-import { ChevronDown, CircleAlert, Sparkles, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Check, ChevronDown, CircleAlert, Sparkles, X } from 'lucide-react'
 
 const BASE =
     'w-full rounded-xl border bg-white px-4 py-3 text-sm text-charcoal outline-none transition placeholder:text-neutral-400 focus:border-pumpkin focus:ring-2 focus:ring-pumpkin/20 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-charcoal-card dark:text-cream'
@@ -36,7 +37,6 @@ export function FormField({ label, required, error, hint, badge, action, htmlFor
     )
 }
 
-// onClear: bila diisi, tombol X muncul saat kolom tidak kosong
 export function Input({ error, icon: Icon, onClear, className = '', ...props }) {
     const showClear = Boolean(onClear) && Boolean(props.value)
     const field = (
@@ -84,6 +84,101 @@ export function Select({ error, className = '', children, ...props }) {
                 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400"
                 aria-hidden
             />
+        </div>
+    )
+}
+
+/**
+ * Dropdown kustom agar tampilan opsi konsisten & tidak menempel ke tepi layar
+ * options: [{ value: string, label: string }]
+ */
+export function DropdownSelect({
+    id,
+    value,
+    onChange,
+    options = [],
+    placeholder = 'Pilih...',
+    error,
+    disabled = false,
+    className = '',
+    menuClassName = '',
+    'aria-label': ariaLabel,
+}) {
+    const [open, setOpen] = useState(false)
+    const containerRef = useRef(null)
+
+    useEffect(() => {
+        if (!open) return
+        function handleOutside(e) {
+            if (containerRef.current && !containerRef.current.contains(e.target)) {
+                setOpen(false)
+            }
+        }
+        function handleEscape(e) {
+            if (e.key === 'Escape') setOpen(false)
+        }
+        document.addEventListener('mousedown', handleOutside)
+        document.addEventListener('keydown', handleEscape)
+        return () => {
+            document.removeEventListener('mousedown', handleOutside)
+            document.removeEventListener('keydown', handleEscape)
+        }
+    }, [open])
+
+    const selected = options.find((opt) => opt.value === value)
+
+    function pick(nextValue) {
+        onChange?.({ target: { value: nextValue } })
+        setOpen(false)
+    }
+
+    return (
+        <div ref={containerRef} className={`relative ${className}`}>
+            <button
+                id={id}
+                type="button"
+                disabled={disabled}
+                aria-label={ariaLabel}
+                aria-expanded={open}
+                aria-invalid={Boolean(error)}
+                onClick={() => !disabled && setOpen((prev) => !prev)}
+                className={`${BASE} ${borderClass(error)} flex items-center justify-between gap-2 pr-3 text-left`}
+            >
+                <span className={`truncate ${selected ? '' : 'text-neutral-400'}`}>
+                    {selected ? selected.label : placeholder}
+                </span>
+                <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+                    aria-hidden
+                />
+            </button>
+
+            {open && (
+                <div
+                    role="listbox"
+                    className={`absolute left-0 right-0 z-40 mt-1.5 max-h-60 overflow-y-auto rounded-2xl border border-black/10 bg-white p-1.5 shadow-lg dark:border-white/10 dark:bg-charcoal-card ${menuClassName}`}
+                >
+                    {options.map((opt) => {
+                        const active = opt.value === value
+                        return (
+                            <button
+                                key={opt.value}
+                                type="button"
+                                role="option"
+                                aria-selected={active}
+                                onClick={() => pick(opt.value)}
+                                className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-sm transition ${active
+                                    ? 'bg-pumpkin/12 font-semibold text-pumpkin'
+                                    : 'text-charcoal hover:bg-cream dark:text-cream dark:hover:bg-white/10'
+                                    }`}
+                            >
+                                <span className="truncate">{opt.label}</span>
+                                {active && <Check className="h-4 w-4 shrink-0 text-pumpkin" aria-hidden />}
+                            </button>
+                        )
+                    })}
+                </div>
+            )}
         </div>
     )
 }

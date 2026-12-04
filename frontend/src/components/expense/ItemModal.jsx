@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Minus, Plus, Sparkles, X } from 'lucide-react'
 import Button from '../ui/Button'
-import { FormField, Input, Select } from '../ui/Field'
+import { DropdownSelect, FormField, Input } from '../ui/Field'
 import { CATEGORIES } from '../../constants/categories'
 import { USE_MOCK } from '../../lib/env'
 import { scanService } from '../../services/scanService'
 import { calcSubtotal } from '../../lib/money'
 import { formatNumber } from '../../lib/format'
 import { validateItem } from '../../lib/validators'
+
+const CATEGORY_OPTIONS = [
+    { value: '', label: 'Pilih kategori' },
+    ...CATEGORIES.map((category) => ({ value: category, label: category })),
+]
 
 export default function ItemModal({ item, onSave, onClose }) {
     const [form, setForm] = useState(() => ({
@@ -134,19 +139,14 @@ export default function ItemModal({ item, onSave, onClose }) {
                         )
                     }
                 >
-                    <Select
+                    <DropdownSelect
                         id="item-category"
                         value={form.category}
                         error={errors.category}
+                        options={CATEGORY_OPTIONS}
+                        placeholder="Pilih kategori"
                         onChange={(e) => setField('category', e.target.value)}
-                    >
-                        <option value="">Pilih kategori</option>
-                        {CATEGORIES.map((category) => (
-                            <option key={category} value={category}>
-                                {category}
-                            </option>
-                        ))}
-                    </Select>
+                    />
                 </FormField>
 
                 <div className="grid grid-cols-2 gap-3">

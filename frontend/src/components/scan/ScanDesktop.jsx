@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FileText, Info, Upload } from 'lucide-react'
 import Button, { LinkButton } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { Notice } from '../ui/Feedback'
 import Spinner from '../ui/Spinner'
+import { useToast } from '../../context/ToastContext'
 
 const STEPS = [
     { title: 'Unggah nota', text: 'Pilih gambar foto nota dari perangkat.' },
@@ -12,9 +13,18 @@ const STEPS = [
 ]
 
 export default function ScanDesktop({ status, fileError, receipt, onFile, onReview }) {
+    const toast = useToast()
     const fileInput = useRef(null)
     const [dragging, setDragging] = useState(false)
     const reading = status === 'reading'
+
+    useEffect(() => {
+        if (status === 'done') {
+            toast.success('OCR selesai, silakan tinjau hasil nota')
+        } else if (status === 'error') {
+            toast.error('Proses OCR gagal. Coba unggah ulang atau isi manual.')
+        }
+    }, [status, toast])
 
     function handleInput(event) {
         const file = event.target.files?.[0]
@@ -37,10 +47,19 @@ export default function ScanDesktop({ status, fileError, receipt, onFile, onRevi
 
             <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
                 <div className="space-y-4">
-                    {status === 'done' && <Notice tone="success" title="Nota berhasil dibaca" />}
+                    {reading && (
+                        <Notice tone="info" title="Sedang memproses OCR nota...">
+                            Sistem sedang mengekstrak tanggal, nama pemasok, dan rincian item dari berkas nota.
+                        </Notice>
+                    )}
+                    {status === 'done' && (
+                        <Notice tone="success" title="Nota berhasil dibaca">
+                            Hasil OCR telah siap. Klik Tinjau Hasil untuk memeriksa dan menyesuaikan data.
+                        </Notice>
+                    )}
                     {status === 'error' && (
-                        <Notice tone="error" title="Nota sulit dibaca">
-                            Coba foto ulang dengan pencahayaan lebih terang, atau isi secara manual.
+                        <Notice tone="error" title="Nota gagal dibaca oleh OCR">
+                            Coba unggah foto yang lebih jelas dan tidak buram, atau isi pengeluaran secara manual.
                         </Notice>
                     )}
 
@@ -64,10 +83,11 @@ export default function ScanDesktop({ status, fileError, receipt, onFile, onRevi
                                     </div>
                                 )}
                                 {reading && (
-                                    <div className="absolute inset-0 grid place-items-center rounded-lg bg-charcoal/70 text-white">
-                                        <div className="flex flex-col items-center gap-2">
+                                    <div className="absolute inset-0 grid place-items-center rounded-lg bg-charcoal/75 px-4 text-white">
+                                        <div className="flex flex-col items-center gap-2 text-center">
                                             <Spinner className="h-8 w-8" />
-                                            <p className="text-sm font-medium">Sedang membaca nota...</p>
+                                            <p className="text-sm font-medium">Memproses OCR nota...</p>
+                                            <p className="text-xs text-white/80">Mohon tunggu sebentar</p>
                                         </div>
                                     </div>
                                 )}
@@ -94,7 +114,7 @@ export default function ScanDesktop({ status, fileError, receipt, onFile, onRevi
                         ) : (
                             <div className="mt-3 space-y-0.5 text-xs text-neutral-500 dark:text-neutral-400">
                                 <p>JPG / PNG · maks. 10 MB</p>
-                                <p>Pastikan nota utuh dan teks terlihat jelas.</p>
+                                <p>{reading ? 'Sedang memproses OCR...' : 'Pastikan nota utuh dan teks terlihat jelas.'}</p>
                             </div>
                         )}
                     </div>

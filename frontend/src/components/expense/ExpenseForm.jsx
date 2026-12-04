@@ -64,6 +64,18 @@ export default function ExpenseForm({
     const total = calcTotal(items)
     const badgeFor = (field) => (aiFields.includes(field) ? 'Terbaca' : null)
 
+    const hasFilledContent =
+        Boolean(values.merchant.trim()) ||
+        Boolean(values.note.trim()) ||
+        items.length > 0 ||
+        Boolean(receipt) ||
+        Boolean(receiptFile) ||
+        aiFields.length > 0
+
+    function handleCancelClick() {
+        onCancel?.(hasFilledContent)
+    }
+
     function setField(name, value) {
         setValues((current) => ({ ...current, [name]: value }))
         setErrors((current) => ({ ...current, [name]: undefined }))
@@ -331,7 +343,7 @@ export default function ExpenseForm({
                     </div>
 
                     <div className="grid grid-cols-[1fr_2fr] gap-3 pt-2 md:grid-cols-[auto_1fr]">
-                        <Button variant="secondary" onClick={onCancel} disabled={submitting}>
+                        <Button variant="secondary" onClick={handleCancelClick} disabled={submitting}>
                             Batal
                         </Button>
                         <Button type="submit" loading={submitting}>

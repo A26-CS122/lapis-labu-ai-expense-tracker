@@ -13,7 +13,7 @@ export default function TopNav() {
     const onNotifications = pathname === '/notifikasi'
 
     return (
-        <header className="sticky top-0 z-20 border-b border-black/5 bg-cream/90 backdrop-blur dark:border-white/10 dark:bg-charcoal/90">
+        <header className="sticky top-0 z-20 overflow-visible border-b border-black/5 bg-cream/90 backdrop-blur dark:border-white/10 dark:bg-charcoal/90">
             <div className="flex items-center justify-between px-4 py-3 xl:px-8">
                 <div className="flex items-center gap-3">
                     {onNotifications && (
@@ -36,23 +36,30 @@ export default function TopNav() {
 
                 <div className="flex items-center gap-2">
                     {role === 'admin' && (
-                        <Link
-                            to="/notifikasi"
-                            aria-label={unreadCount > 0 ? 'Notifikasi (ada yang belum dibaca)' : 'Notifikasi'}
-                            className={`relative h-10 w-10 place-items-center rounded-full shadow-sm ring-1 transition ${onNotifications ? 'hidden md:grid' : 'grid'
-                                } ${onNotifications
+                        <div className={`group relative ${onNotifications ? 'hidden md:inline-flex' : 'inline-flex'}`}>
+                            <Link
+                                to="/notifikasi"
+                                aria-label={unreadCount > 0 ? 'Notifikasi (ada yang belum dibaca)' : 'Notifikasi'}
+                                className={`relative grid h-10 w-10 place-items-center rounded-full shadow-sm ring-1 transition ${onNotifications
                                     ? 'bg-pumpkin/10 text-pumpkin ring-pumpkin/40'
                                     : 'bg-white text-charcoal ring-black/5 hover:bg-cream dark:bg-charcoal-card dark:text-cream dark:ring-white/10 dark:hover:bg-charcoal'
-                                }`}
-                        >
-                            <Bell className="h-5 w-5" aria-hidden />
-                            {unreadCount > 0 && (
-                                <span
-                                    aria-hidden
-                                    className="absolute right-2 top-2 h-2 w-2 rounded-full bg-pumpkin ring-2 ring-white dark:ring-charcoal-card"
-                                />
-                            )}
-                        </Link>
+                                    }`}
+                            >
+                                <Bell className="h-5 w-5" aria-hidden />
+                                {unreadCount > 0 && (
+                                    <span
+                                        aria-hidden
+                                        className="absolute right-2 top-2 h-2 w-2 rounded-full bg-pumpkin ring-2 ring-white dark:ring-charcoal-card"
+                                    />
+                                )}
+                            </Link>
+                            <span
+                                role="tooltip"
+                                className="pointer-events-none absolute top-full right-0 mt-1.5 whitespace-nowrap rounded-lg bg-charcoal px-2.5 py-1 text-[11px] font-medium text-cream opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 dark:bg-cream dark:text-charcoal"
+                            >
+                                Notifikasi
+                            </span>
+                        </div>
                     )}
                     <ThemeToggle />
                 </div>

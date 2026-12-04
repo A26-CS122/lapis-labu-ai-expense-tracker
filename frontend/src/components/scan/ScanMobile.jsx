@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, Camera, Image as ImageIcon, Pencil, RefreshCw, Zap } from 'lucide-react'
 import Button, { LinkButton } from '../ui/Button'
 import { Card } from '../ui/Card'
@@ -64,9 +64,9 @@ function CameraSection({ phase, receipt, fileError, onFile, onRetake }) {
         idle: unavailable
             ? 'Kamera tidak dapat diakses. Gunakan Ambil Foto atau Galeri.'
             : 'Pastikan teks terlihat jelas',
-        reading: 'Mohon tunggu sebentar',
-        done: 'Nota siap diverifikasi',
-        error: 'Teks tidak terdeteksi dengan jelas',
+        reading: 'Sedang mengekstrak teks & item nota (OCR)...',
+        done: 'Hasil OCR siap ditinjau pada form Input Manual',
+        error: 'Teks nota tidak terbaca jelas. Coba foto ulang atau isi manual.',
     }[phase]
 
     return (
@@ -120,7 +120,7 @@ function CameraSection({ phase, receipt, fileError, onFile, onRetake }) {
                 {phase === 'reading' && (
                     <span className={`${PILL} text-pumpkin`}>
                         <span className="h-1.5 w-1.5 rounded-full bg-pumpkin" />
-                        MEMPROSES NOTA
+                        MEMPROSES OCR
                     </span>
                 )}
                 {phase === 'done' && (
@@ -144,10 +144,11 @@ function CameraSection({ phase, receipt, fileError, onFile, onRetake }) {
                 )}
 
                 {busy && (
-                    <div className="absolute inset-0 grid place-items-center">
-                        <div className="flex flex-col items-center gap-2 text-pumpkin">
+                    <div className="absolute inset-0 grid place-items-center bg-black/35 px-4">
+                        <div className="flex flex-col items-center gap-2 text-center text-pumpkin">
                             <Spinner className="h-8 w-8" />
-                            <p className="text-sm font-medium text-white">Sedang membaca nota...</p>
+                            <p className="text-sm font-semibold text-white">Memproses OCR nota...</p>
+                            <p className="text-[11px] text-white/80">Mohon tunggu, jangan tutup halaman</p>
                         </div>
                     </div>
                 )}
@@ -190,7 +191,7 @@ function CameraSection({ phase, receipt, fileError, onFile, onRetake }) {
                 <p role="alert" className="text-center text-xs text-danger">{fileError}</p>
             ) : (
                 <p className="text-center text-xs text-neutral-500 dark:text-neutral-400">
-                    {busy ? 'Sedang memproses gambar...' : 'JPG / PNG · maks. 10 MB'}
+                    {busy ? 'Sedang membaca teks pada nota...' : 'JPG / PNG · maks. 10 MB'}
                 </p>
             )}
         </div>
@@ -198,7 +199,16 @@ function CameraSection({ phase, receipt, fileError, onFile, onRetake }) {
 }
 
 export default function ScanMobile({ status, fileError, receipt, onFile, onReset, onReview }) {
+    const toast = useToast()
     const [session, setSession] = useState(0)
+
+    useEffect(() => {
+        if (status === 'done') {
+            toast.success('OCR selesai, silakan tinjau hasil nota')
+        } else if (status === 'error') {
+            toast.error('Proses OCR gagal. Coba foto ulang atau isi manual.')
+        }
+    }, [status, toast])
 
     function retake() {
         onReset()
@@ -209,9 +219,20 @@ export default function ScanMobile({ status, fileError, receipt, onFile, onReset
         <div className="space-y-4">
             <p className="text-sm text-neutral-600 dark:text-neutral-300">Posisikan nota di dalam bingkai.</p>
 
-            {status === 'done' && <Notice tone="success" title="Nota berhasil dibaca" />}
+            {status === 'reading' && (
+                <Notice tone="info" title="Sedang memproses OCR nota...">
+                    Sistem sedang membaca tanggal, pemasok, dan daftar barang dari foto nota.
+                </Notice>
+            )}
+            {status === 'done' && (
+                <Notice tone="success" title="Nota berhasil dibaca">
+                    Klik Tinjau Hasil untuk memeriksa dan mengoreksi isian sebelum disimpan.
+                </Notice>
+            )}
             {status === 'error' && (
-                <Notice tone="error" title="Nota sulit dibaca. Coba foto ulang atau isi manual." />
+                <Notice tone="error" title="Nota gagal dibaca oleh OCR">
+                    Pastikan pencahayaan cukup dan teks tidak terpotong, atau lanjutkan dengan Isi Manual.
+                </Notice>
             )}
 
             <CameraSection

@@ -7,6 +7,7 @@ import PlaceholderPage from './pages/PlaceholderPage'
 import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
 import ReportsPage from './pages/ReportsPage'
+import ExportPdfPage from './pages/ExportPdfPage'
 import ExpenseDetailPage from './pages/ExpenseDetailPage'
 import EditExpensePage from './pages/EditExpensePage'
 import ManualInputPage from './pages/ManualInputPage'
@@ -39,6 +40,7 @@ export default function App() {
             {/* Dipakai Admin dan Owner (isi menyesuaikan peran) */}
             <Route index element={<DashboardPage />} />
             <Route path="laporan" element={<ReportsPage />} />
+            <Route path="laporan/ekspor-pdf" element={<ExportPdfPage title="Laporan" />} />
             <Route path="laporan/:id" element={<ExpenseDetailPage />} />
             <Route path="profil" element={<ProfilePage />} />
 

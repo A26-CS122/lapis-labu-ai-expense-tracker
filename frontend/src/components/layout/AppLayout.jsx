@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import TopNav from './TopNav'
 import BottomNav from './BottomNav'
@@ -8,6 +8,8 @@ import { ToastViewport } from '../../context/ToastContext'
 const STORAGE_KEY = 'sidebar_collapsed'
 
 export default function AppLayout() {
+    const { pathname } = useLocation()
+    const hideBottomNav = pathname.startsWith('/notifikasi')
     const [collapsed, setCollapsed] = useState(
         () => localStorage.getItem(STORAGE_KEY) === 'true',
     )
@@ -28,13 +30,16 @@ export default function AppLayout() {
                     }`}
             >
                 <TopNav />
-                <main className="w-full max-w-350 px-4 pb-28 pt-4 xl:px-8 xl:pb-10">
+                <main
+                    className={`w-full max-w-350 px-4 pt-4 xl:px-8 xl:pb-10 ${hideBottomNav ? 'pb-6' : 'pb-28'
+                        }`}
+                >
                     <ToastViewport />
                     <Outlet />
                 </main>
             </div>
 
-            <BottomNav />
+            {!hideBottomNav && <BottomNav />}
         </div>
     )
 }

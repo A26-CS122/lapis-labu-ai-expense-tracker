@@ -27,6 +27,7 @@ export function getPageTitle(pathname, role) {
     if (pathname === '/pindai') return 'Pindai Nota'
     if (pathname === '/notifikasi') return 'Notifikasi'
     if (pathname === '/profil/ubah') return 'Ubah Pengguna'
+    if (pathname === '/laporan/ekspor-pdf') return 'Laporan'
     if (/^\/laporan\/[^/]+\/ubah$/.test(pathname)) return 'Ubah Pengeluaran'
     if (/^\/laporan\/[^/]+$/.test(pathname)) return 'Detail Pengeluaran'
     if (pathname === '/pengguna/tambah') return 'Tambah Pengguna'

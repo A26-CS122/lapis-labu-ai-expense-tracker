@@ -35,9 +35,10 @@ export default function SplashScreen({ onFinish, duration = 3000 }) {
     }, []);
 
     useEffect(() => {
+        const exitDurationMs = 520;
         const exitTimer = setTimeout(() => {
             setIsExiting(true);
-        }, Math.max(duration - 450, 800));
+        }, Math.max(duration - exitDurationMs, 800));
 
         const finishTimer = setTimeout(() => {
             onFinish?.();
@@ -54,7 +55,7 @@ export default function SplashScreen({ onFinish, duration = 3000 }) {
             role="status"
             aria-label="Memuat Lapis Labu Samarinda"
             style={{ '--splash-start-x': `${centerOffsetPx}px` }}
-            className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-linear-to-br from-cream via-[#FFF4E2] to-[#FCE4C4] px-4 text-charcoal transition-all duration-500 ease-out sm:px-6 dark:from-charcoal dark:via-[#231E1A] dark:to-[#2C241E] dark:text-cream ${isExiting ? 'pointer-events-none scale-[1.02] opacity-0' : 'scale-100 opacity-100'
+            className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-linear-to-br from-cream via-[#FFF4E2] to-[#FCE4C4] px-4 text-charcoal shadow-[12px_0_32px_rgba(0,0,0,0.12)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-6 dark:from-charcoal dark:via-[#231E1A] dark:to-[#2C241E] dark:text-cream ${isExiting ? 'pointer-events-none -translate-x-full' : 'translate-x-0'
                 }`}
         >
             {/* Aksen latar halus: cahaya hangat & lengkungan tipis di sudut */}
