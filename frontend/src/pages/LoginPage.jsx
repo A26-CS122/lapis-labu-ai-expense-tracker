@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CircleAlert, Eye, EyeOff, Lock, Mail, Sparkles } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
@@ -7,6 +7,8 @@ import { FormField, Input } from '../components/ui/Field'
 import ThemeToggle from '../components/layout/ThemeToggle'
 import brandLogo from '../assets/logo.jpeg'
 import mobileBannerImg from '../assets/mobile-banner.jpg'
+
+const EXIT_ANIMATION_MS = 520
 
 function getErrorMessage(error) {
     if (error.code === 'INACTIVE') return 'Akun nonaktif. Hubungi Owner.'
@@ -224,6 +226,8 @@ export default function LoginPage() {
     const [serverError, setServerError] = useState('')
     const [showPassword, setShowPassword] = useState(false)
     const [loading, setLoading] = useState(false)
+    const [isExiting, setIsExiting] = useState(false)
+    const exitTimeoutRef = useRef(null)
 
     useEffect(() => {
         const fontId = 'londrina-solid-font'
@@ -236,6 +240,12 @@ export default function LoginPage() {
         }
     }, [])
 
+    useEffect(() => {
+        return () => {
+            if (exitTimeoutRef.current) clearTimeout(exitTimeoutRef.current)
+        }
+    }, [])
+
     function setField(name, value) {
         setForm((current) => ({ ...current, [name]: value }))
         setErrors((current) => ({ ...current, [name]: undefined }))
@@ -244,6 +254,8 @@ export default function LoginPage() {
 
     async function handleSubmit(event) {
         event.preventDefault()
+        if (isExiting) return
+
         const found = {}
         if (!form.email.trim()) found.email = 'Email wajib diisi'
         if (!form.password) found.password = 'Kata sandi wajib diisi'
@@ -253,16 +265,21 @@ export default function LoginPage() {
         setLoading(true)
         try {
             await login(form)
-            navigate('/', { replace: true })
+            setIsExiting(true)
+            exitTimeoutRef.current = setTimeout(() => {
+                navigate('/', { replace: true })
+            }, EXIT_ANIMATION_MS)
         } catch (error) {
             setServerError(getErrorMessage(error))
-        } finally {
             setLoading(false)
         }
     }
 
     return (
-        <div className="relative flex min-h-dvh flex-col justify-start bg-cream text-charcoal xl:flex-row xl:items-center xl:justify-center xl:p-8 dark:bg-charcoal dark:text-cream">
+        <div
+            className={`relative flex min-h-dvh flex-col justify-start overflow-x-hidden bg-cream text-charcoal shadow-[12px_0_32px_rgba(0,0,0,0.12)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] xl:flex-row xl:items-center xl:justify-center xl:p-8 dark:bg-charcoal dark:text-cream ${isExiting ? 'pointer-events-none -translate-x-full' : 'translate-x-0'
+                }`}
+        >
             <MobileWavePhotoHeader />
 
             <div className="absolute right-4 top-4 z-20 xl:right-8 xl:top-8">
@@ -355,10 +372,6 @@ export default function LoginPage() {
                                 </Button>
                             </form>
                         </div>
-
-                        <footer className="mt-8 text-center text-xs text-neutral-400 sm:mt-9 md:mt-10 xl:mt-7 dark:text-neutral-500">
-                            Lapis Labu Samarinda @ All right reserved
-                        </footer>
                     </div>
                 </div>
             </div>
