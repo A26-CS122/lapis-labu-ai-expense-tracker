@@ -19,14 +19,14 @@ AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 | 5 | Halaman khusus Admin (Dashboard, Input Manual, Scan Nota kamera/upload + konfirmasi OCR, Laporan CRUD, Profile) | ✅ | `ManualInputPage.jsx`, `ScanNotaPage.jsx` (`ScanDesktop.jsx` & `ScanMobile.jsx`), `ReportsPage.jsx`, `ExpenseDetailPage.jsx`, `NotificationsPage.jsx`, `ProfilePage.jsx` |
 | 6 | Halaman khusus Owner (Dashboard Owner, Laporan Owner read-only, User Management CRUD) | ✅ | `ReportsPage.jsx` (`readOnly = role === 'owner'`), `UsersPage.jsx`, `UserFormPage.jsx`, `OwnerProfileEditPage.jsx`, `userService.js` |
 
-## Minggu 3 — 4/5 🔄
+## Minggu 3 — 3/5 🔄
 
 | # | Item | Status | Bukti |
 |---|---|---|---|
 | 7 | Integrasi seluruh halaman ke REST API Back-End via Axios | ✅ | `authService.js`, `expenseService.js`, `userService.js`, `notificationService.js`, dan `scanService.js` sudah menggunakan `api` (`USE_MOCK` toggle) |
 | 8 | Search nama pengeluaran + Filter gabungan (tahun, bulan, minggu, hari, kategori) + tombol Reset Filter | ✅ | `ReportsPage.jsx` mendukung `search`, `category`, periode (`daily`/`weekly`/`monthly`), picker tanggal, dan `resetFilters()` ke `expenseService.list` |
 | 9 | Fitur Export PDF pada halaman Laporan Admin & Owner | ✅ | `ExportPdfPage.jsx` (`@media print` A4 portrait, rekap kategori, rincian transaksi & barang, tombol `Ekspor PDF`) dan tautan dari `ReportsPage.jsx` |
-| 10 | Grafik pengeluaran, ikon Notifikasi di Top Nav, & widget prediksi/rekomendasi DS di Dashboard | 🔄 | Ikon Notifikasi di `TopNav.jsx` & `expenseService.summary` (`grafik_7_hari`, `kategori_teratas`) sudah ada; perlu cek tampilan widget DS di `DashboardPage.jsx` saat *runtime* |
+| 10 | Grafik pengeluaran, ikon Notifikasi di Top Nav, & widget prediksi/rekomendasi DS di Dashboard | ⬜ | Ikon Notifikasi di `TopNav.jsx` sudah ada; menunggu dashboard Streamlit / widget prediksi & rekomendasi DS dari tim DS |
 | 11 | Indikator status UI (loading spinner, toast sukses, pesan error ramah pengguna saat OCR/simpan data) | ✅ | `ScanNotaPage.jsx`, `ManualInputPage.jsx`, `ExpenseDetailPage.jsx`, `ReportsPage.jsx`, dan `UsersPage.jsx` menampilkan toast sukses/error spesifik serta *loading state* |
 
 ## Minggu 4 — 0/2 ⬜
@@ -55,6 +55,6 @@ AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 
 | # | Item | Status |
 |---|---|---|
-| 24 | Hasil tim Data Science (dasbor, prediksi, atau rekomendasi) tampil pada fitur yang relevan | 🔄 |
+| 24 | Hasil tim Data Science (dasbor, prediksi, atau rekomendasi) tampil pada fitur yang relevan | ⬜ |
 | 25 | Mockup dibuat sebelum pengembangan | ✅ |
 | 26 | Antarmuka responsif dengan keputusan desain yang jelas, bukan sekadar mengikuti template umum | ✅ |
