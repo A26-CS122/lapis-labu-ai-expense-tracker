@@ -3,13 +3,13 @@ AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 
 # Project Progress Tracker Front-End
 
-## Minggu 1 — 2/3 🔄
+## Minggu 1 — 3/3 ✅
 
 | # | Item | Status | Bukti |
 |---|---|---|---|
 | 1 | Mockup UI/UX lengkap (Desktop & Mobile, identitas Lapis Labu, role Admin & Owner) | ✅ | Palet warna (`pumpkin`, `leaf`, `cream`, `charcoal`), galeri produk Lapis Labu di `LoginPage.jsx`, alur role Admin & Owner |
 | 2 | Setup proyek React + Vite + Tailwind CSS + Axios | ✅ | `main.jsx`, `App.jsx`, `index.css` (`@import "tailwindcss"`, `@theme`), serta `api` (`axios`) di `authService.js`, `expenseService.js`, `userService.js`, `notificationService.js`, `scanService.js` |
-| 3 | Komponen Layout responsif (Sidebar + Top Nav Desktop, Bottom Nav + Top Nav Mobile, Light & Dark Mode) | 🔄 | `AppLayout.jsx`, `SplashScreen.jsx`, serta dukungan responsif & dark mode di halaman; perlu verifikasi akhir saat uji render |
+| 3 | Komponen Layout responsif (Sidebar + Top Nav Desktop, Bottom Nav + Top Nav Mobile, Light & Dark Mode) | ✅ | `AppLayout.jsx`, `Sidebar.jsx`, `TopNav.jsx`, `BottomNav.jsx`, serta tema Light & Dark Mode |
 
 ## Minggu 2 — 3/3 ✅
 
@@ -26,7 +26,7 @@ AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 | 7 | Integrasi seluruh halaman ke REST API Back-End via Axios | ✅ | `authService.js`, `expenseService.js`, `userService.js`, `notificationService.js`, dan `scanService.js` sudah menggunakan `api` (`USE_MOCK` toggle) |
 | 8 | Search nama pengeluaran + Filter gabungan (tahun, bulan, minggu, hari, kategori) + tombol Reset Filter | ✅ | `ReportsPage.jsx` mendukung `search`, `category`, periode (`daily`/`weekly`/`monthly`), picker tanggal, dan `resetFilters()` ke `expenseService.list` |
 | 9 | Fitur Export PDF pada halaman Laporan Admin & Owner | ✅ | `ExportPdfPage.jsx` (`@media print` A4 portrait, rekap kategori, rincian transaksi & barang, tombol `Ekspor PDF`) dan tautan dari `ReportsPage.jsx` |
-| 10 | Grafik pengeluaran, ikon Notifikasi di Top Nav, & widget prediksi/rekomendasi DS di Dashboard | 🔄 | `expenseService.summary` memetakan `grafik_7_hari` & `kategori_teratas`; `NotificationsPage.jsx` & `notificationService.js` tersedia—perlu cek tampilan widget DS di `DashboardPage.jsx` & top nav saat *runtime* |
+| 10 | Grafik pengeluaran, ikon Notifikasi di Top Nav, & widget prediksi/rekomendasi DS di Dashboard | 🔄 | Ikon Notifikasi di `TopNav.jsx` & `expenseService.summary` (`grafik_7_hari`, `kategori_teratas`) sudah ada; perlu cek tampilan widget DS di `DashboardPage.jsx` saat *runtime* |
 | 11 | Indikator status UI (loading spinner, toast sukses, pesan error ramah pengguna saat OCR/simpan data) | ✅ | `ScanNotaPage.jsx`, `ManualInputPage.jsx`, `ExpenseDetailPage.jsx`, `ReportsPage.jsx`, dan `UsersPage.jsx` menampilkan toast sukses/error spesifik serta *loading state* |
 
 ## Minggu 4 — 0/2 ⬜
