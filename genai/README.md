@@ -23,7 +23,7 @@ b. **Model AI Pembacaan Nota / OCR (*Fitur Pendukung API Generatif*):**
 
 ## A. Cara Menjalankan di Lokal
 
-a. Pastikan file `model_klasifikasi_pengeluaran.joblib` sudah diletakkan di dalam folder ini.
+a. File `model_klasifikasi_pengeluaran.joblib` sudah ada di `models/`; biarkan di sana. `MODEL_PATH` di `app/main.py` menunjuk ke folder itu lewat `__file__`.
 b. Buka file `.env` dan isi `GEMINI_API_KEY` dengan API Key asli dari Google AI Studio.
 c. Buat virtual environment dan instal dependensi:
    ```bash
@@ -33,6 +33,6 @@ c. Buat virtual environment dan instal dependensi:
    ```
 d. Jalankan server FastAPI:
    ```bash
-   uvicorn main:app --reload --port 8000
+   uvicorn app.main:app --reload --port 8000
    ```
 e. Buka `http://127.0.0.1:8000/docs` di browser untuk menguji endpoint `/api/scan-nota` dan `/api/klasifikasi`.

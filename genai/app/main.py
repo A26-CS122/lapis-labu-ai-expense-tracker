@@ -38,9 +38,9 @@ app.add_middleware(
 )
 
 # Muat model ML klasifikasi kategori hasil training Colab
-MODEL_PATH = "model_klasifikasi_pengeluaran.joblib"
+MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models", "model_klasifikasi_pengeluaran.joblib")
 if not os.path.exists(MODEL_PATH):
-    raise RuntimeError(f"File model '{MODEL_PATH}' tidak ditemukan. Letakkan di folder yang sama dengan main.py.")
+    raise RuntimeError(f"File model '{MODEL_PATH}' tidak ditemukan. Letakkan di folder models/.")
 
 model_klasifikasi = joblib.load(MODEL_PATH)
 
