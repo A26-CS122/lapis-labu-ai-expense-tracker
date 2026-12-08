@@ -10,6 +10,8 @@ const {
     hapusLampiranJikaYatim,
 } = require('../services/expense.service');
 const { maxNumber, formatId } = require('../utils/id');
+const { susunFilter } = require('../services/expenseFilter');
+const { buatPdf } = require('../utils/pdf');
 const ai = require('../services/ai.service');
 const ds = require('../services/ds.service');
 const waktu = require('../utils/waktu');
@@ -624,6 +626,63 @@ const deleteExpense = async (req, res) => {
         client.release();
     }
 };
+const BATAS_EKSPOR = 5000;
+
+const eksporExpense = async (req, res) => {
+    try {
+        const q = req.validatedQuery;
+        if (q.dari && q.sampai && q.sampai < q.dari) {
+            return error(res, 'Tanggal akhir tidak boleh sebelum tanggal awal', 400);
+        }
+        const { where, params } = susunFilter(q);
+        const hasil = await pool.query(
+            `SELECT p.id,
+                    TO_CHAR(p.tanggal_nota, 'YYYY-MM-DD') AS tanggal,
+                    p.nama_toko,
+                    p.total_harga,
+                    p.catatan,
+                    u.nama AS nama_user
+             FROM pengeluaran p
+             JOIN "user" u ON u.id = p.id_user
+             ${where}
+             ORDER BY p.tanggal_nota, p.id
+             LIMIT ${BATAS_EKSPOR}`,
+            params
+        );
+        const total = hasil.rows.reduce((s, b) => s + Number(b.total_harga), 0);
+        const format = q.format === 'pdf' ? 'pdf' : 'csv';
+        if (format === 'csv') {
+            const sel = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const baris = [
+                ['ID', 'Tanggal', 'Toko', 'Total', 'Catatan', 'Dicatat oleh'].join(';'),
+                ...hasil.rows.map((b) =>
+                    [b.id, b.tanggal, b.nama_toko, b.total_harga, b.catatan, b.nama_user].map(sel).join(';')
+                ),
+                ['TOTAL', '', '', total, '', ''].map(sel).join(';'),
+            ];
+            const isi = Buffer.from('\uFEFF' + baris.join('\r\n'), 'utf-8');
+            res.set('Content-Type', 'text/csv; charset=utf-8');
+            res.set('Content-Disposition', `attachment; filename="pengeluaran-${waktu.hariIni()}.csv"`);
+            return res.send(isi);
+        }
+        const barisPdf = hasil.rows.map(
+            (b) => `${b.tanggal}  ${b.id}  ${b.nama_toko} - Rp${Number(b.total_harga).toLocaleString('id-ID')} (${b.nama_user})`
+        );
+        const dokumen = buatPdf(
+            'Laporan Pengeluaran - Lapis Labu Samarinda',
+            `${hasil.rows.length} transaksi, total Rp${total.toLocaleString('id-ID')} - dicetak ${waktu.hariIni()}`,
+            'Tanggal / ID / Toko / Total / Pencatat',
+            barisPdf
+        );
+        res.set('Content-Type', 'application/pdf');
+        res.set('Content-Disposition', `attachment; filename="pengeluaran-${waktu.hariIni()}.pdf"`);
+        return res.send(dokumen);
+    } catch (err) {
+        console.error(err);
+        return error(res, 'Terjadi kesalahan pada server', 500);
+    }
+};
+
 module.exports = {
     createExpense,
     getExpense,
@@ -636,4 +695,6 @@ module.exports = {
     unduhLampiran,
     ringkasanExpense,
     insightExpense,
+
+    eksporExpense,
 };

@@ -18,6 +18,7 @@ app.use(
 );
 app.use(express.json());
 app.use(require('./middlewares/securityHeaders'));
+app.use(require('./middlewares/rateLimit'));
 app.get('/api/v1/health', (req, res) => {
   res.json({ status: 'success', message: 'Server jalan' });
 });

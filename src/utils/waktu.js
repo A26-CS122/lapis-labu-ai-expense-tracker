@@ -31,6 +31,16 @@ const labelBulan = (iso) => {
 const labelHari = (iso) => NAMA_HARI[keTanggal(iso).getUTCDay()];
 const tujuhHariTerakhir = (iso) =>
     Array.from({ length: 7 }, (_, i) => tambahHari(iso, i - 6));
+const jamSekarang = (sekarang = new Date()) =>
+    sekarang.toLocaleTimeString('en-GB', { timeZone: ZONA, hour12: false, hour: '2-digit', minute: '2-digit' });
+const labelWaktu = (sekarang = new Date()) => {
+    const hari = hariIni(sekarang);
+    const kemarin = tambahHari(hari, -1);
+    const jam = jamSekarang(sekarang).replace(':', '.');
+    if (hari === hariIni()) return `Hari ini, ${jam}`;
+    if (hari === kemarin) return `Kemarin, ${jam}`;
+    return `${hari} ${jam}`;
+};
 module.exports = {
     ZONA,
     hariIni,
@@ -40,4 +50,6 @@ module.exports = {
     labelBulan,
     labelHari,
     tujuhHariTerakhir,
+    jamSekarang,
+    labelWaktu,
 };

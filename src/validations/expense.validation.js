@@ -139,9 +139,15 @@ const insightQuerySchema = Joi.object({
             'string.pattern.base': 'Format bulan harus YYYY-MM',
         }),
 });
+const eksporQuerySchema = listExpenseQuerySchema.keys({
+    format: Joi.string().valid('csv', 'pdf').default('csv').messages({
+        'any.only': 'Format harus csv atau pdf',
+    }),
+});
 module.exports = {
     createExpenseSchema,
     listExpenseQuerySchema,
     klasifikasiSchema,
     insightQuerySchema,
+    eksporQuerySchema,
 };
