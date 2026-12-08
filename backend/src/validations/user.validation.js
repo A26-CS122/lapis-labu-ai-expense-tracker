@@ -11,16 +11,16 @@ const role = Joi.string().valid('Admin', 'Owner').required().messages({
     'string.empty': 'Role wajib diisi',
 });
 const password = Joi.string()
-    .min(10)
-    .max(100)
+    .min(8)
+    .max(16)
     .pattern(/^(?=.*[A-Za-z])(?=.*\d)/)
     .required()
     .messages({
     'any.required': 'Password wajib diisi',
     'string.empty': 'Password wajib diisi',
-    'string.min': 'Password minimal 10 karakter dan harus memuat huruf serta angka',
+    'string.min': 'Password minimal 8 karakter serta wajib memuat huruf dan angka',
     'string.pattern.base': 'Password harus memuat huruf dan angka',
-    'string.max': 'Password maksimal 100 karakter',
+    'string.max': 'Password maksimal 16 karakter',
 });
 const email = Joi.string()
     .trim()
@@ -48,23 +48,23 @@ const updateUserSchema = Joi.object({
         'string.empty': 'Status wajib diisi',
     }),
     password: Joi.string()
-        .min(10)
-        .max(100)
+        .min(8)
+        .max(16)
         .pattern(/^(?=.*[A-Za-z])(?=.*\d)/)
         .allow('', null)
         .messages({
-            'string.min': 'Password minimal 10 karakter dan harus memuat huruf serta angka',
+            'string.min': 'Password minimal 8 karakter serta wajib memuat huruf dan angka',
             'string.pattern.base': 'Password harus memuat huruf dan angka',
-            'string.max': 'Password maksimal 100 karakter',
+            'string.max': 'Password maksimal 16 karakter',
         }),
 });
 const resetPasswordSchema = Joi.object({
     password_baru: password.messages({
         'any.required': 'Password baru wajib diisi',
         'string.empty': 'Password baru wajib diisi',
-        'string.min': 'Password minimal 10 karakter dan harus memuat huruf serta angka',
+        'string.min': 'Password minimal 8 karakter serta wajib memuat huruf dan angka',
         'string.pattern.base': 'Password harus memuat huruf dan angka',
-        'string.max': 'Password maksimal 100 karakter',
+        'string.max': 'Password maksimal 16 karakter',
     }),
 });
 const listUserQuerySchema = Joi.object({

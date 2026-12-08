@@ -10,7 +10,7 @@ Bagian ini menjawab materi Keamanan Informasi (otentikasi, kontrol akses, penceg
 | Waktu balas seragam | Email tak terdaftar tetap menjalankan `bcrypt.compare` terhadap hash dummy, jadi waktu respons tidak membocorkan keberadaan akun | `auth.controller.js` (`HASH_DUMMY`) |
 | Pembatasan percobaan | Maksimal `LOGIN_MAKS_GAGAL` (bawaan 5) kegagalan per pasangan IP + email dalam `LOGIN_JENDELA_MENIT` (bawaan 15 menit). Percobaan berikutnya `429` + header `Retry-After` detik | `middlewares/loginLimiter.js` |
 | Reset penghitung | Login berhasil menghapus catatan gagal untuk pasangan itu | `loginLimiter.catatSukses` |
-| Kebijakan password | Minimal 10 karakter, wajib memuat huruf dan angka (Joi). Berlaku saat buat user, ubah user, reset password Owner, dan ganti password profil | `validations/user.validation.js`, `validations/profile.validation.js` |
+| Kebijakan password | 8–16 karakter, wajib memuat huruf dan angka (Joi). Berlaku saat buat user, ubah user, reset password Owner, dan ganti password profil | `validations/user.validation.js`, `validations/profile.validation.js` |
 | Header keamanan | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, `Cross-Origin-Resource-Policy: same-site`, `X-Powered-By` dihapus | `middlewares/securityHeaders.js` + `app.js` |
 | Hash password | `bcrypt` cost 10, kolom `password` tidak pernah dikirim di respons | sudah ada sejak awal |
 | Akun nonaktif | Status selain `Aktif` ditolak `403` setelah password benar | `auth.controller.js` |
