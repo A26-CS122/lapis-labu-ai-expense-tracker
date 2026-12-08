@@ -3,22 +3,22 @@ AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 
 # Project Progress Tracker DS — Data Analyst
 
-## Minggu 1 — 0/4 ✅
+## Minggu 1 — 0/4 ⬜
 
 | # | Item | Status | Bukti |
 |---|---|---|---|
-| 1 | Perumusan pertanyaan bisnis utama UMKM Lapis Labu bersama tim | ✅ | |
-| 2 | Pengumpulan 5–10 contoh nota asli & pembuatan dataset dummy realistis (Bahan Baku, Kemasan, Operasional, Lainnya) | ✅ | |
-| 3 | Kesepakatan kebutuhan & format data bersama tim Gen AI dan DS Machine Learning | ✅ | |
-| 4 | Penyusunan Data Dictionary (nama kolom, tipe data, contoh isi) | ✅ | |
+| 1 | Perumusan pertanyaan bisnis utama UMKM Lapis Labu bersama tim | ⬜ | |
+| 2 | Pengumpulan 5–10 contoh nota asli & pembuatan dataset dummy realistis (Bahan Baku, Kemasan, Operasional, Lainnya) | ⬜ | |
+| 3 | Kesepakatan kebutuhan & format data bersama tim Gen AI dan DS Machine Learning | ⬜ | |
+| 4 | Penyusunan Data Dictionary (nama kolom, tipe data, contoh isi) | ⬜ | |
 
-## Minggu 2 — 0/3 ✅
+## Minggu 2 — 0/3 ⬜
 
 | # | Item | Status | Bukti |
 |---|---|---|---|
-| 5 | Data wrangling / cleaning (format tanggal, nominal rupiah, duplikat, nilai kosong) | ✅ | |
-| 6 | Perhitungan agregasi total, rata-rata, & persentase pengeluaran per kategori | ✅ | |
-| 7 | Visualisasi EDA di Jupyter Notebook & serah terima dataset bersih ke DS ML dan Gen AI | ✅ | |
+| 5 | Data wrangling / cleaning (format tanggal, nominal rupiah, duplikat, nilai kosong) | ⬜ | |
+| 6 | Perhitungan agregasi total, rata-rata, & persentase pengeluaran per kategori | ⬜ | |
+| 7 | Visualisasi EDA di Jupyter Notebook & serah terima dataset bersih ke DS ML dan Gen AI | ⬜ | |
 
 ## Minggu 3 — 0/4 ⬜
 
@@ -41,13 +41,13 @@ AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 
 | # | Item | Status |
 |---|---|---|
-| 15 | Mengidentifikasi dan menganalisis bersama tim masalah UMKM yang akan diselesaikan dan menjelaskan peran data dalam solusi tersebut | ✅ |
-| 16 | Merumuskan pertanyaan bisnis yang dapat dijawab melalui analisis data | ✅ |
-| 17 | Melakukan seluruh tahapan pengolahan data (data wrangling) | ✅ |
-| 18 | Mengolah dan menganalisis data untuk menjawab pertanyaan bisnis, disertai penjelasan proses dan hasilnya | ✅ |
-| 19 | Menyajikan temuan dan rekomendasi yang mudah dipahami serta relevan dengan solusi tim | ✅ |
-| 20 | Menyediakan data atau hasil analisis dalam bentuk yang dapat digunakan oleh anggota tim lain, disertai penjelasan cara penggunaannya | ✅ |
-| 21 | Memeriksa ketepatan data dan hasil analisis sebelum digunakan dalam solusi akhir | ✅ |
+| 15 | Mengidentifikasi dan menganalisis bersama tim masalah UMKM yang akan diselesaikan dan menjelaskan peran data dalam solusi tersebut | ⬜ |
+| 16 | Merumuskan pertanyaan bisnis yang dapat dijawab melalui analisis data | ⬜ |
+| 17 | Melakukan seluruh tahapan pengolahan data (data wrangling) | ⬜ |
+| 18 | Mengolah dan menganalisis data untuk menjawab pertanyaan bisnis, disertai penjelasan proses dan hasilnya | ⬜ |
+| 19 | Menyajikan temuan dan rekomendasi yang mudah dipahami serta relevan dengan solusi tim | ⬜ |
+| 20 | Menyediakan data atau hasil analisis dalam bentuk yang dapat digunakan oleh anggota tim lain, disertai penjelasan cara penggunaannya | ⬜ |
+| 21 | Memeriksa ketepatan data dan hasil analisis sebelum digunakan dalam solusi akhir | ⬜ |
 
 ## Side Quest — 0/5 ⬜
 
