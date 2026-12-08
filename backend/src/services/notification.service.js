@@ -1,6 +1,7 @@
 const pool = require('../config/db');
 const waktu = require('../utils/waktu');
 const dibaca = new Set();
+const terkirim = new Map();
 const pengingat = new Map();
 const JAM_PENGINGAT_BAWAAN = 20; 
 const envSudahPeringat = new Set();
@@ -54,7 +55,8 @@ const daftarNotifikasi = async (idUser, sekarang = new Date()) => {
             type: 'reminder',
             title: 'Waktunya Catat Pengeluaran Hari Ini',
             message: 'Belum ada pengeluaran tercatat hari ini. Catat transaksi sebelum tutup toko.',
-            timeLabel: 'Hari ini, 20.00',
+            timeLabel: `Hari ini, ${String(batasJamPengingat()).padStart(2, '0')}.00`,
+            dibuat_pada: terkirim.get(kunci(idUser, `NTF-PENGINGAT-${hari}`)) || null,
         });
     }
     if (sekarangIni.tanpa_lampiran > 0) {
@@ -63,7 +65,8 @@ const daftarNotifikasi = async (idUser, sekarang = new Date()) => {
             type: 'receipt',
             title: 'Lengkapi Bukti Nota',
             message: `Masih ada ${sekarangIni.tanpa_lampiran} pengeluaran hari ini tanpa foto nota.`,
-            timeLabel: 'Hari ini',
+            timeLabel: `Hari ini, ${waktu.jamSekarang(sekarang)}`,
+            dibuat_pada: terkirim.get(kunci(idUser, `NTF-STRUK-${hari}`)) || null,
         });
     }
     if (lalu.jumlah > 0) {
@@ -72,7 +75,8 @@ const daftarNotifikasi = async (idUser, sekarang = new Date()) => {
             type: 'summary',
             title: 'Rekap Pengeluaran Kemarin',
             message: `Kemarin tercatat ${lalu.jumlah} nota dengan total ${rupiah(lalu.total)}.`,
-            timeLabel: 'Kemarin, 20.00',
+            timeLabel: `Kemarin, ${waktu.jamSekarang(sekarang)}`,
+            dibuat_pada: terkirim.get(kunci(idUser, `NTF-REKAP-${kemarin}`)) || null,
         });
     }
     return {
@@ -80,4 +84,28 @@ const daftarNotifikasi = async (idUser, sekarang = new Date()) => {
         reminderEnabled: pengingatAktif(idUser),
     };
 };
-module.exports = { daftarNotifikasi, tandaiDibaca, setPengingat };
+const jalankanPenjadwal = async (sekarang = new Date()) => {
+    if (jamWita(sekarang) < batasJamPengingat()) return 0;
+    const hari = waktu.hariIni(sekarang);
+    const hasil = await pool.query(
+        `SELECT u.id FROM "user" u WHERE u.status = 'Aktif'
+         AND NOT EXISTS (SELECT 1 FROM pengeluaran p WHERE p.tanggal_nota = $1::date AND p.id_user = u.id)`,
+        [hari]
+    );
+    let baru = 0;
+    for (const baris of hasil.rows) {
+        if (!pengingatAktif(baris.id)) continue;
+        const k = kunci(baris.id, `NTF-PENGINGAT-${hari}`);
+        if (terkirim.has(k)) continue;
+        terkirim.set(k, sekarang.toISOString());
+        baru += 1;
+    }
+    return baru;
+};
+
+const pengatur = setInterval(() => {
+    jalankanPenjadwal().catch((err) => console.error(err));
+}, 60 * 1000);
+pengatur.unref();
+
+module.exports = { daftarNotifikasi, tandaiDibaca, setPengingat, jalankanPenjadwal, terkirim };

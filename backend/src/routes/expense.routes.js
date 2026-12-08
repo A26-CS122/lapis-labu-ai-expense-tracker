@@ -9,6 +9,7 @@ const {
     listExpenseQuerySchema,
     klasifikasiSchema,
     insightQuerySchema,
+    eksporQuerySchema,
 } = require('../validations/expense.validation');
 const {
     createExpense,
@@ -22,6 +23,7 @@ const {
     unduhLampiran,
     ringkasanExpense,
     insightExpense,
+    eksporExpense,
 } = require('../controllers/expense.controller');
 router.get('/', authenticate, authorize('Admin', 'Owner'), validateQuery(listExpenseQuerySchema), listExpenses);
 router.post('/', authenticate, authorize('Admin'), validate(createExpenseSchema), createExpense);
@@ -30,6 +32,7 @@ router.get('/insights', authenticate, authorize('Admin', 'Owner'), validateQuery
 router.post('/upload', authenticate, authorize('Admin'), uploadFoto, validateImage, uploadExpense);
 router.post('/scan', authenticate, authorize('Admin'), uploadFoto, validateImage, scanExpense);
 router.post('/klasifikasi', authenticate, authorize('Admin'), validate(klasifikasiSchema), klasifikasiExpense);
+router.get('/export', authenticate, authorize('Admin', 'Owner'), validateQuery(eksporQuerySchema), eksporExpense);
 router.get('/:id/lampiran', authenticate, authorize('Admin', 'Owner'), unduhLampiran);
 router.get('/:id', authenticate, authorize('Admin', 'Owner'), getExpense);
 router.put('/:id', authenticate, authorize('Admin'), validate(createExpenseSchema), updateExpense);

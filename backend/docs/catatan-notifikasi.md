@@ -17,7 +17,7 @@ terjadwal. Hitungan dibatasi `id_user` milik akun yang login.
 
 | Method | Path | Akses | Body | Balasan `data` |
 |---|---|---|---|---|
-| GET | `/api/v1/notifications` | Admin | - | `{ items: [{ id, type, title, message, timeLabel, read }], reminderEnabled }` |
+| GET | `/api/v1/notifications` | Admin | - | `{ items: [{ id, type, title, message, timeLabel, read, dibuat_pada }], reminderEnabled }` |
 | PATCH | `/api/v1/notifications/read` | Admin | - | `{ dibaca: N }` |
 | PATCH | `/api/v1/notifications/settings` | Admin | `{ reminderEnabled: boolean }` | `{ reminderEnabled }` |
 
@@ -27,8 +27,9 @@ Owner `403`, tanpa token `401`.
 ## Batasan yang disadari
 
 - `read` dan `reminderEnabled` disimpan di memori proses (Set/Map per `idUser`); hilang saat restart.
-- `timeLabel` tidak mengikuti nilai env.
-- Tidak ada push/FCM, penjadwal, tandai-per-item, maupun riwayat lebih dari hari ini/kemarin.
+- `timeLabel` mengikuti jam saat ini (WITA) untuk `receipt`/`summary` dan jam `NOTIF_JAM_PENGINGAT` untuk `reminder`.
+- `dibuat_pada` berisi ISO waktu penjadwal menandai notifikasi terkirim (`null` bila belum). Penjadwal berjalan tiap menit dan menandai sekali per hari per akun; FE tetap polling `GET /notifications`.
+- Belum ada push/FCM, tandai-per-item, maupun riwayat lebih dari hari ini/kemarin.
 - `NOTIF_JAM_PENGINGAT` 0-23, nilai tidak valid -> 20 + `console.warn` sekali per nilai.
 
 Panduan uji manual: `panduan-uji-notifikasi.md`.

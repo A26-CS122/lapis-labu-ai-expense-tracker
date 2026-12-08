@@ -180,11 +180,20 @@ Error:
 
 Urutan pemeriksaan: email+password diperiksa lebih dulu, status akun **baru** dicek setelah password benar. Jadi akun nonaktif yang passwordnya salah tetap dijawab `401`, bukan `403`.
 
+Seluruh endpoint juga dibatasi 1000 permintaan per IP per 15 menit (`RATE_MAKS`, `RATE_JENDELA_MENIT`); lebih dari itu `429` dengan `Retry-After`.
+
 Pembatasan percobaan dan kontrol keamanan lain dijelaskan di [`catatan-keamanan.md`](catatan-keamanan.md): pesan gagal generik, waktu balas seragam lewat hash dummy, maksimal 5 kegagalan per IP + email per 15 menit, serta kebijakan password 8–16 karakter dengan huruf dan angka.
 
 Front-End menyimpan `token` lalu mengirimnya sebagai `Authorization: Bearer <token>`.
 
 ---
+
+### `POST /auth/logout`
+Role: **Admin, Owner**. Mencabut token yang sedang dipakai. Token diberi `jti` saat login dan masuk daftar cabut sampai `exp`-nya lewat.
+
+Response `200`: `{ "status": "success", "message": "Logout berhasil, token tidak berlaku lagi", "data": { "tercabut": true } }`
+
+Setelah logout, token yang sama dipakai lagi → `401 Token sudah tidak berlaku, silakan login ulang`.
 
 ## 4. Kategori
 
@@ -363,6 +372,20 @@ Kontrak yang harus disediakan tim DS — `POST {DS_SERVICE_URL}/api/prediksi`:
 Balasan yang dibaca BE: `{ "status": "success", "data": { "prediksi_total": 1234567, "satuan": "Rp", "model": "...", "metrik": { } } }`.
 
 Error: `400` (format `bulan` salah), `401`, `403`, `500`.
+
+### `GET /expenses/export`
+Role: **Admin, Owner**. Mengunduh hasil filter yang sama dengan `GET /expenses` (tanpa pagination), maksimal 5000 baris. Query sama dengan `GET /expenses` ditambah:
+
+| Query | Tipe | Batas | Arti |
+|---|---|---|---|
+| `format` | string | `csv` atau `pdf`, bawaan `csv` | Bentuk berkas |
+
+Response `200` dengan `Content-Disposition: attachment`:
+
+- `format=csv` → `text/csv; charset=utf-8`, pemisah `;`, BOM UTF-8, kolom `ID;Tanggal;Toko;Total;Catatan;Dicatat oleh`, baris terakhir `TOTAL`.
+- `format=pdf` → `application/pdf`, laporan satu halaman per 40 baris dengan judul, jumlah transaksi, total, dan nomor halaman.
+
+Error: `400 Tanggal akhir tidak boleh sebelum tanggal awal`, `400 Format harus csv atau pdf`, `401`, `500`.
 
 ### `POST /expenses`
 Role: **Admin** (Owner → `403`).
