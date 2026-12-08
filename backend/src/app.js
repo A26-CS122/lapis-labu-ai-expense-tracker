@@ -17,6 +17,7 @@ app.use(
     )
 );
 app.use(express.json());
+app.use(require('./middlewares/securityHeaders'));
 app.get('/api/v1/health', (req, res) => {
   res.json({ status: 'success', message: 'Server jalan' });
 });
