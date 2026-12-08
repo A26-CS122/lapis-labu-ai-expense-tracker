@@ -14,8 +14,12 @@ py -3.12 -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env      # lalu isi GEMINI_API_KEY asli dari Google AI Studio
-uvicorn main:app --port 8000
+uvicorn app.main:app --port 8000
 ```
+
+Struktur `ai-service/` mengikuti branch `feature/genai` terbaru: kode di `app/main.py`, model di
+`models/`, dokumen di `docs/`. `MODEL_PATH` di `app/main.py` sudah menunjuk `models/` lewat
+`__file__`, jadi jalankan selalu dari folder `ai-service/` (bukan dari `app/`).
 
 Uji tanpa key: `POST /api/klasifikasi` tetap jalan (model lokal). `/api/scan-nota` butuh key asli.
 

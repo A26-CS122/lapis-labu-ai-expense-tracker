@@ -176,8 +176,11 @@ Error:
 | 400 | `Format JSON tidak valid` | Body bukan JSON yang bisa diparse |
 | 401 | `Email atau kata sandi yang Anda masukkan salah.` | Email tidak terdaftar **atau** password salah (sengaja tidak dibedakan) |
 | 403 | `Akun Anda nonaktif. Silakan hubungi Owner.` | Password benar, tetapi `status` akun `Nonaktif` |
+| 429 | `Terlalu banyak percobaan login. Coba lagi dalam N menit.` | Kegagalan ke-6 untuk IP + email yang sama dalam jendela 15 menit; respons memuat header `Retry-After` (detik) |
 
 Urutan pemeriksaan: email+password diperiksa lebih dulu, status akun **baru** dicek setelah password benar. Jadi akun nonaktif yang passwordnya salah tetap dijawab `401`, bukan `403`.
+
+Pembatasan percobaan dan kontrol keamanan lain dijelaskan di [`catatan-keamanan.md`](catatan-keamanan.md): pesan gagal generik, waktu balas seragam lewat hash dummy, maksimal 5 kegagalan per IP + email per 15 menit, serta kebijakan password minimal 10 karakter dengan huruf dan angka.
 
 Front-End menyimpan `token` lalu mengirimnya sebagai `Authorization: Bearer <token>`.
 
@@ -619,14 +622,14 @@ Role: **Admin, Owner**.
 | Field | Tipe | Wajib | Batas |
 |---|---|---|---|
 | `password_lama` | string | ya | maks 100 |
-| `password_baru` | string | ya | 8–100 karakter, **tidak boleh sama** dengan `password_lama` |
+| `password_baru` | string | ya | 10–100 karakter, wajib memuat huruf dan angka, **tidak boleh sama** dengan `password_lama` |
 
 Response `200`: `{ "status": "success", "message": "Password berhasil diubah", "data": null }`
 
 Error:
 | Kode | Pesan | Sebab |
 |---|---|---|
-| 400 | `Validasi gagal` + `errors` | `password_baru` < 8 karakter, sama dengan lama, atau field kosong |
+| 400 | `Validasi gagal` + `errors` | `password_baru` < 10 karakter, tanpa huruf/angka, sama dengan lama, atau field kosong |
 | 400 | `Password lama salah` | `password_lama` tidak cocok |
 | 401 | masalah token | |
 | 404 | `Pengguna tidak ditemukan` | |
@@ -669,7 +672,7 @@ Role: **Owner**.
 |---|---|---|---|
 | `nama` | string | ya | di-trim, 1–100 |
 | `email` | string | ya | di-trim, dihuruf-kecilkan, format email, maks 100, **unik** |
-| `password` | string | ya | 8–100 |
+| `password` | string | ya | 10–100, wajib memuat huruf dan angka |
 | `role` | string | ya | `Admin` atau `Owner` (peka huruf besar/kecil) |
 | `status` | string | tidak | `Aktif` atau `Nonaktif`, **bawaan `Aktif`** |
 
@@ -696,7 +699,7 @@ Role: **Owner**.
 | `email` | string | ya | format email, maks 100, unik (bentrok dengan akun lain → `409`) |
 | `role` | string | ya | `Admin` / `Owner` |
 | `status` | string | ya | `Aktif` / `Nonaktif` |
-| `password` | string | tidak | 8–100; bila diisi, password diganti (di-hash bcrypt). Kosong/`null` = tidak diubah |
+| `password` | string | tidak | 10–100, wajib memuat huruf dan angka; bila diisi, password diganti (di-hash bcrypt). Kosong/`null` = tidak diubah |
 
 Aturan bisnis (berlaku bila `:id` = akun pemilik token):
 - Tidak boleh mengubah role sendiri → `400 Anda tidak dapat mengubah role akun sendiri`
@@ -711,7 +714,7 @@ Role: **Owner**. Reset password user lain tanpa perlu password lama.
 
 | Field | Tipe | Wajib | Batas |
 |---|---|---|---|
-| `password_baru` | string | ya | 8–100 |
+| `password_baru` | string | ya | 10–100, wajib memuat huruf dan angka |
 
 Response `200`: `{ "status": "success", "message": "Password berhasil direset", "data": null }`.
 Error: `400 Validasi gagal`, `401`, `403`, `404`, `500`.
