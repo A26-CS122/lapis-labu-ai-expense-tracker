@@ -3,6 +3,7 @@ const path = require('path');
 const pool = require('../config/db');
 const POLA_LAMPIRAN = /^[A-Za-z0-9._-]{1,200}$/;
 const dirUpload = () => path.resolve(__dirname, '../../', process.env.UPLOAD_DIR || 'uploads');
+const storage = require('./storage.service');
 const hapusLampiranJikaYatim = async (nama) => {
     if (!nama || !POLA_LAMPIRAN.test(nama)) return false;
     const dipakai = await pool.query('SELECT 1 FROM pengeluaran WHERE lampiran = $1 LIMIT 1', [nama]);
@@ -10,28 +11,21 @@ const hapusLampiranJikaYatim = async (nama) => {
     const dir = dirUpload();
     const berkas = path.resolve(dir, nama);
     if (berkas !== path.join(dir, path.basename(nama))) return false;
-    try {
-        fs.unlinkSync(berkas);
-        return true;
-    } catch (err) {
-        if (err.code !== 'ENOENT') console.error('Gagal menghapus lampiran:', err.message);
-        return false;
-    }
+    return storage.hapusLampiran(nama);
 };
-const infoLampiran = (nama) => {
+const infoLampiran = async (nama) => {
     if (!nama || !POLA_LAMPIRAN.test(nama)) return null;
+    const format = path.extname(nama).slice(1).toUpperCase();
     try {
         const berkas = path.join(dirUpload(), nama);
         const stat = fs.statSync(berkas);
-        if (!stat.isFile()) return null;
-        return {
-            nama,
-            ukuran_byte: stat.size,
-            format: path.extname(nama).slice(1).toUpperCase(),
-        };
+        if (stat.isFile()) return { nama, ukuran_byte: stat.size, format };
     } catch (err) {
-        return null;
+        if (!storage.pakaiAwan()) return null;
     }
+    const ukuran = await storage.infoAwan(nama);
+    if (ukuran === null) return null;
+    return { nama, ukuran_byte: ukuran, format };
 };
 const getExpenseDetail = async (id) => {
     const head = await pool.query(
@@ -61,7 +55,7 @@ const getExpenseDetail = async (id) => {
         nama_toko: h.nama_toko,
         total: Number(h.total_harga),
         lampiran: h.lampiran,
-        lampiran_info: infoLampiran(h.lampiran),
+        lampiran_info: await infoLampiran(h.lampiran),
         catatan: h.catatan,
         dibuat_oleh: { id: h.id_user, nama: h.nama_user },
         items: items.rows.map((r) => ({

@@ -539,7 +539,9 @@ Role: **Admin**. Body JSON.
 | 502 | `Layanan AI tidak dapat dihubungi, silakan isi manual` |
 | 503 | `Layanan AI tidak merespons, silakan isi manual` |
 
-Catatan: file hasil unggahan **belum tercatat di database**. Alur yang dipakai frontend: unggah lewat `/upload`, lalu kirim nama file yang dikembalikan sebagai `lampiran` pada `POST`/`PUT /expenses`. File yang diunggah tetapi tidak pernah dipakai di pengeluaran akan menumpuk di `uploads/`.
+Catatan: file hasil unggahan **belum tercatat di database**. Alur yang dipakai frontend: unggah lewat `/upload`, lalu kirim nama file yang dikembalikan sebagai `lampiran` pada `POST`/`PUT /expenses`. File yang diunggah tetapi tidak pernah dipakai di pengeluaran akan menumpuk.
+
+Penyimpanan lampiran mengikuti konfigurasi: bila `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` diisi, berkas masuk bucket `STORAGE_BUCKET_NAME` (bawaan `gambar_nota`) lewat `src/services/storage.service.js`, dan pembacaan/penghapusan juga ke bucket. Bila dua variabel itu kosong, berkas disimpan di folder `UPLOAD_DIR` (bawaan `uploads/`) seperti semula.
 
 ### `GET /expenses/:id`
 Role: **Admin, Owner**.
