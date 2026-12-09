@@ -225,20 +225,22 @@ const listExpenses = async (req, res) => {
             params
         );
         const rekapResult = await pool.query(
-            `SELECT x.id_kategori AS kategori_id,
-                    k.nama_kategori AS kategori,
-                    SUM(p.total_harga) AS total
-             FROM pengeluaran p
-             JOIN (
-                 SELECT DISTINCT d.id_pengeluaran, pr.id_kategori
-                 FROM detail_pengeluaran d
-                 JOIN produk pr ON pr.id = d.id_produk
-             ) x ON x.id_pengeluaran = p.id
-             JOIN kategori_barang k ON k.id = x.id_kategori
-             ${where}
-             GROUP BY x.id_kategori, k.nama_kategori
-             HAVING SUM(p.total_harga) > 0
-             ORDER BY x.id_kategori`,
+            `WITH baris AS (
+                SELECT p.id, p.total_harga, pr.id_kategori, pr.subtotal,
+                       SUM(pr.subtotal) OVER (PARTITION BY p.id) AS total_subtotal
+                FROM detail_pengeluaran d
+                JOIN produk pr ON pr.id = d.id_produk
+                JOIN pengeluaran p ON p.id = d.id_pengeluaran
+                ${where}
+            )
+            SELECT id_kategori AS kategori_id,
+                   k.nama_kategori AS kategori,
+                   ROUND(SUM(total_harga * COALESCE(subtotal, 0) / NULLIF(total_subtotal, 0))) AS total
+            FROM baris
+            JOIN kategori_barang k ON k.id = baris.id_kategori
+             GROUP BY baris.id_kategori, k.nama_kategori
+             HAVING ROUND(SUM(total_harga * COALESCE(subtotal, 0) / NULLIF(total_subtotal, 0))) > 0
+             ORDER BY baris.id_kategori`,
             params
         );
         const offset = (page - 1) * limit;
@@ -323,20 +325,23 @@ const ringkasanExpense = async (req, res) => {
         );
         const petaGrafik = new Map(grafikResult.rows.map((r) => [r.tanggal, Number(r.total)]));
         const kategoriResult = await pool.query(
-            `SELECT x.id_kategori AS kategori_id,
-                    k.nama_kategori AS kategori,
-                    SUM(p.total_harga) AS total
-             FROM pengeluaran p
-             JOIN (
-                 SELECT DISTINCT d.id_pengeluaran, pr.id_kategori
+            `WITH baris AS (
+                 SELECT p.id, p.total_harga, pr.id_kategori, pr.subtotal,
+                        SUM(pr.subtotal) OVER (PARTITION BY p.id) AS total_subtotal
                  FROM detail_pengeluaran d
                  JOIN produk pr ON pr.id = d.id_produk
-             ) x ON x.id_pengeluaran = p.id
-             JOIN kategori_barang k ON k.id = x.id_kategori
-             WHERE p.tanggal_nota BETWEEN $1::date AND $2::date
-             GROUP BY x.id_kategori, k.nama_kategori
-             HAVING SUM(p.total_harga) > 0
-             ORDER BY SUM(p.total_harga) DESC, x.id_kategori
+                 JOIN pengeluaran p ON p.id = d.id_pengeluaran
+                 WHERE p.tanggal_nota BETWEEN $1::date AND $2::date
+             )
+             SELECT id_kategori AS kategori_id,
+                    k.nama_kategori AS kategori,
+                    ROUND(SUM(total_harga * COALESCE(subtotal, 0) / NULLIF(total_subtotal, 0))) AS total
+             FROM baris
+             JOIN kategori_barang k ON k.id = baris.id_kategori
+             GROUP BY baris.id_kategori, k.nama_kategori
+             HAVING ROUND(SUM(total_harga * COALESCE(subtotal, 0) / NULLIF(total_subtotal, 0))) > 0
+             ORDER BY ROUND(SUM(total_harga * COALESCE(subtotal, 0) / NULLIF(total_subtotal, 0))) DESC,
+                      baris.id_kategori
              LIMIT 1`,
             [bulan.dari, bulan.sampai]
         );
@@ -404,19 +409,22 @@ const insightExpense = async (req, res) => {
         const rentang = waktu.rentangBulan(`${bulan}-01`);
         const [kategoriResult, harianResult] = await Promise.all([
             pool.query(
-                `SELECT x.id_kategori AS kategori_id,
-                        k.nama_kategori AS kategori,
-                        SUM(p.total_harga) AS total
-                 FROM pengeluaran p
-                 JOIN (
-                     SELECT DISTINCT d.id_pengeluaran, pr.id_kategori
+                `WITH baris AS (
+                     SELECT p.id, p.total_harga, pr.id_kategori, pr.subtotal,
+                            SUM(pr.subtotal) OVER (PARTITION BY p.id) AS total_subtotal
                      FROM detail_pengeluaran d
                      JOIN produk pr ON pr.id = d.id_produk
-                 ) x ON x.id_pengeluaran = p.id
-                 JOIN kategori_barang k ON k.id = x.id_kategori
-                 WHERE p.tanggal_nota BETWEEN $1::date AND $2::date
-                 GROUP BY x.id_kategori, k.nama_kategori
-                 ORDER BY SUM(p.total_harga) DESC, x.id_kategori`,
+                     JOIN pengeluaran p ON p.id = d.id_pengeluaran
+                     WHERE p.tanggal_nota BETWEEN $1::date AND $2::date
+                 )
+                 SELECT id_kategori AS kategori_id,
+                        k.nama_kategori AS kategori,
+                        ROUND(SUM(total_harga * COALESCE(subtotal, 0) / NULLIF(total_subtotal, 0))) AS total
+                 FROM baris
+                 JOIN kategori_barang k ON k.id = baris.id_kategori
+                 GROUP BY baris.id_kategori, k.nama_kategori
+                 ORDER BY ROUND(SUM(total_harga * COALESCE(subtotal, 0) / NULLIF(total_subtotal, 0))) DESC,
+                          baris.id_kategori`,
                 [rentang.dari, rentang.sampai]
             ),
             pool.query(
