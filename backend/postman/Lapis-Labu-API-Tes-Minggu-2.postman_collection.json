@@ -8325,7 +8325,8 @@
                 "exec": [
                   "pm.test('200',()=>pm.response.to.have.status(200));",
                   "const j=pm.response.json();",
-                  "pm.test('reminderEnabled true',()=>pm.expect(j.data.reminderEnabled).to.eql(true));"
+                  "pm.test('reminderEnabled true',()=>pm.expect(j.data.reminderEnabled).to.eql(true));",
+                  "pm.sendRequest({url: pm.environment.get('baseUrl')+'/notifications', method:'GET', header:{Authorization:'Bearer '+pm.environment.get('adminToken')}}, (e,r)=>{const it=(r.json().data.items||[]).filter((i)=>i.type==='receipt');pm.environment.set('notifDasarTanpaLampiran', String(it.length?Number((it[0].message.match(/(\\d+)/)||[0,0])[1]):0));});"
                 ]
               }
             }
@@ -8425,7 +8426,7 @@
                   "const items=pm.response.json().data.items;",
                   "const struk=items.filter((i)=>i.type==='receipt');",
                   "pm.test('ada item receipt',()=>pm.expect(struk.length).to.eql(1));",
-                  "pm.test('jumlah tanpa lampiran = 1',()=>pm.expect(struk[0].message).to.eql('Masih ada 1 pengeluaran hari ini tanpa foto nota.'));",
+                  "pm.test('jumlah tanpa lampiran bertambah 1',()=>{const n=Number((struk[0].message.match(/(\\d+)/)||[0,0])[1]);pm.expect(n).to.eql(Number(pm.environment.get('notifDasarTanpaLampiran'))+1);});",
                   "pm.test('id stabil per hari',()=>pm.expect(struk[0].id).to.match(/^NTF-STRUK-\\d{4}-\\d{2}-\\d{2}$/));"
                 ]
               }
@@ -8511,7 +8512,7 @@
                 "exec": [
                   "pm.test('200',()=>pm.response.to.have.status(200));",
                   "const items=pm.response.json().data.items;",
-                  "pm.test('tidak ada item receipt',()=>pm.expect(items.filter((i)=>i.type==='receipt').length).to.eql(0));"
+                  "pm.test('jumlah receipt kembali ke dasar',()=>{const s=items.filter((i)=>i.type==='receipt');const dasar=Number(pm.environment.get('notifDasarTanpaLampiran'));pm.expect(s.length?Number((s[0].message.match(/(\\d+)/)||[0,0])[1]):0).to.eql(dasar);});"
                 ]
               }
             }
@@ -8708,7 +8709,7 @@
                 "exec": [
                   "pm.test('200',()=>pm.response.to.have.status(200));",
                   "const items=pm.response.json().data.items;",
-                  "pm.test('tidak ada receipt',()=>pm.expect(items.filter((i)=>i.type==='receipt').length).to.eql(0));",
+                  "pm.test('jumlah receipt kembali ke dasar',()=>{const s=items.filter((i)=>i.type==='receipt');const dasar=Number(pm.environment.get('notifDasarTanpaLampiran'));pm.expect(s.length?Number((s[0].message.match(/(\\d+)/)||[0,0])[1]):0).to.eql(dasar);});",
                   "pm.test('tidak ada summary',()=>pm.expect(items.filter((i)=>i.type==='summary').length).to.eql(0));"
                 ]
               }

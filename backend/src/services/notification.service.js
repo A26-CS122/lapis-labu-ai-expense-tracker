@@ -1,8 +1,34 @@
+const fs = require('fs');
+const path = require('path');
 const pool = require('../config/db');
 const waktu = require('../utils/waktu');
-const dibaca = new Set();
+const berkasSimpan = path.resolve(__dirname, '../../data/notifikasi.json');
+const muat = () => {
+    try {
+        const isi = JSON.parse(fs.readFileSync(berkasSimpan, 'utf8'));
+        return {
+            dibaca: new Set(Array.isArray(isi.dibaca) ? isi.dibaca : []),
+            pengingat: new Map(Array.isArray(isi.pengingat) ? isi.pengingat : []),
+        };
+    } catch (err) {
+        return { dibaca: new Set(), pengingat: new Map() };
+    }
+};
+const tersimpan = muat();
+const dibaca = tersimpan.dibaca;
 const terkirim = new Map();
-const pengingat = new Map();
+const pengingat = tersimpan.pengingat;
+const simpanKeDisk = () => {
+    try {
+        fs.mkdirSync(path.dirname(berkasSimpan), { recursive: true });
+        fs.writeFileSync(
+            berkasSimpan,
+            JSON.stringify({ dibaca: [...dibaca], pengingat: [...pengingat] })
+        );
+    } catch (err) {
+        console.error('Gagal menyimpan status notifikasi:', err.message);
+    }
+};
 const JAM_PENGINGAT_BAWAAN = 20; 
 const envSudahPeringat = new Set();
 const batasJamPengingat = () => {
@@ -25,10 +51,12 @@ const kunci = (idUser, id) => `${idUser}|${id}`;
 const pengingatAktif = (idUser) => pengingat.get(idUser) !== false;
 const setPengingat = (idUser, aktif) => {
     pengingat.set(idUser, Boolean(aktif));
+    simpanKeDisk();
     return pengingatAktif(idUser);
 };
 const tandaiDibaca = (idUser, daftar) => {
     daftar.forEach((item) => dibaca.add(kunci(idUser, item.id)));
+    simpanKeDisk();
 };
 const daftarNotifikasi = async (idUser, sekarang = new Date()) => {
     const hari = waktu.hariIni(sekarang);
@@ -65,7 +93,7 @@ const daftarNotifikasi = async (idUser, sekarang = new Date()) => {
             type: 'receipt',
             title: 'Lengkapi Bukti Nota',
             message: `Masih ada ${sekarangIni.tanpa_lampiran} pengeluaran hari ini tanpa foto nota.`,
-            timeLabel: `Hari ini, ${waktu.jamSekarang(sekarang)}`,
+            timeLabel: waktu.labelWaktu(sekarang),
             dibuat_pada: terkirim.get(kunci(idUser, `NTF-STRUK-${hari}`)) || null,
         });
     }
@@ -75,7 +103,7 @@ const daftarNotifikasi = async (idUser, sekarang = new Date()) => {
             type: 'summary',
             title: 'Rekap Pengeluaran Kemarin',
             message: `Kemarin tercatat ${lalu.jumlah} nota dengan total ${rupiah(lalu.total)}.`,
-            timeLabel: `Kemarin, ${waktu.jamSekarang(sekarang)}`,
+            timeLabel: waktu.labelWaktu(sekarang),
             dibuat_pada: terkirim.get(kunci(idUser, `NTF-REKAP-${kemarin}`)) || null,
         });
     }

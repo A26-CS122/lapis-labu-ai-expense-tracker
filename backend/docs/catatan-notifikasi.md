@@ -26,7 +26,7 @@ Owner `403`, tanpa token `401`.
 
 ## Batasan yang disadari
 
-- `read` dan `reminderEnabled` disimpan di memori proses (Set/Map per `idUser`); hilang saat restart.
+- `read` dan `reminderEnabled` disimpan di `data/notifikasi.json` (di luar git) sehingga bertahan setelah restart. Daftar notifikasi yang sudah dijadwalkan (`terkirim`) tetap di memori.
 - `timeLabel` mengikuti jam saat ini (WITA) untuk `receipt`/`summary` dan jam `NOTIF_JAM_PENGINGAT` untuk `reminder`.
 - `dibuat_pada` berisi ISO waktu penjadwal menandai notifikasi terkirim (`null` bila belum). Penjadwal berjalan tiap menit dan menandai sekali per hari per akun; FE tetap polling `GET /notifications`.
 - Belum ada push/FCM, tandai-per-item, maupun riwayat lebih dari hari ini/kemarin.
