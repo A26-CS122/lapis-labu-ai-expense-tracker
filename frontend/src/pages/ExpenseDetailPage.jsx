@@ -68,6 +68,11 @@ function DetailLoader() {
 export default function ExpenseDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
+  // Asal halaman detail menentukan tombol kembali (Beranda atau Laporan + filter).
+  const dariBeranda = location.state?.dari === 'beranda'
+  const kembali = dariBeranda ? '/' : `/laporan${location.search}`
+  const labelKembali = dariBeranda ? 'Kembali ke Beranda' : 'Kembali ke Laporan'
   const { role } = useAuth()
   const toast = useToast()
   const [confirmOpen, setConfirmOpen] = useState(false)

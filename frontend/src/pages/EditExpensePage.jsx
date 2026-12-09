@@ -144,6 +144,9 @@ function resolveReceiptData(data, fallbackUrl = '', cached = null) {
 export default function EditExpensePage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
+  const dariBeranda = location.state?.dari === 'beranda'
+  const kembali = dariBeranda ? '/' : `/laporan${location.search}`
   const toast = useToast()
   const [submitting, setSubmitting] = useState(false)
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false)
