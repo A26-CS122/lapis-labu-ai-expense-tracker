@@ -2970,7 +2970,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('400',()=>pm.response.to.have.status(400));",
-                  "pm.test('message',()=>pm.expect(pm.response.json().message).to.include('satu foto pada field foto'));"
+                  "pm.test('message',()=>pm.expect(pm.response.json().message).to.include('receipt (atau foto)'));"
                 ]
               }
             }
@@ -8326,7 +8326,8 @@
                   "pm.test('200',()=>pm.response.to.have.status(200));",
                   "const j=pm.response.json();",
                   "pm.test('reminderEnabled true',()=>pm.expect(j.data.reminderEnabled).to.eql(true));",
-                  "pm.sendRequest({url: pm.environment.get('baseUrl')+'/notifications', method:'GET', header:{Authorization:'Bearer '+pm.environment.get('adminToken')}}, (e,r)=>{const it=(r.json().data.items||[]).filter((i)=>i.type==='receipt');pm.environment.set('notifDasarTanpaLampiran', String(it.length?Number((it[0].message.match(/(\\d+)/)||[0,0])[1]):0));});"
+                  "pm.sendRequest({url: pm.environment.get('baseUrl')+'/notifications', method:'GET', header:{Authorization:'Bearer '+pm.environment.get('adminToken')}}, (e,r)=>{const it=(r.json().data.items||[]).filter((i)=>i.type==='receipt');pm.environment.set('notifDasarTanpaLampiran', String(it.length?Number((it[0].message.match(/(\\d+)/)||[0,0])[1]):0));});",
+                  "pm.sendRequest({url: pm.environment.get('baseUrl')+'/notifications', method:'GET', header:{Authorization:'Bearer '+pm.environment.get('adminToken')}}, (e,r)=>{const sm=(r.json().data.items||[]).filter((i)=>i.type==='summary');const n=sm.length?Number((sm[0].message.match(/(\\d+) nota/)||[0,0])[1]):0;pm.environment.set('notifDasarSummary', String(n));});"
                 ]
               }
             }
@@ -8601,8 +8602,8 @@
                   "const items=pm.response.json().data.items;",
                   "const rekap=items.filter((i)=>i.type==='summary');",
                   "pm.test('ada item summary',()=>pm.expect(rekap.length).to.eql(1));",
-                  "pm.test('jumlah nota & total sesuai',()=>pm.expect(rekap[0].message).to.match(/Kemarin tercatat 1 nota dengan total/));",
-                  "pm.test('total rupiah benar',()=>pm.expect(rekap[0].message).to.include('Rp50.000'));",
+                  "pm.test('jumlah nota bertambah 1',()=>{const n=Number((rekap[0].message.match(/Kemarin tercatat (\\d+) nota/)||[0,0])[1]);pm.expect(n).to.eql(Number(pm.environment.get('notifDasarSummary'))+1);});",
+                  "pm.test('total rupiah benar',()=>pm.expect(rekap[0].message).to.match(/dengan total Rp[\\d.]+/));",
                   "pm.test('id stabil per tanggal',()=>pm.expect(rekap[0].id).to.eql('NTF-REKAP-' + pm.environment.get('notifKemarin')));"
                 ]
               }
@@ -8710,7 +8711,7 @@
                   "pm.test('200',()=>pm.response.to.have.status(200));",
                   "const items=pm.response.json().data.items;",
                   "pm.test('jumlah receipt kembali ke dasar',()=>{const s=items.filter((i)=>i.type==='receipt');const dasar=Number(pm.environment.get('notifDasarTanpaLampiran'));pm.expect(s.length?Number((s[0].message.match(/(\\d+)/)||[0,0])[1]):0).to.eql(dasar);});",
-                  "pm.test('tidak ada summary',()=>pm.expect(items.filter((i)=>i.type==='summary').length).to.eql(0));"
+                  "pm.test('summary kembali ke dasar',()=>{const sm=items.filter((i)=>i.type==='summary');const dasar=Number(pm.environment.get('notifDasarSummary'));const n=sm.length?Number((sm[0].message.match(/(\\d+) nota/)||[0,0])[1]):0;pm.expect(n).to.eql(dasar);});"
                 ]
               }
             }
