@@ -9,8 +9,11 @@ const errorHandler = (err, req, res, next) => {
             const batas = Number(process.env.MAX_UPLOAD_MB) || 10;
             return error(res, `Ukuran foto melebihi batas ${batas} MB`, 413);
         }
-        if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') {
+        if (err.code === 'LIMIT_FILE_COUNT') {
             return error(res, 'Hanya boleh mengunggah satu foto pada field foto', 400);
+        }
+        if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+            return error(res, 'Field foto harus bernama receipt (atau foto)', 400);
         }
         return error(res, `Unggahan tidak valid: ${err.message}`, 400);
     }
