@@ -7,9 +7,17 @@ import { Card } from '../components/ui/Card'
 const TYPE_ICON = { reminder: Bell, receipt: Camera, summary: CircleCheck }
 
 export default function NotificationsPage() {
-    const { items, unreadCount, reminderEnabled, markAllRead, setReminderEnabled } = useNotifications()
+    const {
+        items,
+        unreadCount,
+        reminderEnabled,
+        markAllRead,
+        markAsRead,
+        setReminderEnabled,
+    } = useNotifications()
     const toast = useToast()
     const [tab, setTab] = useState('all')
+    const [updatingId, setUpdatingId] = useState(null)
     const visible = tab === 'unread' ? items.filter((item) => !item.read) : items
 
     async function handleMarkAll() {
@@ -28,15 +36,37 @@ export default function NotificationsPage() {
         }
     }
 
+    async function handleItemClick(item) {
+        if (item.read || typeof markAsRead !== 'function' || updatingId === item.id) return
+        setUpdatingId(item.id)
+        try {
+            await markAsRead(item.id)
+        } catch {
+            toast.error('Gagal memperbarui notifikasi')
+        } finally {
+            setUpdatingId(null)
+        }
+    }
+
     const tabClass = (active) =>
-        `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition sm:gap-2 sm:px-4 ${active
-            ? 'bg-pumpkin text-white'
-            : 'bg-white text-neutral-600 ring-1 ring-black/10 dark:bg-charcoal-card dark:text-neutral-300 dark:ring-white/10'
+        `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200 sm:gap-2 sm:px-4 ${active
+            ? 'bg-pumpkin text-white shadow-xs'
+            : 'bg-white text-neutral-600 ring-1 ring-black/10 hover:border-pumpkin/40 hover:text-pumpkin dark:bg-charcoal-card dark:text-neutral-300 dark:ring-white/10'
         }`
 
     return (
         <div className="space-y-4 pb-2">
             <style>{`
+                @keyframes fadeSlideUp {
+                    from {
+                        opacity: 0;
+                        transform: translateY(10px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
                 @media (max-width: 376px) {
                     .notif-toolbar-scroll {
                         overflow-x: scroll;
@@ -58,14 +88,25 @@ export default function NotificationsPage() {
                 }
             `}</style>
 
-            <div className="space-y-2.5">
-                <Card className="flex items-center gap-4 p-4">
-                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-pumpkin/10 text-pumpkin">
-                        <Bell className="h-5 w-5" aria-hidden />
+            <div className="animate-[fadeSlideUp_0.25s_ease-out_both] space-y-2.5">
+                <Card className="group flex items-center gap-4 p-4 transition hover:ring-pumpkin/25">
+                    <div
+                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition-transform duration-300 group-hover:scale-105 ${reminderEnabled
+                            ? 'bg-pumpkin/10 text-pumpkin'
+                            : 'bg-neutral-200/70 text-neutral-500 dark:bg-white/10 dark:text-neutral-400'
+                            }`}
+                    >
+                        {reminderEnabled ? (
+                            <Bell className="h-5 w-5 transition-transform duration-300 group-hover:rotate-12" aria-hidden />
+                        ) : (
+                            <BellOff className="h-5 w-5" aria-hidden />
+                        )}
                     </div>
                     <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold md:text-base">Pengingat Otomatis (Push Notification)</p>
-                        <p className="text-xs text-neutral-500 dark:text-neutral-400">Jadwal harian pukul 20.00 WITA</p>
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                            {reminderEnabled ? 'Jadwal harian pukul 20.00 WITA · Aktif' : 'Jadwal harian pukul 20.00 WITA · Nonaktif'}
+                        </p>
                     </div>
                     <button
                         type="button"
@@ -73,11 +114,11 @@ export default function NotificationsPage() {
                         aria-checked={reminderEnabled}
                         aria-label="Pengingat otomatis"
                         onClick={handleToggle}
-                        className={`relative h-7 w-12 shrink-0 rounded-full transition ${reminderEnabled ? 'bg-pumpkin' : 'bg-neutral-300 dark:bg-white/20'
+                        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${reminderEnabled ? 'bg-pumpkin' : 'bg-neutral-300 dark:bg-white/20'
                             }`}
                     >
                         <span
-                            className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${reminderEnabled ? 'left-5.5' : 'left-0.5'}`}
+                            className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all duration-200 ${reminderEnabled ? 'left-5.5' : 'left-0.5'}`}
                         />
                     </button>
                 </Card>
@@ -85,7 +126,7 @@ export default function NotificationsPage() {
                 {!reminderEnabled && (
                     <div
                         role="status"
-                        className="flex items-start gap-2.5 rounded-2xl bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-900 ring-1 ring-amber-300/60 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-400/20"
+                        className="flex animate-[fadeSlideUp_0.2s_ease-out_both] items-start gap-2.5 rounded-2xl bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-900 ring-1 ring-amber-300/60 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-400/20"
                     >
                         <BellOff className="mt-0.5 h-4 w-4 shrink-0 text-pumpkin" aria-hidden />
                         <p className="leading-relaxed">
@@ -95,7 +136,7 @@ export default function NotificationsPage() {
                 )}
             </div>
 
-            <div className="notif-toolbar-scroll flex items-center justify-between gap-2 max-[376px]:gap-5 max-[376px]:pb-2 max-[376px]:pr-6">
+            <div className="notif-toolbar-scroll flex animate-[fadeSlideUp_0.3s_ease-out_both] items-center justify-between gap-2 max-[376px]:gap-5 max-[376px]:pb-2 max-[376px]:pr-6">
                 <div className="flex shrink-0 gap-1.5 sm:gap-2">
                     <button type="button" onClick={() => setTab('all')} className={tabClass(tab === 'all')}>
                         Semua
@@ -110,7 +151,7 @@ export default function NotificationsPage() {
                     type="button"
                     onClick={handleMarkAll}
                     disabled={unreadCount === 0}
-                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-right text-xs font-semibold text-pumpkin disabled:opacity-40"
+                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-right text-xs font-semibold text-pumpkin transition hover:opacity-80 disabled:opacity-40"
                 >
                     <Check className="hidden h-3.5 w-3.5 sm:block" aria-hidden="true" />
                     Tandai semua dibaca
@@ -118,36 +159,51 @@ export default function NotificationsPage() {
             </div>
 
             {visible.length === 0 ? (
-                <Card>
+                <Card className="animate-[fadeSlideUp_0.35s_ease-out_both]">
                     <p className="py-6 text-center text-sm text-neutral-500 dark:text-neutral-400">
-                        Tidak ada notifikasi.
+                        {tab === 'unread' ? 'Semua notifikasi sudah dibaca.' : 'Tidak ada notifikasi.'}
                     </p>
                 </Card>
             ) : (
                 <ul className="space-y-3">
-                    {visible.map((item) => {
+                    {visible.map((item, idx) => {
                         const Icon = TYPE_ICON[item.type] ?? Bell
+                        const isClickableUnread = !item.read && typeof markAsRead === 'function'
                         return (
                             <li
                                 key={item.id}
-                                className={`flex gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 dark:bg-charcoal-card dark:ring-white/10 ${item.read ? '' : 'border-l-4 border-pumpkin'
-                                    }`}
+                                style={{ animationDelay: `${Math.min(idx * 45, 220)}ms` }}
+                                onClick={() => handleItemClick(item)}
+                                className={`group flex animate-[fadeSlideUp_0.35s_ease-out_both] gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:bg-charcoal-card dark:ring-white/10 ${item.read ? '' : 'border-l-4 border-pumpkin bg-pumpkin/2 dark:bg-pumpkin/4'
+                                    } ${isClickableUnread ? 'cursor-pointer' : ''} ${updatingId === item.id ? 'opacity-60' : ''}`}
                             >
                                 <div
-                                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-full md:h-10 md:w-10 ${item.type === 'summary' ? 'bg-leaf/10 text-leaf' : 'bg-pumpkin/10 text-pumpkin'
+                                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition-transform duration-200 group-hover:scale-105 md:h-10 md:w-10 ${item.type === 'summary' ? 'bg-leaf/10 text-leaf' : 'bg-pumpkin/10 text-pumpkin'
                                         }`}
                                 >
                                     <Icon className="h-4 w-4 md:h-5 md:w-5" aria-hidden />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-sm font-semibold md:text-base">{item.title}</p>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <p className="text-sm font-semibold md:text-base">{item.title}</p>
+                                        {!item.read && (
+                                            <span className="shrink-0 rounded-full bg-pumpkin/10 px-2 py-0.5 text-[10px] font-bold text-pumpkin">
+                                                Baru
+                                            </span>
+                                        )}
+                                    </div>
                                     <p className="mt-0.5 flex items-center gap-1 text-[11px] text-neutral-500 dark:text-neutral-400">
                                         <Clock className="h-3 w-3" aria-hidden />
                                         {item.timeLabel}
                                     </p>
                                     <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-300 md:text-sm">{item.message}</p>
                                 </div>
-                                {!item.read && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-pumpkin" aria-label="Belum dibaca" />}
+                                {!item.read && (
+                                    <span
+                                        className="mt-1.5 h-2 w-2 shrink-0 animate-pulse rounded-full bg-pumpkin"
+                                        aria-label="Belum dibaca"
+                                    />
+                                )}
                             </li>
                         )
                     })}

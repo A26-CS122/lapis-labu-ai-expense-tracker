@@ -26,12 +26,12 @@ export default function AppLayout() {
             />
 
             <div
-                className={`transition-[padding] duration-300 ${collapsed ? 'xl:pl-20' : 'xl:pl-64'
+                className={`flex min-h-screen flex-col transition-[padding] duration-300 ${collapsed ? 'xl:pl-20' : 'xl:pl-64'
                     }`}
             >
                 <TopNav />
                 <main
-                    className={`w-full max-w-350 px-4 pt-4 xl:px-8 xl:pb-10 ${hideBottomNav ? 'pb-6' : 'pb-28'
+                    className={`w-full flex-1 px-4 pt-4 sm:px-5 lg:px-6 xl:px-6 xl:pt-5 ${hideBottomNav ? 'pb-6 xl:pb-8' : 'pb-24 md:pb-24 xl:pb-8'
                         }`}
                 >
                     <ToastViewport />

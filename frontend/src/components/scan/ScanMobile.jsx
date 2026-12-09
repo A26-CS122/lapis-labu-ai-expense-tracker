@@ -17,7 +17,7 @@ const CORNERS = [
     'right-6 bottom-6 border-r-4 border-b-4 rounded-br-lg',
 ]
 
-function CameraSection({ phase, receipt, fileError, onFile, onRetake }) {
+function CameraSection({ phase, errorMessage = '', receipt, fileError, onFile, onRetake }) {
     const toast = useToast()
     const camera = useCamera(phase === 'idle')
     const galleryInput = useRef(null)
@@ -46,7 +46,7 @@ function CameraSection({ phase, receipt, fileError, onFile, onRetake }) {
             if (file) onFile(file)
             return
         }
-        nativeCamera.current?.click() // cadangan: kamera bawaan perangkat
+        nativeCamera.current?.click()
     }
 
     async function handleTorch() {
@@ -66,7 +66,7 @@ function CameraSection({ phase, receipt, fileError, onFile, onRetake }) {
             : 'Pastikan teks terlihat jelas',
         reading: 'Sedang mengekstrak teks & item nota (OCR)...',
         done: 'Hasil OCR siap ditinjau pada form Input Manual',
-        error: 'Teks nota tidak terbaca jelas. Coba foto ulang atau isi manual.',
+        error: errorMessage?.trim() || 'Teks nota tidak terbaca jelas. Coba foto ulang atau isi manual.',
     }[phase]
 
     return (
@@ -162,15 +162,15 @@ function CameraSection({ phase, receipt, fileError, onFile, onRetake }) {
             <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-2">
                 <Button
                     variant="secondary"
-                    className={`gap-1.5 px-3 ${isTorchOn ? 'text-pumpkin ring-pumpkin' : ''}`}
+                    className={`gap-1.5 whitespace-nowrap px-2.5 text-xs sm:px-3 sm:text-sm ${isTorchOn ? 'text-pumpkin ring-pumpkin' : ''}`}
                     disabled={busy || phase !== 'idle'}
                     onClick={handleTorch}
                 >
-                    <Zap className="h-4 w-4 text-pumpkin" aria-hidden />
-                    Lampu
+                    <Zap className="h-4 w-4 shrink-0 text-pumpkin" aria-hidden />
+                    <span>Lampu</span>
                 </Button>
                 <Button
-                    className="gap-1.5 px-2"
+                    className="w-full gap-1.5 whitespace-nowrap px-2.5 text-xs sm:px-4 sm:text-sm"
                     disabled={busy || (phase === 'idle' && isCameraStarting)}
                     onClick={handleShoot}
                 >
@@ -179,11 +179,16 @@ function CameraSection({ phase, receipt, fileError, onFile, onRetake }) {
                     ) : (
                         <RefreshCw className="h-4 w-4 shrink-0" aria-hidden />
                     )}
-                    {phase === 'idle' ? 'Ambil Foto' : 'Ambil Ulang'}
+                    <span>{phase === 'idle' ? 'Ambil Foto' : 'Ambil Ulang'}</span>
                 </Button>
-                <Button variant="secondary" className="gap-1.5 px-3" disabled={busy} onClick={() => galleryInput.current?.click()}>
-                    <ImageIcon className="h-4 w-4" aria-hidden />
-                    Galeri
+                <Button
+                    variant="secondary"
+                    className="gap-1.5 whitespace-nowrap px-2.5 text-xs sm:px-3 sm:text-sm"
+                    disabled={busy}
+                    onClick={() => galleryInput.current?.click()}
+                >
+                    <ImageIcon className="h-4 w-4 shrink-0" aria-hidden />
+                    <span>Galeri</span>
                 </Button>
             </div>
 
@@ -198,17 +203,24 @@ function CameraSection({ phase, receipt, fileError, onFile, onRetake }) {
     )
 }
 
-export default function ScanMobile({ status, fileError, receipt, onFile, onReset, onReview }) {
+export default function ScanMobile({ status, errorMessage = '', fileError, receipt, onFile, onReset, onReview }) {
     const toast = useToast()
+    const prevStatusRef = useRef(status)
     const [session, setSession] = useState(0)
+    const readableError =
+        errorMessage?.trim() || 'Pastikan pencahayaan cukup dan teks tidak terpotong, atau lanjutkan dengan Isi Manual.'
 
     useEffect(() => {
+        const prevStatus = prevStatusRef.current
+        prevStatusRef.current = status
+
+        if (status === prevStatus) return
         if (status === 'done') {
             toast.success('OCR selesai, silakan tinjau hasil nota')
         } else if (status === 'error') {
-            toast.error('Proses OCR gagal. Coba foto ulang atau isi manual.')
+            toast.error(errorMessage?.trim() || 'Proses OCR gagal. Coba foto ulang atau isi manual.')
         }
-    }, [status, toast])
+    }, [status, errorMessage, toast])
 
     function retake() {
         onReset()
@@ -231,13 +243,14 @@ export default function ScanMobile({ status, fileError, receipt, onFile, onReset
             )}
             {status === 'error' && (
                 <Notice tone="error" title="Nota gagal dibaca oleh OCR">
-                    Pastikan pencahayaan cukup dan teks tidak terpotong, atau lanjutkan dengan Isi Manual.
+                    {readableError}
                 </Notice>
             )}
 
             <CameraSection
                 key={session}
                 phase={status}
+                errorMessage={errorMessage}
                 receipt={receipt}
                 fileError={fileError}
                 onFile={onFile}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import ScanDesktop from '../components/scan/ScanDesktop'
 import ScanMobile from '../components/scan/ScanMobile'
@@ -31,13 +31,43 @@ function computeDetectedAiFields(scanData) {
   return detected
 }
 
+function extractScanErrorMessage(err) {
+  const data = err?.response?.data
+  if (Array.isArray(data?.errors) && data.errors.length > 0) {
+    const joined = data.errors.map((e) => e?.message).filter(Boolean).join(', ')
+    if (joined) return joined
+  }
+  if (typeof data?.hasil_ai?.message === 'string' && data.hasil_ai.message.trim()) {
+    return data.hasil_ai.message.trim()
+  }
+  if (typeof data?.message === 'string' && data.message.trim()) {
+    return data.message.trim()
+  }
+  return err?.message || ''
+}
+
 export default function ScanNotaPage() {
   const navigate = useNavigate()
   const isMobile = useMediaQuery('(max-width: 1366px)')
   const [status, setStatus] = useState('idle') // idle | reading | done | error
+  const [errorMessage, setErrorMessage] = useState('')
   const [fileError, setFileError] = useState('')
   const [receipt, setReceipt] = useState(null)
   const [result, setResult] = useState(null)
+  const [scanDurationMs, setScanDurationMs] = useState(null)
+  const [reviewing, setReviewing] = useState(false)
+  const blobUrlRef = useRef('')
+
+  function revokeCurrentBlob() {
+    if (blobUrlRef.current) {
+      URL.revokeObjectURL(blobUrlRef.current)
+      blobUrlRef.current = ''
+    }
+  }
+
+  useEffect(() => {
+    return () => revokeCurrentBlob()
+  }, [])
 
   async function handleFile(file) {
     const message = validateImageFile(file)
@@ -45,27 +75,49 @@ export default function ScanNotaPage() {
       setFileError(message)
       return
     }
+    revokeCurrentBlob()
     setFileError('')
+    setErrorMessage('')
     setResult(null)
+    setScanDurationMs(null)
+    setReviewing(false)
     setStatus('reading')
+
     const preview = await createReceiptPreview(file)
+    if (typeof preview === 'string' && preview.startsWith('blob:')) {
+      blobUrlRef.current = preview
+    }
+
     setReceipt({ name: file.name, size: file.size, preview, date: todayISO() })
+
+    const startedAt = performance.now()
     try {
-      setResult(await scanService.scan(file))
+      const scanRes = await scanService.scan(file)
+      setScanDurationMs(Math.round(performance.now() - startedAt))
+      setResult(scanRes)
       setStatus('done')
-    } catch {
+    } catch (err) {
+      setScanDurationMs(Math.round(performance.now() - startedAt))
+      setErrorMessage(extractScanErrorMessage(err))
       setStatus('error')
     }
   }
 
   function reset() {
+    revokeCurrentBlob()
     setStatus('idle')
+    setErrorMessage('')
     setFileError('')
     setReceipt(null)
     setResult(null)
+    setScanDurationMs(null)
+    setReviewing(false)
   }
 
   function review() {
+    if (reviewing) return
+    setReviewing(true)
+
     const aiFields = computeDetectedAiFields(result)
     const serverReceipt = result?.receipt
       ? {
@@ -82,11 +134,42 @@ export default function ScanNotaPage() {
           receipt: serverReceipt,
           lampiran: result?.lampiran ?? result?.receipt?.name ?? null,
           aiFields,
+          durationMs: scanDurationMs,
         },
       },
     })
   }
 
-  const props = { status, fileError, receipt, onFile: handleFile, onReset: reset, onReview: review }
-  return isMobile ? <ScanMobile {...props} /> : <ScanDesktop {...props} />
+  const props = {
+    status,
+    errorMessage,
+    fileError,
+    receipt,
+    onFile: handleFile,
+    onReset: reset,
+    onReview: review,
+  }
+
+  return (
+    <div className="min-w-0">
+      <style>{`
+        @keyframes fadeSlideUp {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+      `}</style>
+      <div
+        key={`${isMobile ? 'm' : 'd'}-${status}`}
+        className="animate-[fadeSlideUp_0.3s_ease-out_both]"
+      >
+        {isMobile ? <ScanMobile {...props} /> : <ScanDesktop {...props} />}
+      </div>
+    </div>
+  )
 }

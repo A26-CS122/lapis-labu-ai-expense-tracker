@@ -1,6 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { CircleAlert, CircleCheck, Download, FileText, Info, Pencil, Trash2, TriangleAlert } from 'lucide-react'
+import {
+  CircleAlert,
+  CircleCheck,
+  Download,
+  FileText,
+  Info,
+  Pencil,
+  Trash2,
+  TriangleAlert,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useQuery } from '../hooks/useQuery'
@@ -11,13 +22,45 @@ import { firstName, formatBytes, formatDateLong, formatRupiah } from '../lib/for
 import Button, { LinkButton } from '../components/ui/Button'
 import { Badge, Card } from '../components/ui/Card'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
-import { EmptyState, PageLoading } from '../components/ui/Feedback'
+import { EmptyState } from '../components/ui/Feedback'
 
 function Row({ label, children }) {
   return (
     <div className="flex items-center justify-between gap-4 py-2 text-sm">
       <span className="text-neutral-500 dark:text-neutral-400">{label}</span>
       <span className="text-right font-semibold">{children}</span>
+    </div>
+  )
+}
+
+function DetailLoader() {
+  return (
+    <div
+      role="status"
+      aria-label="Memuat detail pengeluaran"
+      className="fixed inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-cream/75 backdrop-blur-[2px] dark:bg-charcoal/75"
+    >
+      <div className="relative flex h-16 w-16 items-center justify-center">
+        <span
+          aria-hidden
+          className="absolute inset-0 animate-ping rounded-full bg-pumpkin/20"
+        />
+        <span
+          aria-hidden
+          className="absolute inset-1.5 animate-pulse rounded-full bg-amber-300/25"
+        />
+        <div
+          aria-hidden
+          className="relative flex items-center gap-1.5 rounded-2xl border border-pumpkin/25 bg-white px-3.5 py-3 shadow-md dark:border-white/10 dark:bg-charcoal-card"
+        >
+          <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-pumpkin [animation-delay:-0.25s]" />
+          <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-amber-400 [animation-delay:-0.12s]" />
+          <span className="h-2.5 w-2.5 animate-bounce rounded-full bg-leaf" />
+        </div>
+      </div>
+      <p className="text-xs font-semibold tracking-wide text-neutral-600 dark:text-neutral-300">
+        Memuat detail pengeluaran...
+      </p>
     </div>
   )
 }
@@ -30,6 +73,7 @@ export default function ExpenseDetailPage() {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [downloading, setDownloading] = useState(false)
+  const [zoomed, setZoomed] = useState(false)
   const [blobState, setBlobState] = useState({ key: '', url: '' })
   const { data, loading, error } = useQuery(`expense-${id}`, () => expenseService.get(id))
 
@@ -93,20 +137,35 @@ export default function ExpenseDetailPage() {
       await expenseService.remove(id)
       toast.success('Pengeluaran berhasil dihapus')
       navigate('/laporan')
-    } catch {
-      toast.error('Gagal menghapus, coba lagi')
+    } catch (err) {
+      const msg = err?.response?.data?.message || err?.message || 'Gagal menghapus, coba lagi'
+      toast.error(msg)
       setDeleting(false)
     }
   }
 
-  if (loading) return <PageLoading />
+  if (loading) return <DetailLoader />
   if (error || !data) {
     return (
-      <EmptyState
-        title="Data tidak ditemukan"
-        description="Pengeluaran ini mungkin sudah dihapus."
-        action={<LinkButton to="/laporan" variant="secondary">Kembali ke Laporan</LinkButton>}
-      />
+      <div className="animate-[fadeSlideUp_0.3s_ease-out_both]">
+        <style>{`
+          @keyframes fadeSlideUp {
+            from {
+              opacity: 0;
+              transform: translateY(8px);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
+        `}</style>
+        <EmptyState
+          title="Data tidak ditemukan"
+          description="Pengeluaran ini mungkin sudah dihapus."
+          action={<LinkButton to="/laporan" variant="secondary">Kembali ke Laporan</LinkButton>}
+        />
+      </div>
     )
   }
 
@@ -116,13 +175,28 @@ export default function ExpenseDetailPage() {
 
   return (
     <div className="space-y-4">
-      <LinkButton to="/laporan" variant="secondary" className="w-full px-3 py-2 text-xs md:w-auto">
-        ‹ Kembali ke Laporan
-      </LinkButton>
+      <style>{`
+        @keyframes fadeSlideUp {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+      `}</style>
+
+      <div className="animate-[fadeSlideUp_0.2s_ease-out_both]">
+        <LinkButton to="/laporan" variant="secondary" className="w-full px-3 py-2 text-xs md:w-auto">
+          ‹ Kembali ke Laporan
+        </LinkButton>
+      </div>
 
       {/* Mobile: satu kolom berurutan. Layar lebar: nota di kolom kanan */}
       <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
-        <Card className="xl:col-start-1">
+        <Card className="animate-[fadeSlideUp_0.28s_ease-out_both] xl:col-start-1">
           <div className="flex items-center justify-between">
             <p className="font-mono text-xs text-neutral-500 dark:text-neutral-400">{data.id}</p>
             <Badge tone="gray">ID Pengeluaran</Badge>
@@ -138,14 +212,17 @@ export default function ExpenseDetailPage() {
           </div>
         </Card>
 
-        <Card className="xl:col-start-1">
+        <Card className="animate-[fadeSlideUp_0.35s_ease-out_both] xl:col-start-1">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold">Rincian Barang</h2>
             <Badge>{data.items.length} barang</Badge>
           </div>
           <ul className="divide-y divide-black/5 dark:divide-white/10">
             {data.items.map((item) => (
-              <li key={item.id} className="flex items-start justify-between gap-4 py-3">
+              <li
+                key={item.id}
+                className="-mx-2 flex items-start justify-between gap-4 rounded-xl px-2 py-3 transition hover:bg-cream/70 dark:hover:bg-white/5"
+              >
                 <div>
                   <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                     {item.name}
@@ -161,12 +238,12 @@ export default function ExpenseDetailPage() {
           </ul>
         </Card>
 
-        <Card className="xl:col-start-2 xl:row-span-3 xl:row-start-1">
+        <Card className="animate-[fadeSlideUp_0.4s_ease-out_both] xl:col-start-2 xl:row-span-3 xl:row-start-1">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold">Nota Terlampir</h2>
             {verified && (
               <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-leaf/10 px-2.5 py-0.5 text-[11px] font-semibold text-leaf">
-                <CircleCheck className="h-3 w-3" aria-hidden />
+                <CircleCheck className="h-3 w-3 animate-pulse" aria-hidden />
                 Terverifikasi
               </span>
             )}
@@ -202,9 +279,40 @@ export default function ExpenseDetailPage() {
 
               {/* Lebar (tablet dan desktop) */}
               <div className="hidden md:block">
-                <div className="grid place-items-center rounded-xl bg-neutral-100 p-3 dark:bg-white/5">
+                <div className="group relative grid place-items-center overflow-hidden rounded-xl bg-neutral-100 p-3 dark:bg-white/5">
                   {receipt.preview ? (
-                    <img src={receipt.preview} alt="Foto nota" className="max-h-80 rounded-md object-contain" />
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setZoomed((z) => !z)}
+                        aria-label={zoomed ? 'Perkecil foto nota' : 'Perbesar foto nota'}
+                        className="w-full overflow-hidden rounded-md"
+                      >
+                        <img
+                          src={receipt.preview}
+                          alt="Foto nota"
+                          className={`mx-auto max-h-80 rounded-md object-contain transition-transform duration-300 ease-out ${zoomed ? 'scale-150 cursor-zoom-out' : 'cursor-zoom-in group-hover:scale-[1.02]'
+                            }`}
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setZoomed((z) => !z)}
+                        className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-neutral-600 shadow-xs transition hover:text-pumpkin dark:bg-charcoal-card dark:text-neutral-300"
+                      >
+                        {zoomed ? (
+                          <>
+                            <ZoomOut className="h-3 w-3" aria-hidden />
+                            Perkecil
+                          </>
+                        ) : (
+                          <>
+                            <ZoomIn className="h-3 w-3" aria-hidden />
+                            Klik gambar untuk zoom
+                          </>
+                        )}
+                      </button>
+                    </>
                   ) : (
                     <FileText className="h-12 w-12 text-neutral-400" aria-hidden />
                   )}
@@ -233,7 +341,7 @@ export default function ExpenseDetailPage() {
         </Card>
 
         {/* Selalu di bawah Nota Terlampir */}
-        <div className="xl:col-start-1">
+        <div className="animate-[fadeSlideUp_0.45s_ease-out_both] xl:col-start-1">
           {role === 'admin' ? (
             <div className="grid grid-cols-2 gap-3">
               <LinkButton to={`/laporan/${id}/ubah`} variant="secondary">

@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, Trash2, TriangleAlert } from 'lucide-react'
 import Button from '../ui/Button'
 import { Badge } from '../ui/Card'
 import { FormField, Input, Select } from '../ui/Field'
@@ -8,6 +9,97 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { userService } from '../../services/userService'
 import { validateUser } from '../../lib/validators'
+
+const FIELD_MAP = {
+    nama: 'name',
+    name: 'name',
+    email: 'email',
+    role: 'role',
+    status: 'status',
+    password: 'password',
+    password_baru: 'password',
+}
+
+function normalizeRole(raw) {
+    const val = String(raw ?? '').trim().toLowerCase()
+    if (val === 'owner') return 'Owner'
+    return 'Admin'
+}
+
+function normalizeStatus(raw) {
+    const val = String(raw ?? '').trim().toLowerCase()
+    if (val === 'nonaktif') return 'Nonaktif'
+    return 'Aktif'
+}
+
+function extractBackendErrors(error) {
+    const data = error?.response?.data
+    const nextErrors = {}
+    if (Array.isArray(data?.errors)) {
+        for (const item of data.errors) {
+            const key = FIELD_MAP[item?.field]
+            if (key && item?.message && !nextErrors[key]) {
+                nextErrors[key] = item.message
+            }
+        }
+    }
+    return nextErrors
+}
+
+function FullscreenCancelDialog({ open, onConfirm, onCancel }) {
+    useEffect(() => {
+        if (!open) return undefined
+        function handleKey(event) {
+            if (event.key === 'Escape') onCancel()
+        }
+        document.addEventListener('keydown', handleKey)
+        return () => document.removeEventListener('keydown', handleKey)
+    }, [open, onCancel])
+
+    if (!open || typeof document === 'undefined') return null
+
+    return createPortal(
+        <div
+            role="presentation"
+            className="fixed inset-0 z-50 grid place-items-center p-4"
+            style={{ backgroundColor: 'rgba(17, 17, 17, 0.55)', backdropFilter: 'blur(1px)' }}
+        >
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="cancel-dialog-title"
+                className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-xl dark:bg-charcoal-card"
+            >
+                <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-danger/10 text-danger">
+                    <Trash2 className="h-5 w-5" aria-hidden />
+                </div>
+                <h2 id="cancel-dialog-title" className="text-lg font-bold">
+                    Batalkan perubahan?
+                </h2>
+                <div className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">
+                    <div className="flex items-start gap-2.5 rounded-xl bg-amber-500/10 p-3 text-left text-xs leading-relaxed text-neutral-700 dark:text-neutral-200">
+                        <TriangleAlert
+                            className="mt-0.5 h-4 w-4 shrink-0 animate-bounce text-amber-600 dark:text-amber-400"
+                            aria-hidden
+                        />
+                        <p>
+                            Data yang sudah kamu masukkan atau ubah belum disimpan dan akan hilang jika dibatalkan.
+                        </p>
+                    </div>
+                </div>
+                <div className="mt-6 grid grid-cols-2 gap-3">
+                    <Button type="button" variant="secondary" onClick={onCancel}>
+                        Batal
+                    </Button>
+                    <Button type="button" variant="danger" onClick={onConfirm}>
+                        Ya, Batalkan
+                    </Button>
+                </div>
+            </div>
+        </div>,
+        document.body,
+    )
+}
 
 export default function UserForm({
     initial,
@@ -19,16 +111,33 @@ export default function UserForm({
     const navigate = useNavigate()
     const toast = useToast()
     const { updateUser } = useAuth()
-    const [values, setValues] = useState({
-        name: initial?.name ?? '',
+    const initialValues = {
+        name: initial?.name ?? initial?.nama ?? '',
         email: initial?.email ?? '',
-        role: initial?.role ?? 'admin',
-        status: initial?.status ?? 'aktif',
+        role: normalizeRole(initial?.role),
+        status: normalizeStatus(initial?.status),
         password: '',
-    })
+    }
+    const [values, setValues] = useState(initialValues)
     const [errors, setErrors] = useState({})
     const [showPassword, setShowPassword] = useState(false)
     const [submitting, setSubmitting] = useState(false)
+    const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
+
+    const isDirty =
+        values.name !== initialValues.name ||
+        values.email !== initialValues.email ||
+        values.role !== initialValues.role ||
+        values.status !== initialValues.status ||
+        values.password.trim().length > 0
+
+    function handleCancelClick() {
+        if (isDirty) {
+            setCancelDialogOpen(true)
+            return
+        }
+        navigate(cancelTo)
+    }
 
     function setField(name, value) {
         setValues((current) => ({ ...current, [name]: value }))
@@ -53,11 +162,37 @@ export default function UserForm({
             }
             navigate(successTo)
         } catch (error) {
-            if (error.code === 'EMAIL_TAKEN' || error.response?.status === 409) {
-                setErrors({ email: 'Email sudah digunakan' })
-            } else {
-                toast.error('Gagal menyimpan, coba lagi')
+            const statusCode = error?.response?.status
+            const apiMessage = error?.response?.data?.message || error?.message
+
+            if (error?.code === 'EMAIL_TAKEN' || statusCode === 409) {
+                const msg = apiMessage || 'Email sudah digunakan'
+                setErrors({ email: msg })
+                toast.error(msg)
+                return
             }
+
+            if (statusCode === 400) {
+                const mappedErrors = extractBackendErrors(error)
+                if (Object.keys(mappedErrors).length > 0) {
+                    setErrors(mappedErrors)
+                } else if (apiMessage) {
+                    const lowerMsg = apiMessage.toLowerCase()
+                    if (lowerMsg.includes('role')) {
+                        setErrors({ role: apiMessage })
+                    } else if (lowerMsg.includes('nonaktif') || lowerMsg.includes('status')) {
+                        setErrors({ status: apiMessage })
+                    } else if (lowerMsg.includes('email')) {
+                        setErrors({ email: apiMessage })
+                    } else if (lowerMsg.includes('nama')) {
+                        setErrors({ name: apiMessage })
+                    }
+                }
+                toast.error(apiMessage || 'Periksa kembali data yang dimasukkan')
+                return
+            }
+
+            toast.error(apiMessage || 'Gagal menyimpan, coba lagi')
         } finally {
             setSubmitting(false)
         }
@@ -94,25 +229,27 @@ export default function UserForm({
                 </FormField>
 
                 <div className="grid gap-4 md:grid-cols-2">
-                    <FormField label="Peran" htmlFor="role" required>
+                    <FormField label="Peran" htmlFor="role" required error={errors.role}>
                         <Select
                             id="role"
                             value={values.role}
+                            error={errors.role}
                             onChange={(e) => setField('role', e.target.value)}
                         >
-                            <option value="admin">Admin</option>
-                            <option value="owner">Owner</option>
+                            <option value="Admin">Admin</option>
+                            <option value="Owner">Owner</option>
                         </Select>
                     </FormField>
 
-                    <FormField label="Status" htmlFor="status" required>
+                    <FormField label="Status" htmlFor="status" required error={errors.status}>
                         <Select
                             id="status"
                             value={values.status}
+                            error={errors.status}
                             onChange={(e) => setField('status', e.target.value)}
                         >
-                            <option value="aktif">Aktif</option>
-                            <option value="nonaktif">Nonaktif</option>
+                            <option value="Aktif">Aktif</option>
+                            <option value="Nonaktif">Nonaktif</option>
                         </Select>
                     </FormField>
                 </div>
@@ -148,7 +285,7 @@ export default function UserForm({
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">* Wajib diisi</p>
 
                 <div className="grid grid-cols-[1fr_2fr] gap-3 pt-2">
-                    <Button variant="secondary" onClick={() => navigate(cancelTo)} disabled={submitting}>
+                    <Button type="button" variant="secondary" onClick={handleCancelClick} disabled={submitting}>
                         Batal
                     </Button>
                     <Button type="submit" loading={submitting}>
@@ -170,6 +307,15 @@ export default function UserForm({
                     </div>
                 </div>
             </aside>
+
+            <FullscreenCancelDialog
+                open={cancelDialogOpen}
+                onConfirm={() => {
+                    setCancelDialogOpen(false)
+                    navigate(cancelTo)
+                }}
+                onCancel={() => setCancelDialogOpen(false)}
+            />
         </div>
     )
 }

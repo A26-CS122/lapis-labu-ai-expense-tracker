@@ -91,10 +91,12 @@ async function buildExpenseBody(payload) {
 
     if (payload.receiptFile) {
         lampiran = await uploadReceiptFile(payload.receiptFile)
-    } else if (payload.receipt && typeof payload.receipt === 'object') {
-        lampiran = sanitizeLampiran(payload.receipt.name) ?? lampiran
-    } else if (typeof payload.receipt === 'string') {
-        lampiran = sanitizeLampiran(payload.receipt) ?? lampiran
+    } else if (!lampiran) {
+        if (payload.receipt && typeof payload.receipt === 'object') {
+            lampiran = sanitizeLampiran(payload.receipt.name)
+        } else if (typeof payload.receipt === 'string') {
+            lampiran = sanitizeLampiran(payload.receipt)
+        }
     }
 
     const rawItems = Array.isArray(payload.items) && payload.items.length > 0

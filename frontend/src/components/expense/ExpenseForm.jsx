@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { CircleCheck, ImagePlus, Lightbulb, Lock, Paperclip, Pencil, Plus, Save, Trash2 } from 'lucide-react'
 import Button from '../ui/Button'
 import DateField from '../ui/DateField'
@@ -30,6 +30,66 @@ function renderBold(text) {
     return text.split('**').map((part, index) => (index % 2 ? <strong key={index}>{part}</strong> : part))
 }
 
+function resolveStringUrl(val) {
+    if (!val) return ''
+    if (typeof val === 'string') return val.trim()
+    if (typeof val === 'object') {
+        const nested = val.preview || val.dataUrl || val.url || val.src || ''
+        return typeof nested === 'string' ? nested.trim() : ''
+    }
+    return ''
+}
+
+function fileToDataUrl(file) {
+    return new Promise((resolve) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '')
+        reader.onerror = () => resolve('')
+        reader.readAsDataURL(file)
+    })
+}
+
+async function resolveUploadedPreview(file) {
+    try {
+        const generated = resolveStringUrl(await createReceiptPreview(file))
+        if (generated) return generated
+    } catch {
+        // fallback ke data URL / object URL
+    }
+    const dataUrl = await fileToDataUrl(file)
+    return dataUrl || URL.createObjectURL(file)
+}
+
+function normalizeReceipt(raw) {
+    if (!raw) return null
+    if (typeof raw === 'string') {
+        const trimmed = raw.trim()
+        if (!trimmed) return null
+        return {
+            name: trimmed.split('/').pop()?.split('?')[0] || 'nota.jpg',
+            preview: trimmed,
+            url: trimmed,
+        }
+    }
+    const preview =
+        resolveStringUrl(raw.preview) ||
+        resolveStringUrl(raw.url) ||
+        resolveStringUrl(raw.previewUrl) ||
+        resolveStringUrl(raw.preview_url) ||
+        resolveStringUrl(raw.imageUrl) ||
+        resolveStringUrl(raw.image_url) ||
+        resolveStringUrl(raw.dataUrl) ||
+        resolveStringUrl(raw.data_url) ||
+        resolveStringUrl(raw.src) ||
+        ''
+
+    return {
+        ...raw,
+        name: raw.name || raw.fileName || raw.filename || (preview ? preview.split('/').pop()?.split('?')[0] : '') || 'nota.jpg',
+        preview,
+    }
+}
+
 export default function ExpenseForm({
     initial,
     initialReceipt = null,
@@ -41,39 +101,68 @@ export default function ExpenseForm({
 }) {
     const toast = useToast()
     const isEdit = mode === 'edit'
-    const [values, setValues] = useState(() => ({
-        date: initial?.date ?? todayISO(),
-        merchant: initial?.merchant ?? '',
-        note: initial?.note ?? '',
-    }))
-    const [items, setItems] = useState(() =>
-        (initial?.items ?? []).map(({ name, category, quantity, unitPrice }) => ({
-            name,
-            category,
-            quantity,
-            unitPrice,
-        })),
+
+    const initialValues = useMemo(
+        () => ({
+            date: initial?.date ?? todayISO(),
+            merchant: initial?.merchant ?? '',
+            note: initial?.note ?? '',
+        }),
+        [initial?.date, initial?.merchant, initial?.note],
     )
+
+    const initialItems = useMemo(
+        () =>
+            (initial?.items ?? []).map(({ name, category, quantity, unitPrice }) => ({
+                name,
+                category,
+                quantity,
+                unitPrice,
+            })),
+        [initial?.items],
+    )
+
+    const normalizedInitialReceipt = useMemo(
+        () => normalizeReceipt(initialReceipt),
+        [initialReceipt],
+    )
+
+    const [values, setValues] = useState(initialValues)
+    const [items, setItems] = useState(initialItems)
     const [errors, setErrors] = useState({})
-    const [receipt, setReceipt] = useState(initialReceipt)
+    const [receipt, setReceipt] = useState(normalizedInitialReceipt)
     const [receiptFile, setReceiptFile] = useState(null)
     const [receiptError, setReceiptError] = useState('')
-    const [modal, setModal] = useState(null) // null | { index: number | null }
+    const [imgBroken, setImgBroken] = useState(false)
+    const [modal, setModal] = useState(null)
     const fileInput = useRef(null)
 
     const total = calcTotal(items)
     const badgeFor = (field) => (aiFields.includes(field) ? 'Terbaca' : null)
 
-    const hasFilledContent =
-        Boolean(values.merchant.trim()) ||
-        Boolean(values.note.trim()) ||
-        items.length > 0 ||
-        Boolean(receipt) ||
-        Boolean(receiptFile) ||
-        aiFields.length > 0
+    const hasUnsavedChanges = useMemo(() => {
+        const valuesChanged =
+            values.date !== initialValues.date ||
+            values.merchant !== initialValues.merchant ||
+            values.note !== initialValues.note
+
+        const itemsChanged = JSON.stringify(items) !== JSON.stringify(initialItems)
+
+        const currentReceiptKey = receiptFile
+            ? `file:${receiptFile.name}:${receiptFile.size}:${receiptFile.lastModified}`
+            : receipt
+                ? `existing:${receipt.name || ''}:${receipt.size || ''}:${receipt.preview || ''}`
+                : 'none'
+
+        const initialReceiptKey = normalizedInitialReceipt
+            ? `existing:${normalizedInitialReceipt.name || ''}:${normalizedInitialReceipt.size || ''}:${normalizedInitialReceipt.preview || ''}`
+            : 'none'
+
+        return valuesChanged || itemsChanged || currentReceiptKey !== initialReceiptKey || aiFields.length > 0
+    }, [values, items, receipt, receiptFile, initialValues, initialItems, normalizedInitialReceipt, aiFields.length])
 
     function handleCancelClick() {
-        onCancel?.(hasFilledContent)
+        onCancel?.(hasUnsavedChanges)
     }
 
     function setField(name, value) {
@@ -98,6 +187,7 @@ export default function ExpenseForm({
         setReceipt(null)
         setReceiptFile(null)
         setReceiptError('')
+        setImgBroken(false)
     }
 
     async function handleFile(event) {
@@ -110,9 +200,18 @@ export default function ExpenseForm({
             return
         }
         setReceiptError('')
-        const preview = await createReceiptPreview(file)
+        setImgBroken(false)
+
+        const preview = await resolveUploadedPreview(file)
+
         setReceiptFile(file)
-        setReceipt({ name: file.name, size: file.size, preview, date: todayISO() })
+        setReceipt({
+            name: file.name,
+            size: file.size,
+            preview,
+            url: preview,
+            date: todayISO(),
+        })
         if (!isEdit) toast.success('Nota berhasil diunggah')
     }
 
@@ -130,6 +229,7 @@ export default function ExpenseForm({
             .join(' · ')
         : ''
     const guide = isEdit ? GUIDE.edit : GUIDE.create
+    const previewSrc = resolveStringUrl(receipt?.preview || receipt?.url)
 
     return (
         <>
@@ -273,9 +373,14 @@ export default function ExpenseForm({
 
                         {receipt ? (
                             <div className="flex items-center gap-3 rounded-xl bg-[#f6efe3] p-3 dark:bg-white/5">
-                                <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-white text-pumpkin dark:bg-charcoal-card">
-                                    {receipt.preview ? (
-                                        <img src={receipt.preview} alt="" className="h-full w-full object-cover" />
+                                <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-white text-pumpkin ring-1 ring-black/10 dark:bg-charcoal-card dark:ring-white/10">
+                                    {previewSrc && !imgBroken ? (
+                                        <img
+                                            src={previewSrc}
+                                            alt={receipt.name || 'Lampiran nota'}
+                                            onError={() => setImgBroken(true)}
+                                            className="h-full w-full object-cover"
+                                        />
                                     ) : (
                                         <Paperclip className="h-5 w-5" aria-hidden />
                                     )}

@@ -12,19 +12,26 @@ const STEPS = [
     { title: 'Simpan pengeluaran', text: 'Data muncul di laporan setelah disimpan.' },
 ]
 
-export default function ScanDesktop({ status, fileError, receipt, onFile, onReview }) {
+export default function ScanDesktop({ status, errorMessage = '', fileError, receipt, onFile, onReview }) {
     const toast = useToast()
     const fileInput = useRef(null)
+    const prevStatusRef = useRef(status)
     const [dragging, setDragging] = useState(false)
     const reading = status === 'reading'
+    const readableError =
+        errorMessage?.trim() || 'Coba unggah foto yang lebih jelas dan tidak buram, atau isi pengeluaran secara manual.'
 
     useEffect(() => {
+        const prevStatus = prevStatusRef.current
+        prevStatusRef.current = status
+
+        if (status === prevStatus) return
         if (status === 'done') {
             toast.success('OCR selesai, silakan tinjau hasil nota')
         } else if (status === 'error') {
-            toast.error('Proses OCR gagal. Coba unggah ulang atau isi manual.')
+            toast.error(errorMessage?.trim() || 'Proses OCR gagal. Coba unggah ulang atau isi manual.')
         }
-    }, [status, toast])
+    }, [status, errorMessage, toast])
 
     function handleInput(event) {
         const file = event.target.files?.[0]
@@ -59,7 +66,7 @@ export default function ScanDesktop({ status, fileError, receipt, onFile, onRevi
                     )}
                     {status === 'error' && (
                         <Notice tone="error" title="Nota gagal dibaca oleh OCR">
-                            Coba unggah foto yang lebih jelas dan tidak buram, atau isi pengeluaran secara manual.
+                            {readableError}
                         </Notice>
                     )}
 

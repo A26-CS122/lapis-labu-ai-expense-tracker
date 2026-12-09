@@ -3,6 +3,9 @@ import { todayISO } from './format'
 export const MAX_IMAGE_SIZE = 10 * 1024 * 1024 // 10 MB
 
 export function validateImageFile(file) {
+    if (!file) {
+        return 'Pilih berkas foto nota terlebih dahulu.'
+    }
     if (!['image/jpeg', 'image/png'].includes(file.type)) {
         return 'File tidak didukung. Gunakan foto JPG atau PNG.'
     }

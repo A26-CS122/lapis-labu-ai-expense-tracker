@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Minus, Plus, Sparkles, X } from 'lucide-react'
 import Button from '../ui/Button'
 import { DropdownSelect, FormField, Input } from '../ui/Field'
+import { useToast } from '../../context/ToastContext'
 import { CATEGORIES } from '../../constants/categories'
 import { USE_MOCK } from '../../lib/env'
 import { scanService } from '../../services/scanService'
@@ -14,10 +16,19 @@ const CATEGORY_OPTIONS = [
     ...CATEGORIES.map((category) => ({ value: category, label: category })),
 ]
 
+function normalizeCategory(value) {
+    if (!value) return ''
+    const matched = CATEGORIES.find(
+        (category) => category.toLowerCase() === String(value).trim().toLowerCase(),
+    )
+    return matched ?? ''
+}
+
 export default function ItemModal({ item, onSave, onClose }) {
+    const toast = useToast()
     const [form, setForm] = useState(() => ({
         name: item?.name ?? '',
-        category: item?.category ?? '',
+        category: normalizeCategory(item?.category),
         unitPrice: item ? String(item.unitPrice) : '',
         quantity: item ? String(item.quantity) : '1',
     }))
@@ -55,11 +66,15 @@ export default function ItemModal({ item, onSave, onClose }) {
         setClassifying(true)
         try {
             const predicted = await scanService.classifyItem(text)
-            if (predicted && CATEGORIES.includes(predicted)) {
-                setField('category', predicted)
+            const matched = normalizeCategory(predicted)
+            if (matched) {
+                setField('category', matched)
+                toast.success(`Kategori diprediksi: ${matched}`)
+            } else {
+                toast.error('Kategori belum dapat diprediksi otomatis, silakan pilih manual.')
             }
-        } catch {
-            // Biarkan pengguna memilih kategori secara manual jika layanan AI gagal/tidak merespons
+        } catch (err) {
+            toast.error(err?.message || 'Layanan prediksi AI sedang sibuk, silakan pilih kategori manual.')
         } finally {
             setClassifying(false)
         }
@@ -78,7 +93,7 @@ export default function ItemModal({ item, onSave, onClose }) {
         })
     }
 
-    return (
+    return createPortal(
         <div
             className="fixed inset-0 z-50 flex items-end justify-center bg-charcoal/55 md:items-center md:p-4"
             role="presentation"
@@ -215,6 +230,7 @@ export default function ItemModal({ item, onSave, onClose }) {
                     <Button type="submit">Simpan Barang</Button>
                 </div>
             </form>
-        </div>
+        </div>,
+        document.body,
     )
 }
