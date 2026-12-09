@@ -15,18 +15,17 @@ const { buatPdf } = require('../utils/pdf');
 const ai = require('../services/ai.service');
 const ds = require('../services/ds.service');
 const waktu = require('../utils/waktu');
-const simpanFoto = (req) => {
-    const dir = dirUpload();
-    fs.mkdirSync(dir, { recursive: true });
+const storage = require('../services/storage.service');
+const simpanFoto = async (req) => {
     const tanggal = waktu.hariIni().replaceAll('-', '');
     const acak = crypto.randomBytes(4).toString('hex');
     const lampiran = `nota-${tanggal}-${acak}.${req.detected.ext}`;
-    fs.writeFileSync(path.join(dir, lampiran), req.file.buffer);
+    await storage.simpanLampiran(lampiran, req.file.buffer, req.detected.tipe);
     return { lampiran, tipe: req.detected.tipe, ukuran_byte: req.file.size };
 };
 const uploadExpense = async (req, res) => {
     try {
-        return success(res, simpanFoto(req), 'Foto nota berhasil diunggah');
+        return success(res, await simpanFoto(req), 'Foto nota berhasil diunggah');
     } catch (err) {
         console.error(err);
         return error(res, 'Terjadi kesalahan pada server', 500);
@@ -34,7 +33,7 @@ const uploadExpense = async (req, res) => {
 };
 const scanExpense = async (req, res) => {
     try {
-        const foto = simpanFoto(req);
+        const foto = await simpanFoto(req);
         const mulai = Date.now();
         let hasil = null;
         let status = 'success';
@@ -96,7 +95,8 @@ const unduhLampiran = async (req, res) => {
         }
         const dir = dirUpload();
         const berkas = path.resolve(dir, lampiran);
-        if (berkas !== path.join(dir, path.basename(lampiran)) || !fs.existsSync(berkas)) {
+        const lokalAda = berkas === path.join(dir, path.basename(lampiran)) && fs.existsSync(berkas);
+        if (!lokalAda && !storage.pakaiAwan()) {
             return error(res, 'Lampiran tidak ditemukan', 404);
         }
         const ext = path.extname(lampiran).slice(1).toLowerCase();
@@ -105,7 +105,11 @@ const unduhLampiran = async (req, res) => {
         res.setHeader('Content-Type', tipe);
         res.setHeader('Content-Disposition', `${disposisi}; filename="${lampiran}"`);
         res.setHeader('X-Content-Type-Options', 'nosniff');
-        return fs.createReadStream(berkas).pipe(res);
+        const awan = lokalAda ? null : await storage.bacaLampiran(lampiran);
+        if (lokalAda) return fs.createReadStream(berkas).pipe(res);
+        if (!awan) return error(res, 'Lampiran tidak ditemukan', 404);
+        res.setHeader('Content-Length', awan.length);
+        return res.end(awan);
     } catch (err) {
         console.error(err);
         return error(res, 'Terjadi kesalahan pada server', 500);
