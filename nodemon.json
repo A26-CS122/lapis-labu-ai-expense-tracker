@@ -1,3 +1,4 @@
 {
+    "watch": ["src", "server.js"],
     "ignore": ["data/**/*", "uploads/**/*", "logs/**/*"]
 }

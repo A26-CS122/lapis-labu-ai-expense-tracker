@@ -7272,7 +7272,7 @@
                   "const j=pm.response.json();",
                   "const rekap=j.rekap_kategori.reduce((a,r)=>a+r.total,0);",
                   "const nota=j.ringkasan.total;",
-                  "pm.test('sigma rekap >= sigma total nota (nota multi-kategori dihitung sekali per kategori)',()=>{pm.expect(rekap).to.be.at.least(nota);});",
+                  "pm.test('sigma rekap = sigma total nota (rekap memakai subtotal item)',()=>{pm.expect(rekap).to.eql(nota);});",
                   "pm.test('rekap tidak kosong',()=>pm.expect(j.rekap_kategori.length).to.be.above(0));",
                   "pm.test('rekap hanya kategori > 0',()=>j.rekap_kategori.forEach(r=>pm.expect(r.total).to.be.above(0)));"
                 ]
