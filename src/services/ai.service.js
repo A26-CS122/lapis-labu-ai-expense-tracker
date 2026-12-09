@@ -1,7 +1,7 @@
 const pool = require('../config/db');
 const BASE_URL = (process.env.AI_SERVICE_URL || 'http://localhost:8000').replace(/\/+$/, '');
 const TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS) || 30000;
-const BATAS_BYTE = 5 * 1024 * 1024; 
+const BATAS_BYTE = (Number(process.env.MAX_UPLOAD_MB) || 10) * 1024 * 1024;
 class AiError extends Error {
     constructor(pesan, status = 'failed') {
         super(pesan);
@@ -41,7 +41,7 @@ const panggil = async (jalur, opsi) => {
 };
 const scanNota = async (buffer, mime) => {
     if (buffer.length > BATAS_BYTE) {
-        throw new AiError('Ukuran foto melebihi batas 5 MB layanan AI', 'failed');
+        throw new AiError(`Ukuran foto melebihi batas ${BATAS_BYTE / (1024 * 1024)} MB layanan AI`, 'failed');
     }
     const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
     const form = new FormData();
