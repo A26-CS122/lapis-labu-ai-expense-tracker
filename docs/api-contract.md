@@ -322,7 +322,7 @@ Response `200`:
 - `total.*` = Σ `total_harga` nota pada rentangnya. Minggu dihitung **Senin–Minggu**.
 - `grafik_7_hari` = tepat 7 elemen menaik berakhir hari ini; hari tanpa data tetap muncul dengan `total: 0`. `hari` = `Min, Sen, Sel, Rab, Kam, Jum, Sab`.
 - `kategori_teratas` = kategori dengan Σ `subtotal` item terbesar pada **bulan berjalan**; `null` bila tidak ada data bulan itu.
-- `terbaru` = maksimal 3 nota terbaru (`tanggal_nota` DESC, `id` DESC); bisa array kosong.
+- `terbaru` = seluruh nota **hari ini** saja (urut `id` DESC), tanpa batas jumlah; bisa array kosong.
 
 Error: `401`, `403`, `500`.
 

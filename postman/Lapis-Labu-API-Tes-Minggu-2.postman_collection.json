@@ -3905,7 +3905,7 @@
                   "pm.test('grafik berakhir hari ini',()=>pm.expect(d.grafik_7_hari[6].tanggal).to.eql(d.periode.hari_ini));",
                   "pm.test('grafik menaik',()=>d.grafik_7_hari.forEach((r,i,a)=>{if(i)pm.expect(a[i-1].tanggal < r.tanggal).to.be.true;}));",
                   "pm.test('label hari',()=>d.grafik_7_hari.forEach(r=>pm.expect(r.hari).to.match(/^(Min|Sen|Sel|Rab|Kam|Jum|Sab)$/)));",
-                  "pm.test('terbaru maksimal 3',()=>pm.expect(d.terbaru.length).to.be.at.most(3));"
+                  "pm.test('terbaru hanya nota hari ini',()=>{const wita=new Date(Date.now()+8*3600*1000).toISOString().slice(0,10);d.terbaru.forEach((x)=>pm.expect(x.tanggal).to.eql(wita));});"
                 ]
               }
             }
