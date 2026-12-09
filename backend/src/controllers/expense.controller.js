@@ -560,7 +560,12 @@ const updateExpense = async (req, res) => {
         const produkLama = lama.rows.map((r) => r.id_produk);
         await client.query('DELETE FROM detail_pengeluaran WHERE id_pengeluaran = $1', [id]);
         if (produkLama.length > 0) {
-            await client.query('DELETE FROM produk WHERE id = ANY($1)', [produkLama]);
+            // Produk bisa dipakai nota lain: hapus hanya yang sudah tidak dirujuk.
+            await client.query(
+                `DELETE FROM produk pr WHERE pr.id = ANY($1)
+                 AND NOT EXISTS (SELECT 1 FROM detail_pengeluaran d WHERE d.id_produk = pr.id)`,
+                [produkLama]
+            );
         }
         let lastDetail = await maxNumber(client, 'detail_pengeluaran');
         let lastProduk = await maxNumber(client, 'produk');
@@ -625,7 +630,12 @@ const deleteExpense = async (req, res) => {
             return error(res, 'Pengeluaran tidak ditemukan', 404);
         }
         if (produkLama.length > 0) {
-            await client.query('DELETE FROM produk WHERE id = ANY($1)', [produkLama]);
+            // Produk bisa dipakai nota lain: hapus hanya yang sudah tidak dirujuk.
+            await client.query(
+                `DELETE FROM produk pr WHERE pr.id = ANY($1)
+                 AND NOT EXISTS (SELECT 1 FROM detail_pengeluaran d WHERE d.id_produk = pr.id)`,
+                [produkLama]
+            );
         }
         await client.query('COMMIT');
         const lampiranLama = kepala.rows[0] && kepala.rows[0].lampiran;
