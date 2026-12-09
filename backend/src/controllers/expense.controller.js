@@ -356,8 +356,9 @@ const ringkasanExpense = async (req, res) => {
                       WHERE d.id_pengeluaran = p.id) AS jumlah_barang
              FROM pengeluaran p
              LEFT JOIN "user" u ON u.id = p.id_user
-             ORDER BY p.tanggal_nota DESC, p.id DESC
-             LIMIT 3`
+             WHERE p.tanggal_nota = $1::date
+             ORDER BY p.id DESC`,
+            [hari]
         );
         const top = kategoriResult.rows[0];
         return success(
