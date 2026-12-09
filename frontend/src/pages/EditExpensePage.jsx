@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { TriangleAlert } from 'lucide-react'
 import ExpenseForm from '../components/expense/ExpenseForm'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
@@ -221,7 +221,7 @@ export default function EditExpensePage() {
       await expenseService.update(id, { ...values, receipt })
       writeCachedReceipt(id, receipt)
       toast.success('Perubahan berhasil disimpan')
-      navigate('/laporan', { replace: true })
+      navigate(kembali, { replace: true })
     } catch (err) {
       toast.error(getUpdateErrorMessage(err))
     } finally {
@@ -232,7 +232,7 @@ export default function EditExpensePage() {
   function handleCancelRequest(hasUnsavedChanges) {
     if (submitting) return
     if (!hasUnsavedChanges) {
-      navigate('/laporan')
+      navigate(kembali)
       return
     }
     setConfirmCancelOpen(true)
@@ -256,7 +256,7 @@ export default function EditExpensePage() {
         `}</style>
         <EmptyState
           title="Data tidak ditemukan"
-          action={<LinkButton to="/laporan" variant="secondary">Kembali ke Laporan</LinkButton>}
+          action={<LinkButton to={kembali} variant="secondary">Kembali</LinkButton>}
         />
       </div>
     )
@@ -303,7 +303,7 @@ export default function EditExpensePage() {
         cancelLabel="Lanjut Mengubah"
         onConfirm={() => {
           setConfirmCancelOpen(false)
-          navigate('/laporan')
+          navigate(kembali)
         }}
         onCancel={() => setConfirmCancelOpen(false)}
       >
@@ -313,7 +313,7 @@ export default function EditExpensePage() {
             aria-hidden
           />
           <p>
-            Perubahan yang belum disimpan akan hilang jika kembali ke halaman Laporan.
+            Perubahan yang belum disimpan akan hilang jika kembali ke halaman sebelumnya.
           </p>
         </div>
       </ConfirmDialog>

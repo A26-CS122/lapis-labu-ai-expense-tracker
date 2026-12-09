@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   CircleAlert,
   CircleCheck,
@@ -109,6 +109,10 @@ export default function ExpenseDetailPage() {
     }
   }, [id, receiptName, existingPreview, blobKey])
 
+  const receipt = data?.receipt ? { ...data.receipt, preview: existingPreview || blobPreview } : null
+  const extension = receipt ? receipt.name.split('.').pop().toUpperCase() : ''
+  const verified = receipt && data?.source === 'Pindai Nota'
+
   async function handleDownload(e) {
     if (!receipt) return
     if (USE_MOCK && receipt.preview) return
@@ -141,7 +145,7 @@ export default function ExpenseDetailPage() {
     try {
       await expenseService.remove(id)
       toast.success('Pengeluaran berhasil dihapus')
-      navigate('/laporan')
+      navigate(kembali)
     } catch (err) {
       const msg = err?.response?.data?.message || err?.message || 'Gagal menghapus, coba lagi'
       toast.error(msg)
@@ -168,15 +172,11 @@ export default function ExpenseDetailPage() {
         <EmptyState
           title="Data tidak ditemukan"
           description="Pengeluaran ini mungkin sudah dihapus."
-          action={<LinkButton to="/laporan" variant="secondary">Kembali ke Laporan</LinkButton>}
+          action={<LinkButton to={kembali} variant="secondary">{labelKembali}</LinkButton>}
         />
       </div>
     )
   }
-
-  const receipt = data.receipt ? { ...data.receipt, preview: existingPreview || blobPreview } : null
-  const extension = receipt ? receipt.name.split('.').pop().toUpperCase() : ''
-  const verified = receipt && data.source === 'Pindai Nota'
 
   return (
     <div className="space-y-4">
@@ -194,8 +194,8 @@ export default function ExpenseDetailPage() {
       `}</style>
 
       <div className="animate-[fadeSlideUp_0.2s_ease-out_both]">
-        <LinkButton to="/laporan" variant="secondary" className="w-full px-3 py-2 text-xs md:w-auto">
-          ‹ Kembali ke Laporan
+        <LinkButton to={kembali} variant="secondary" className="w-full px-3 py-2 text-xs md:w-auto">
+          ‹ {labelKembali}
         </LinkButton>
       </div>
 
@@ -349,7 +349,11 @@ export default function ExpenseDetailPage() {
         <div className="animate-[fadeSlideUp_0.45s_ease-out_both] xl:col-start-1">
           {role === 'admin' ? (
             <div className="grid grid-cols-2 gap-3">
-              <LinkButton to={`/laporan/${id}/ubah`} variant="secondary">
+              <LinkButton
+                to={`/laporan/${id}/ubah`}
+                state={dariBeranda ? { dari: 'beranda' } : undefined}
+                variant="secondary"
+              >
                 <Pencil className="h-4 w-4" aria-hidden />
                 <span className="md:hidden">Ubah</span>
                 <span className="hidden md:inline">Ubah Pengeluaran</span>
