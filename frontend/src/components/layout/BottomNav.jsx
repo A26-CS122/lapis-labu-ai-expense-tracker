@@ -63,14 +63,14 @@ export default function BottomNav() {
                                     <>
                                         <span
                                             className={`grid h-7 w-11 place-items-center rounded-2xl transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isActive
-                                                    ? '-translate-y-0.5 bg-pumpkin/15 shadow-2xs dark:bg-pumpkin/25'
-                                                    : 'bg-transparent group-hover:bg-black/5 dark:group-hover:bg-white/5'
+                                                ? '-translate-y-0.5 bg-pumpkin/15 shadow-2xs dark:bg-pumpkin/25'
+                                                : 'bg-transparent group-hover:bg-black/5 dark:group-hover:bg-white/5'
                                                 }`}
                                         >
                                             <item.icon
                                                 className={`h-5 w-5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${isActive
-                                                        ? 'scale-115 text-pumpkin'
-                                                        : 'scale-100 group-hover:scale-105'
+                                                    ? 'scale-115 text-pumpkin'
+                                                    : 'scale-100 group-hover:scale-105'
                                                     }`}
                                                 aria-hidden
                                             />
@@ -78,8 +78,8 @@ export default function BottomNav() {
 
                                         <span
                                             className={`transition-all duration-300 ease-out ${isActive
-                                                    ? 'scale-105 opacity-100'
-                                                    : 'scale-100 opacity-80 group-hover:opacity-100'
+                                                ? 'scale-105 opacity-100'
+                                                : 'scale-100 opacity-80 group-hover:opacity-100'
                                                 }`}
                                         >
                                             {item.label}

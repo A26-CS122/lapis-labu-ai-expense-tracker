@@ -6,14 +6,14 @@ import { useQuery } from '../hooks/useQuery'
 import { userService } from '../services/userService'
 
 export default function OwnerProfileEditPage() {
-    const { user } = useAuth()
-    const { data, loading, error } = useQuery(`user-self-${user.id}`, () => userService.get(user.id))
+  const { user } = useAuth()
+  const { data, loading, error } = useQuery(`user-self-${user.id}`, () => userService.get(user.id))
 
-    if (loading) return null
-    if (error || !data) {
-        return (
-            <div className="animate-[fadeSlideUp_0.3s_ease-out_both]">
-                <style>{`
+  if (loading) return null
+  if (error || !data) {
+    return (
+      <div className="animate-[fadeSlideUp_0.3s_ease-out_both]">
+        <style>{`
           @keyframes fadeSlideUp {
             from {
               opacity: 0;
@@ -25,17 +25,17 @@ export default function OwnerProfileEditPage() {
             }
           }
         `}</style>
-                <EmptyState
-                    title="Data akun tidak ditemukan"
-                    action={<LinkButton to="/profil" variant="secondary">Kembali ke Profil</LinkButton>}
-                />
-            </div>
-        )
-    }
+        <EmptyState
+          title="Data akun tidak ditemukan"
+          action={<LinkButton to="/profil" variant="secondary">Kembali ke Profil</LinkButton>}
+        />
+      </div>
+    )
+  }
 
-    return (
-        <div className="space-y-4">
-            <style>{`
+  return (
+    <div className="space-y-4">
+      <style>{`
         @keyframes fadeSlideUp {
           from {
             opacity: 0;
@@ -48,9 +48,9 @@ export default function OwnerProfileEditPage() {
         }
       `}</style>
 
-            <div className="animate-[fadeSlideUp_0.35s_ease-out_both]">
-                <UserForm key={data.id} initial={data} isEdit self cancelTo="/profil" successTo="/profil" />
-            </div>
-        </div>
-    )
+      <div className="animate-[fadeSlideUp_0.35s_ease-out_both]">
+        <UserForm key={data.id} initial={data} isEdit self cancelTo="/profil" successTo="/profil" />
+      </div>
+    </div>
+  )
 }
