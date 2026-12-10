@@ -1646,7 +1646,7 @@ def _fetch_supabase_rest_fallback() -> list:
     return rows_out
 
 
-@st.cache_data(ttl=1)
+@st.cache_data(ttl=10)
 def fetch_all_db_data():
     data_anom = {}
     data_inf = {}
@@ -3310,6 +3310,26 @@ st.markdown(
             height: 0 !important;
             margin: 0 !important;
             padding: 0 !important;
+        }}
+
+        /* 2c) Tanpa efek pudar/kedip saat autorefresh: konten lama dibiarkan penuh */
+        [data-stale="true"],
+        [data-stale="true"] * {{
+            opacity: 1 !important;
+            transition: none !important;
+            animation: none !important;
+        }}
+        [data-testid="stSkeleton"],
+        [data-testid="stSkeletonText"],
+        [data-testid="stSkeletonCode"],
+        .stSkeleton,
+        [data-testid="stAppSkeleton"] {{
+            display: none !important;
+            visibility: hidden !important;
+        }}
+        [data-testid="stSpinner"],
+        .stSpinner {{
+            display: none !important;
         }}
 
         /* 3) Konten selebar area dashboard, jarak atas & samping tipis */
