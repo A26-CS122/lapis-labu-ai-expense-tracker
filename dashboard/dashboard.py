@@ -2080,7 +2080,8 @@ def _tren_sort_key(row: dict):
     pct_v = float(row.get("persen_kenaikan") or 0.0)
     sp_v = parse_angka(row.get("total_pengeluaran")) or float(spend_map.get(nm, 0.0))
     cnt_v = int(row.get("jumlah_transaksi") or tx_cnt_map.get(nm, 0))
-    return (abs(pct_v) >= 0.05, pct_v, sp_v, cnt_v)
+    # Barang paling sering dibeli tampil lebih dulu; persen jadi penentu kedua.
+    return (cnt_v, abs(pct_v) >= 0.05, pct_v, sp_v)
 
 
 if tren_list:
@@ -2271,7 +2272,7 @@ if tren_list:
         seen_items.add(nama_b)
 
 if len(tren_items) < 4 and not df_ana_top.empty:
-    top_brg = df_ana_top.groupby("nama_barang")["total_harga"].sum().sort_values(ascending=False).index.tolist()
+    top_brg = df_ana_top.groupby("nama_barang").size().sort_values(ascending=False).index.tolist()
     for brg in top_brg:
         if len(tren_items) >= 4:
             break
@@ -2352,7 +2353,7 @@ for row in tren_items[:4]:
         textwrap.dedent(
             f"""
             <div class="ll-spark-box">
-                <div style="padding:0 1.15rem;font-size:0.83rem;color:{P['muted']};font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{row['nama_barang']}</div>
+                <div style="padding:0 1.15rem;font-size:0.83rem;color:{P['muted']};font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{row['nama_barang']}<span style="color:{P['accent']};font-weight:600;"> · {int(row.get('jumlah_transaksi') or 0)}× dibeli</span></div>
                 <div style="padding:0.2rem 1.15rem 0.5rem 1.15rem;display:flex;justify-content:space-between;align-items:baseline;gap:0.4rem;flex-wrap:wrap;">
                     <span style="font-size:1.32rem;font-weight:700;color:{P['text']};letter-spacing:-0.02em;">{rupiah(row['harga_akhir'])}</span>
                     <span style="background:{bg_s};color:{col_s};font-size:0.72rem;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;">{badge_txt}</span>
