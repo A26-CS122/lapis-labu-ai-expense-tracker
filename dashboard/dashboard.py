@@ -211,6 +211,9 @@ st.markdown(
         [data-testid="stToolbar"],
         [data-testid="stDecoration"],
         [data-testid="stStatusWidget"],
+        [data-testid="stStatus"],
+        [data-testid="stAppRunningState"],
+        [class*="StatusWidget"],
         #MainMenu {{
             display: none !important;
             visibility: hidden !important;
