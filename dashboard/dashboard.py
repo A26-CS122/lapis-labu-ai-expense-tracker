@@ -2321,10 +2321,10 @@ for row in tren_items[:4]:
             col_s, bg_s, sym_s = "#DC2626", "#FEF2F2", "▲"
             badge_txt = f"{sym_s} {abs(pct_val):.1f}%"
         elif pct_val <= -0.1:
-            col_s, bg_s, sym_s = "#15803D", "#F0FDF4", "▼"
+            col_s, bg_s, sym_s = "#DC2626", "#FEF2F2", "▼"
             badge_txt = f"{sym_s} {abs(pct_val):.1f}%"
         else:
-            col_s, bg_s = P["muted"], P["badge_bg"]
+            col_s, bg_s = "#15803D", "#F0FDF4"
             badge_txt = "Stabil"
 
     # Grafik hanya digambar bila harga benar-benar bergerak; stabil = garis datar tidak informatif.
@@ -2357,7 +2357,7 @@ for row in tren_items[:4]:
     elif arr.size >= 2:
         svg_s = (
             f'<div style="height:44px;padding:0.15rem 1.15rem 0.65rem 1.15rem;display:flex;align-items:center;">'
-            f'<span style="font-size:0.72rem;color:{P["muted"]};">Stabil · {len(pts)} pembelian tanpa perubahan harga</span>'
+            f'<span style="font-size:0.72rem;color:#15803D;">Stabil · {len(pts)} pembelian tanpa perubahan harga</span>'
             f"</div>"
         )
     else:
