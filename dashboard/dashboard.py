@@ -2324,13 +2324,18 @@ for row in tren_items[:4]:
             col_s, bg_s, sym_s = "#15803D", "#F0FDF4", "▼"
             badge_txt = f"{sym_s} {abs(pct_val):.1f}%"
         else:
-            col_s, bg_s = P["accent"], P["accent_soft"]
-            badge_txt = f"● {abs(pct_val):.1f}%"
+            col_s, bg_s = P["muted"], P["badge_bg"]
+            badge_txt = "Stabil"
 
-    if len(pts) >= 2:
-        arr = np.array(pts, dtype=float)
-        mn, mx = float(np.min(arr)), float(np.max(arr))
-        norm_y = np.full_like(arr, 17.0) if mx == mn else 28.0 - ((arr - mn) / (mx - mn)) * 22.0
+    # Grafik hanya digambar bila harga benar-benar bergerak; stabil = garis datar tidak informatif.
+    arr = np.array(pts, dtype=float) if len(pts) >= 2 else np.array([], dtype=float)
+    mn = float(np.min(arr)) if arr.size else 0.0
+    mx = float(np.max(arr)) if arr.size else 0.0
+    pct_val = float(pct_raw or 0.0)
+    berubah = arr.size >= 2 and mx > mn and abs(pct_val) >= 0.1
+
+    if berubah:
+        norm_y = 28.0 - ((arr - mn) / (mx - mn)) * 22.0
         n_pt = len(norm_y)
         xs = [(i / max(1, n_pt - 1)) * 100.0 for i in range(n_pt)]
         ys = [float(y) for y in norm_y]
@@ -2339,15 +2344,24 @@ for row in tren_items[:4]:
         for i in range(1, n_pt):
             path_d += f" L {xs[i]:.1f},{ys[i]:.1f}"
 
+        arah_s = "naik" if pct_val > 0 else "turun"
         svg_s = (
             f'<div style="padding:0.15rem 1.15rem 0.65rem 1.15rem;">'
-            f'<svg viewBox="0 0 100 34" preserveAspectRatio="none" style="width:100%;height:42px;display:block;">'
+            f'<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:44px;display:block;">'
             f'<path d="{path_d}" fill="none" stroke="{col_s}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />'
-            f'<circle cx="{xs[-1]:.1f}" cy="{ys[-1]:.1f}" r="2.2" fill="{col_s}" />'
+            f'<circle cx="{xs[0]:.1f}" cy="{ys[0]:.1f}" r="1.9" fill="none" stroke="{col_s}" stroke-width="1.5" vector-effect="non-scaling-stroke" />'
+            f'<circle cx="{xs[-1]:.1f}" cy="{ys[-1]:.1f}" r="2.4" fill="{col_s}" />'
+            f'<text x="100" y="38" text-anchor="end" font-size="7" fill="{col_s}" font-weight="700">{arah_s} {abs(pct_val):.1f}%</text>'
             f"</svg></div>"
         )
+    elif arr.size >= 2:
+        svg_s = (
+            f'<div style="height:44px;padding:0.15rem 1.15rem 0.65rem 1.15rem;display:flex;align-items:center;">'
+            f'<span style="font-size:0.72rem;color:{P["muted"]};">Stabil · {len(pts)} pembelian tanpa perubahan harga</span>'
+            f"</div>"
+        )
     else:
-        svg_s = '<div style="height:42px;padding:0.15rem 1.15rem 0.65rem 1.15rem;"></div>'
+        svg_s = '<div style="height:44px;padding:0.15rem 1.15rem 0.65rem 1.15rem;"></div>'
 
     spark_html.append(
         textwrap.dedent(
@@ -2358,12 +2372,18 @@ for row in tren_items[:4]:
                     <span style="font-size:1.32rem;font-weight:700;color:{P['text']};letter-spacing:-0.02em;">{rupiah(row['harga_akhir'])}</span>
                     <span style="background:{bg_s};color:{col_s};font-size:0.72rem;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;">{badge_txt}</span>
                 </div>
+                {svg_s}
             </div>
             """
         ).strip()
     )
 
 st.markdown(f'<div class="ll-spark-4">{"".join(spark_html)}</div>', unsafe_allow_html=True)
+st.markdown(
+    f"<div style='font-size:0.72rem;color:{P['muted']};margin:-4px 0 0 2px;'>"
+    f"Grafik harga hanya tampil bila terdeteksi perubahan; item stabil ditandai 'Stabil'.</div>",
+    unsafe_allow_html=True,
+)
 
 
 # ==============================================================================
