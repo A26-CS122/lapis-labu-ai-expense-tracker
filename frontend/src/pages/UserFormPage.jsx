@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom'
 import UserForm from '../components/users/UserForm'
 import { LinkButton } from '../components/ui/Button'
-import { EmptyState } from '../components/ui/Feedback'
+import { EmptyState, PageLoading } from '../components/ui/Feedback'
 import { useQuery } from '../hooks/useQuery'
 import { userService } from '../services/userService'
 
@@ -12,7 +12,7 @@ export default function UserFormPage() {
     isEdit ? userService.get(id) : Promise.resolve(null),
   )
 
-  if (isEdit && loading) return null
+  if (isEdit && loading) return <PageLoading />
   if (isEdit && (error || !data)) {
     return (
       <div className="animate-[fadeSlideUp_0.3s_ease-out_both]">

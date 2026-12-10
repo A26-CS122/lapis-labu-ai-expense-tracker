@@ -34,8 +34,13 @@ export default function ManualInputPage() {
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false)
   const [formDirty, setFormDirty] = useState(false)
 
-  const scan = location.state?.scan
+  const scan = location.state?.scan // diisi oleh halaman Pindai Nota
   const aiFields = Array.isArray(scan?.aiFields) ? scan.aiFields : []
+  // Tanggal hasil OCR bisa meleset jauh; peringatkan supaya nota tidak hilang dari Beranda/Laporan hari ini.
+  const tahunNota = Number(String(scan?.data?.date ?? '').slice(0, 4))
+  const tanggalJanggal = Boolean(tahunNota) && tahunNota !== new Date().getFullYear()
+  const aiGagal =
+    scan?.data?.aiStatus === 'failed' || scan?.data?.aiStatus === 'timeout' || aiFields.length === 0
 
   async function handleSubmit(values, receipt) {
     if (submitting) return
@@ -90,13 +95,25 @@ export default function ManualInputPage() {
         }
       `}</style>
 
+      {scan && tanggalJanggal && (
+        <div className="animate-[fadeSlideUp_0.2s_ease-out_both]">
+          <Notice tone="error" title={`Tanggal nota terbaca ${tahunNota}`}>
+            Tahun nota bukan {new Date().getFullYear()}. Ubah tanggal bila nota ini dicatat hari ini.
+          </Notice>
+        </div>
+      )}
+
       {scan && (
         <div className="animate-[fadeSlideUp_0.25s_ease-out_both]">
-          <Notice tone="info" title="Periksa kembali hasil bacaan">
-            {aiFields.length > 0
-              ? 'Hasil dibaca otomatis dari foto nota. Perbaiki jika ada yang salah.'
-              : 'Nota belum terbaca otomatis oleh AI. Silakan lengkapi data secara manual.'}
-          </Notice>
+          {aiGagal ? (
+            <Notice tone="error" title="Nota belum terbaca otomatis">
+              Lampiran tersimpan, tetapi isian harus dilengkapi manual.
+            </Notice>
+          ) : (
+            <Notice tone="info" title="Periksa kembali hasil bacaan">
+              Hasil dibaca otomatis dari foto nota. Perbaiki jika ada yang salah.
+            </Notice>
+          )}
         </div>
       )}
 

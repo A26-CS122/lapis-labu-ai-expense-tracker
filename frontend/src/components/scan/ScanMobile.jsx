@@ -46,7 +46,7 @@ function CameraSection({ phase, errorMessage = '', receipt, fileError, onFile, o
             if (file) onFile(file)
             return
         }
-        nativeCamera.current?.click()
+        nativeCamera.current?.click() // cadangan: kamera bawaan perangkat
     }
 
     async function handleTorch() {
@@ -203,12 +203,24 @@ function CameraSection({ phase, errorMessage = '', receipt, fileError, onFile, o
     )
 }
 
-export default function ScanMobile({ status, errorMessage = '', fileError, receipt, onFile, onReset, onReview }) {
+export default function ScanMobile({
+    status,
+    errorMessage = '',
+    fileError,
+    receipt,
+    onFile,
+    onReset,
+    onReview,
+    aiFailed = false,
+    aiMessage = '',
+}) {
     const toast = useToast()
     const prevStatusRef = useRef(status)
     const [session, setSession] = useState(0)
     const readableError =
         errorMessage?.trim() || 'Pastikan pencahayaan cukup dan teks tidak terpotong, atau lanjutkan dengan Isi Manual.'
+    const readableAiError =
+        aiMessage?.trim() || 'Layanan AI tidak merespons. Lanjutkan lewat Tinjau Hasil lalu isi manual.'
 
     useEffect(() => {
         const prevStatus = prevStatusRef.current
@@ -216,11 +228,15 @@ export default function ScanMobile({ status, errorMessage = '', fileError, recei
 
         if (status === prevStatus) return
         if (status === 'done') {
-            toast.success('OCR selesai, silakan tinjau hasil nota')
+            if (aiFailed) {
+                toast.error(readableAiError)
+            } else {
+                toast.success('OCR selesai, silakan tinjau hasil nota')
+            }
         } else if (status === 'error') {
             toast.error(errorMessage?.trim() || 'Proses OCR gagal. Coba foto ulang atau isi manual.')
         }
-    }, [status, errorMessage, toast])
+    }, [status, errorMessage, aiFailed, readableAiError, toast])
 
     function retake() {
         onReset()
@@ -236,11 +252,15 @@ export default function ScanMobile({ status, errorMessage = '', fileError, recei
                     Sistem sedang membaca tanggal, pemasok, dan daftar barang dari foto nota.
                 </Notice>
             )}
-            {status === 'done' && (
+            {status === 'done' && (aiFailed ? (
+                <Notice tone="error" title="Nota tersimpan, tapi gagal dibaca otomatis">
+                    {readableAiError}
+                </Notice>
+            ) : (
                 <Notice tone="success" title="Nota berhasil dibaca">
                     Klik Tinjau Hasil untuk memeriksa dan mengoreksi isian sebelum disimpan.
                 </Notice>
-            )}
+            ))}
             {status === 'error' && (
                 <Notice tone="error" title="Nota gagal dibaca oleh OCR">
                     {readableError}

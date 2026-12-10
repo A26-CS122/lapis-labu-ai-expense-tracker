@@ -1,8 +1,14 @@
 import { useState } from 'react'
-import { Bell, BellOff, Camera, Check, CircleCheck, Clock } from 'lucide-react'
+import { Bell, BellOff, Camera, Check, CircleCheck, Clock, Volume2, VolumeX } from 'lucide-react'
 import { useNotifications } from '../context/NotificationContext'
 import { useToast } from '../context/ToastContext'
 import { Card } from '../components/ui/Card'
+import {
+    setSuaraNotifikasi,
+    siapkanSuara,
+    tesSuara,
+    useSuaraNotifikasi,
+} from '../lib/notifSound'
 
 const TYPE_ICON = { reminder: Bell, receipt: Camera, summary: CircleCheck }
 
@@ -18,6 +24,7 @@ export default function NotificationsPage() {
     const toast = useToast()
     const [tab, setTab] = useState('all')
     const [updatingId, setUpdatingId] = useState(null)
+    const suaraAktif = useSuaraNotifikasi()
     const visible = tab === 'unread' ? items.filter((item) => !item.read) : items
 
     async function handleMarkAll() {
@@ -29,6 +36,7 @@ export default function NotificationsPage() {
     }
 
     async function handleToggle() {
+        siapkanSuara() // interaksi pertama membuka izin autoplay audio
         try {
             await setReminderEnabled(!reminderEnabled)
         } catch {
@@ -121,6 +129,46 @@ export default function NotificationsPage() {
                             className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all duration-200 ${reminderEnabled ? 'left-5.5' : 'left-0.5'}`}
                         />
                     </button>
+                </Card>
+
+                <Card className="p-4">
+                    <div className="flex items-start gap-3">
+                        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-pumpkin/10 text-pumpkin">
+                            {suaraAktif ? <Volume2 className="h-5 w-5" aria-hidden /> : <VolumeX className="h-5 w-5" aria-hidden />}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                    <p className="text-sm font-semibold md:text-base">Suara notifikasi</p>
+                                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                                        Bunyi pendek saat notifikasi baru masuk (hanya selama tab ini terbuka)
+                                    </p>
+                                </div>
+                                <div className="ml-auto flex shrink-0 items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={tesSuara}
+                                        className="rounded-lg px-2 py-1 text-xs font-semibold text-pumpkin ring-1 ring-pumpkin/30 transition hover:bg-pumpkin/10"
+                                    >
+                                        Tes suara
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="switch"
+                                        aria-checked={suaraAktif}
+                                        aria-label="Suara notifikasi"
+                                        onClick={() => setSuaraNotifikasi(!suaraAktif)}
+                                        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${suaraAktif ? 'bg-pumpkin' : 'bg-neutral-300 dark:bg-white/20'
+                                            }`}
+                                    >
+                                        <span
+                                            className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all duration-200 ${suaraAktif ? 'left-5.5' : 'left-0.5'}`}
+                                        />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </Card>
 
                 {!reminderEnabled && (

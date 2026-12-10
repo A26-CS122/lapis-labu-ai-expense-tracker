@@ -74,7 +74,11 @@ function RowActions({ item, isMe, onDelete }) {
         Ubah
       </Link>
       <Divider />
-      <button type="button" className="font-semibold text-danger transition hover:underline" onClick={() => onDelete(item)}>
+      <button
+        type="button"
+        className="font-semibold text-danger transition hover:underline"
+        onClick={() => onDelete(item)}
+      >
         Hapus
       </button>
     </>
@@ -234,7 +238,10 @@ export default function UsersPage() {
       {!data && error && <ErrorState onRetry={reload} />}
 
       {data && (
-        <div className={`relative z-10 animate-[fadeSlideUp_0.35s_ease-out_both] ${loading ? 'space-y-4 opacity-60 transition-opacity' : 'space-y-4'}`}>
+        <div
+          className={`relative z-10 animate-[fadeSlideUp_0.35s_ease-out_both] ${loading ? 'space-y-4 opacity-60 transition-opacity' : 'space-y-4'
+            }`}
+        >
           {isMobile ? (
             <h2 className="font-semibold">{data.items.length} Pengguna</h2>
           ) : (
@@ -255,8 +262,12 @@ export default function UsersPage() {
             </Card>
           ) : isMobile ? (
             <div className="space-y-3">
-              {data.items.map((item) => (
-                <Card key={item.id} className="group flex items-start gap-3 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+              {data.items.map((item, idx) => (
+                <Card
+                  key={item.id}
+                  style={{ animationDelay: `${Math.min(idx * 40, 240)}ms` }}
+                  className="group flex animate-[fadeSlideUp_0.35s_ease-out_both] items-start gap-3 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                >
                   <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-pumpkin/15 text-sm font-bold text-pumpkin transition-transform duration-200 group-hover:scale-105">
                     {getInitials(item.name)}
                   </div>
@@ -264,15 +275,21 @@ export default function UsersPage() {
                     <div className="flex flex-col justify-between gap-1.5 min-[400px]:flex-row min-[400px]:items-start">
                       <div className="min-w-0">
                         <p className="font-semibold wrap-break-word">{item.name}</p>
-                        <p className="break-all text-xs text-neutral-500 dark:text-neutral-400">{item.email}</p>
+                        <p className="break-all text-xs text-neutral-500 dark:text-neutral-400">
+                          {item.email}
+                        </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-2 text-xs">
                         <RowActions item={item} isMe={item.id === me.id} onDelete={setTarget} />
                       </div>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <Badge tone={item.role === 'owner' ? 'orange' : 'gray'}>{roleLabel(item.role)}</Badge>
-                      <Badge tone={item.status === 'aktif' ? 'green' : 'gray'}>{statusLabel(item.status)}</Badge>
+                      <Badge tone={item.role === 'owner' ? 'orange' : 'gray'}>
+                        {roleLabel(item.role)}
+                      </Badge>
+                      <Badge tone={item.status === 'aktif' ? 'green' : 'gray'}>
+                        {statusLabel(item.status)}
+                      </Badge>
                     </div>
                   </div>
                 </Card>
@@ -280,7 +297,9 @@ export default function UsersPage() {
             </div>
           ) : (
             <Card className="p-0">
-              <div className={`${COLUMNS} gap-3 border-b border-black/5 px-5 py-3 text-[11px] font-bold uppercase tracking-wide text-neutral-500 dark:border-white/10`}>
+              <div
+                className={`${COLUMNS} gap-3 border-b border-black/5 px-5 py-3 text-[11px] font-bold uppercase tracking-wide text-neutral-500 dark:border-white/10`}
+              >
                 <span>Nama</span>
                 <span>Email</span>
                 <span>Peran</span>
@@ -288,8 +307,12 @@ export default function UsersPage() {
                 <span className="text-right">Aksi</span>
               </div>
               <ul className="divide-y divide-black/5 dark:divide-white/10">
-                {data.items.map((item) => (
-                  <li key={item.id} className={`${COLUMNS} group items-center gap-3 px-5 py-3 text-sm transition-colors duration-150 hover:bg-cream/70 dark:hover:bg-white/5`}>
+                {data.items.map((item, idx) => (
+                  <li
+                    key={item.id}
+                    style={{ animationDelay: `${Math.min(idx * 40, 240)}ms` }}
+                    className={`${COLUMNS} group animate-[fadeSlideUp_0.35s_ease-out_both] items-center gap-3 px-5 py-3 text-sm transition-colors duration-150 hover:bg-cream/70 dark:hover:bg-white/5`}
+                  >
                     <span className="flex min-w-0 items-center gap-3">
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-pumpkin/15 text-xs font-bold text-pumpkin transition-transform duration-200 group-hover:scale-105">
                         {getInitials(item.name)}
@@ -298,10 +321,14 @@ export default function UsersPage() {
                     </span>
                     <span className="truncate text-neutral-500 dark:text-neutral-400">{item.email}</span>
                     <span>
-                      <Badge tone={item.role === 'owner' ? 'orange' : 'gray'}>{roleLabel(item.role)}</Badge>
+                      <Badge tone={item.role === 'owner' ? 'orange' : 'gray'}>
+                        {roleLabel(item.role)}
+                      </Badge>
                     </span>
                     <span>
-                      <Badge tone={item.status === 'aktif' ? 'green' : 'gray'}>{statusLabel(item.status)}</Badge>
+                      <Badge tone={item.status === 'aktif' ? 'green' : 'gray'}>
+                        {statusLabel(item.status)}
+                      </Badge>
                     </span>
                     <span className="flex items-center justify-end gap-2 text-xs">
                       <RowActions item={item} isMe={item.id === me.id} onDelete={setTarget} />
@@ -348,7 +375,9 @@ export default function UsersPage() {
             <div className="rounded-xl bg-neutral-100 p-3 dark:bg-white/5">
               <p className="font-bold">{target.name}</p>
               <p>{target.email}</p>
-              <p>{roleLabel(target.role)} · {statusLabel(target.status)}</p>
+              <p>
+                {roleLabel(target.role)} · {statusLabel(target.status)}
+              </p>
             </div>
             <p className="text-danger">Akses akun akan dicabut. Riwayat transaksi tetap tersimpan.</p>
           </div>

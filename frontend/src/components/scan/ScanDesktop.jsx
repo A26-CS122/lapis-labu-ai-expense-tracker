@@ -12,7 +12,16 @@ const STEPS = [
     { title: 'Simpan pengeluaran', text: 'Data muncul di laporan setelah disimpan.' },
 ]
 
-export default function ScanDesktop({ status, errorMessage = '', fileError, receipt, onFile, onReview }) {
+export default function ScanDesktop({
+    status,
+    errorMessage = '',
+    fileError,
+    receipt,
+    onFile,
+    onReview,
+    aiFailed = false,
+    aiMessage = '',
+}) {
     const toast = useToast()
     const fileInput = useRef(null)
     const prevStatusRef = useRef(status)
@@ -20,6 +29,8 @@ export default function ScanDesktop({ status, errorMessage = '', fileError, rece
     const reading = status === 'reading'
     const readableError =
         errorMessage?.trim() || 'Coba unggah foto yang lebih jelas dan tidak buram, atau isi pengeluaran secara manual.'
+    const readableAiError =
+        aiMessage?.trim() || 'Layanan AI tidak merespons. Lanjutkan lewat Tinjau Hasil lalu isi manual.'
 
     useEffect(() => {
         const prevStatus = prevStatusRef.current
@@ -27,11 +38,15 @@ export default function ScanDesktop({ status, errorMessage = '', fileError, rece
 
         if (status === prevStatus) return
         if (status === 'done') {
-            toast.success('OCR selesai, silakan tinjau hasil nota')
+            if (aiFailed) {
+                toast.error(readableAiError)
+            } else {
+                toast.success('OCR selesai, silakan tinjau hasil nota')
+            }
         } else if (status === 'error') {
             toast.error(errorMessage?.trim() || 'Proses OCR gagal. Coba unggah ulang atau isi manual.')
         }
-    }, [status, errorMessage, toast])
+    }, [status, errorMessage, aiFailed, readableAiError, toast])
 
     function handleInput(event) {
         const file = event.target.files?.[0]
@@ -59,11 +74,15 @@ export default function ScanDesktop({ status, errorMessage = '', fileError, rece
                             Sistem sedang mengekstrak tanggal, nama pemasok, dan rincian item dari berkas nota.
                         </Notice>
                     )}
-                    {status === 'done' && (
+                    {status === 'done' && (aiFailed ? (
+                        <Notice tone="error" title="Nota tersimpan, tapi gagal dibaca otomatis">
+                            {readableAiError}
+                        </Notice>
+                    ) : (
                         <Notice tone="success" title="Nota berhasil dibaca">
                             Hasil OCR telah siap. Klik Tinjau Hasil untuk memeriksa dan menyesuaikan data.
                         </Notice>
-                    )}
+                    ))}
                     {status === 'error' && (
                         <Notice tone="error" title="Nota gagal dibaca oleh OCR">
                             {readableError}

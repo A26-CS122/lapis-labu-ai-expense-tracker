@@ -70,8 +70,14 @@ export default function ExpenseDetailPage() {
   const navigate = useNavigate()
   const location = useLocation()
   // Asal halaman detail menentukan tombol kembali (Beranda atau Laporan + filter).
-  const dariBeranda = location.state?.dari === 'beranda'
-  const kembali = dariBeranda ? '/' : `/laporan${location.search}`
+  // Asal halaman: ?from=beranda (tahan refresh) atau state router; nilai lain diabaikan.
+  const sisaQuery = new URLSearchParams(location.search)
+  const parameterAsal = sisaQuery.get('from')
+  const dariBeranda = parameterAsal === 'beranda' || location.state?.dari === 'beranda'
+  // 'from' juga nama parameter filter tanggal, jadi hanya dibuang bila isinya 'beranda'.
+  if (parameterAsal === 'beranda') sisaQuery.delete('from')
+  const filterLaporan = sisaQuery.toString()
+  const kembali = dariBeranda ? '/' : `/laporan${filterLaporan ? `?${filterLaporan}` : ''}`
   const labelKembali = dariBeranda ? 'Kembali ke Beranda' : 'Kembali ke Laporan'
   const { role } = useAuth()
   const toast = useToast()
@@ -350,8 +356,8 @@ export default function ExpenseDetailPage() {
           {role === 'admin' ? (
             <div className="grid grid-cols-2 gap-3">
               <LinkButton
-                to={`/laporan/${id}/ubah`}
-                state={dariBeranda ? { dari: 'beranda' } : undefined}
+                to={`/laporan/${id}/ubah${location.search}`}
+                state={{ dari: dariBeranda ? 'beranda' : undefined }}
                 variant="secondary"
               >
                 <Pencil className="h-4 w-4" aria-hidden />

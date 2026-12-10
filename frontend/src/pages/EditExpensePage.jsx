@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { TriangleAlert } from 'lucide-react'
 import ExpenseForm from '../components/expense/ExpenseForm'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
-import { EmptyState } from '../components/ui/Feedback'
+import { EmptyState, PageLoading } from '../components/ui/Feedback'
 import { LinkButton } from '../components/ui/Button'
 import { useToast } from '../context/ToastContext'
 import { useQuery } from '../hooks/useQuery'
@@ -145,8 +145,13 @@ export default function EditExpensePage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
-  const dariBeranda = location.state?.dari === 'beranda'
-  const kembali = dariBeranda ? '/' : `/laporan${location.search}`
+  const sisaQuery = new URLSearchParams(location.search)
+  const parameterAsal = sisaQuery.get('from')
+  const dariBeranda = parameterAsal === 'beranda' || location.state?.dari === 'beranda'
+  // 'from' juga nama parameter filter tanggal, jadi hanya dibuang bila isinya 'beranda'.
+  if (parameterAsal === 'beranda') sisaQuery.delete('from')
+  const filterLaporan = sisaQuery.toString()
+  const kembali = dariBeranda ? '/' : `/laporan${filterLaporan ? `?${filterLaporan}` : ''}`
   const toast = useToast()
   const [submitting, setSubmitting] = useState(false)
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false)
@@ -238,7 +243,7 @@ export default function EditExpensePage() {
     setConfirmCancelOpen(true)
   }
 
-  if (loading) return null
+  if (loading) return <PageLoading />
   if (error || !data) {
     return (
       <div className="animate-[fadeSlideUp_0.3s_ease-out_both]">
@@ -256,7 +261,11 @@ export default function EditExpensePage() {
         `}</style>
         <EmptyState
           title="Data tidak ditemukan"
-          action={<LinkButton to={kembali} variant="secondary">Kembali</LinkButton>}
+          action={
+            <LinkButton to={kembali} variant="secondary">
+              {dariBeranda ? 'Kembali ke Beranda' : 'Kembali ke Laporan'}
+            </LinkButton>
+          }
         />
       </div>
     )
@@ -313,7 +322,8 @@ export default function EditExpensePage() {
             aria-hidden
           />
           <p>
-            Perubahan yang belum disimpan akan hilang jika kembali ke halaman sebelumnya.
+            Perubahan yang belum disimpan akan hilang jika kembali ke{' '}
+            {dariBeranda ? 'halaman Beranda' : 'halaman Laporan'}.
           </p>
         </div>
       </ConfirmDialog>

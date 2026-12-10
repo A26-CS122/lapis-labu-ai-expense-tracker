@@ -4,11 +4,29 @@ import { CircleAlert, CircleCheck, Info, X } from 'lucide-react'
 const ToastActionsContext = createContext(null)
 const ToastListContext = createContext({ toasts: [], dismiss: () => { } })
 
+const TOAST_DURATION_MS = 3500
+
 const STYLES = {
-    success: 'bg-leaf text-white',
-    error: 'bg-danger text-white',
-    info: 'bg-charcoal text-white dark:bg-cream dark:text-charcoal',
+    success:
+        'border-charcoal bg-white text-charcoal shadow-lg dark:border-white/15 dark:bg-charcoal-card dark:text-cream',
+    error:
+        'border-danger bg-white text-charcoal shadow-lg dark:border-danger/70 dark:bg-charcoal-card dark:text-cream',
+    info:
+        'border-charcoal bg-white text-charcoal shadow-lg dark:border-white/15 dark:bg-charcoal-card dark:text-cream',
 }
+
+const ICON_WRAP = {
+    success: 'border-leaf bg-leaf/15 text-leaf',
+    error: 'border-danger bg-danger/15 text-danger',
+    info: 'border-pumpkin bg-pumpkin/15 text-pumpkin',
+}
+
+const BAR_COLOR = {
+    success: 'bg-leaf',
+    error: 'bg-danger',
+    info: 'bg-pumpkin',
+}
+
 const ICONS = { success: CircleCheck, error: CircleAlert, info: Info }
 
 let toastCounter = 0
@@ -38,7 +56,7 @@ export function ToastProvider({ children }) {
                 }
                 return [...current, { id, type, message }]
             })
-            setTimeout(() => dismiss(id), 3500)
+            setTimeout(() => dismiss(id), TOAST_DURATION_MS)
         },
         [dismiss],
     )
@@ -67,36 +85,65 @@ export function useToast() {
     return ctx
 }
 
-// Dipasang di dalam area konten utama, tepat di bawah header (mendorong konten ke bawah)
 export function ToastViewport() {
     const { toasts, dismiss } = useContext(ToastListContext)
     if (toasts.length === 0) return null
 
     return (
-        <div aria-live="polite" className="relative z-20 mb-4 flex w-full flex-col gap-2">
-            {toasts.map((toast) => {
-                const Icon = ICONS[toast.type]
-                return (
-                    <div
-                        key={toast.id}
-                        role="status"
-                        className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-sm ${STYLES[toast.type]}`}
-                    >
-                        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/20">
-                            <Icon className="h-4 w-4" aria-hidden />
-                        </span>
-                        <span className="min-w-0 flex-1">{toast.message}</span>
-                        <button
-                            type="button"
-                            onClick={() => dismiss(toast.id)}
-                            aria-label="Tutup notifikasi"
-                            className="shrink-0 rounded-md p-0.5 transition hover:bg-white/15"
+        <>
+            <style>{`
+                @keyframes toastShrink {
+                    from { transform: scaleX(1); }
+                    to { transform: scaleX(0); }
+                }
+                @keyframes toastPopIn {
+                    from {
+                        opacity: 0;
+                        transform: translateY(12px) scale(0.97);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0) scale(1);
+                    }
+                }
+            `}</style>
+            <div
+                aria-live="polite"
+                className="pointer-events-none fixed right-4 bottom-20 left-4 z-50 flex flex-col items-end gap-2.5 sm:right-6 sm:bottom-6 sm:left-auto"
+            >
+                {toasts.map((toast) => {
+                    const Icon = ICONS[toast.type]
+                    return (
+                        <div
+                            key={toast.id}
+                            role="status"
+                            className={`pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-2xl border-2 px-4 py-3 text-sm font-semibold animate-[toastPopIn_0.25s_ease-out_both] ${STYLES[toast.type]}`}
                         >
-                            <X className="h-4 w-4" />
-                        </button>
-                    </div>
-                )
-            })}
-        </div>
+                            <div className="flex items-center gap-3">
+                                <span
+                                    className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 ${ICON_WRAP[toast.type]}`}
+                                >
+                                    <Icon className="h-4 w-4" aria-hidden />
+                                </span>
+                                <span className="min-w-0 flex-1">{toast.message}</span>
+                                <button
+                                    type="button"
+                                    onClick={() => dismiss(toast.id)}
+                                    aria-label="Tutup notifikasi"
+                                    className="shrink-0 rounded-lg p-1 text-neutral-400 transition hover:bg-black/5 hover:text-charcoal dark:hover:bg-white/10 dark:hover:text-cream"
+                                >
+                                    <X className="h-4 w-4" />
+                                </button>
+                            </div>
+                            <span
+                                aria-hidden="true"
+                                style={{ animationDuration: `${TOAST_DURATION_MS}ms` }}
+                                className={`pointer-events-none absolute inset-x-0 bottom-0 h-1 origin-left animate-[toastShrink_linear_forwards] ${BAR_COLOR[toast.type]}`}
+                            />
+                        </div>
+                    )
+                })}
+            </div>
+        </>
     )
 }

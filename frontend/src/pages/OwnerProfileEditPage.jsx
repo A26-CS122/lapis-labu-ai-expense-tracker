@@ -1,6 +1,6 @@
 import UserForm from '../components/users/UserForm'
 import { LinkButton } from '../components/ui/Button'
-import { EmptyState } from '../components/ui/Feedback'
+import { EmptyState, PageLoading } from '../components/ui/Feedback'
 import { useAuth } from '../context/AuthContext'
 import { useQuery } from '../hooks/useQuery'
 import { userService } from '../services/userService'
@@ -9,7 +9,7 @@ export default function OwnerProfileEditPage() {
   const { user } = useAuth()
   const { data, loading, error } = useQuery(`user-self-${user.id}`, () => userService.get(user.id))
 
-  if (loading) return null
+  if (loading) return <PageLoading />
   if (error || !data) {
     return (
       <div className="animate-[fadeSlideUp_0.3s_ease-out_both]">

@@ -40,7 +40,12 @@ const real = {
         })
         const data = response.data?.data ?? response.data ?? {}
         const ai = data.hasil_ai ?? {}
-        const rawItems = Array.isArray(ai.items) ? ai.items : []
+        // Backend mengirim 'daftar_barang'; 'items' untuk kompatibilitas lama.
+        const rawItems = Array.isArray(ai.daftar_barang)
+            ? ai.daftar_barang
+            : Array.isArray(ai.items)
+                ? ai.items
+                : []
 
         const items = rawItems.map((item) => {
             const qty = Number(item.jumlah ?? item.quantity ?? 1)
@@ -53,7 +58,10 @@ const real = {
             }
         })
 
-        const computedTotal = items.reduce((sum, it) => sum + Math.round(it.unitPrice * it.quantity), 0)
+        const computedTotal = items.reduce(
+            (sum, it) => sum + Math.round(it.unitPrice * it.quantity),
+            0,
+        )
         const amount = Number(ai.total_nominal ?? 0) || computedTotal
 
         return {

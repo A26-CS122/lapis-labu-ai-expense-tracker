@@ -5,7 +5,13 @@ import { delay, loadDb, saveDb } from '../mocks/db'
 import { getStoredAuth } from '../lib/storage'
 import { calcSubtotal, calcTotal } from '../lib/money'
 import {
-    addDays, currentMonthValue, dayLabel, getPeriodRange, monthLabel, monthRange, todayISO,
+    addDays,
+    currentMonthValue,
+    dayLabel,
+    getPeriodRange,
+    monthLabel,
+    monthRange,
+    todayISO,
 } from '../lib/format'
 
 const unwrap = (response) => response.data?.data ?? response.data
@@ -93,22 +99,23 @@ async function buildExpenseBody(payload) {
         lampiran = await uploadReceiptFile(payload.receiptFile)
     } else if (!lampiran) {
         if (payload.receipt && typeof payload.receipt === 'object') {
-            lampiran = sanitizeLampiran(payload.receipt.name)
+            lampiran = sanitizeLampiran(payload.receipt.name) ?? lampiran
         } else if (typeof payload.receipt === 'string') {
-            lampiran = sanitizeLampiran(payload.receipt)
+            lampiran = sanitizeLampiran(payload.receipt) ?? lampiran
         }
     }
 
-    const rawItems = Array.isArray(payload.items) && payload.items.length > 0
-        ? payload.items
-        : [
-            {
-                name: payload.merchant?.trim() || 'Pengeluaran',
-                category: payload.category || 'Lainnya',
-                quantity: 1,
-                unitPrice: Number(payload.amount) || 1,
-            },
-        ]
+    const rawItems =
+        Array.isArray(payload.items) && payload.items.length > 0
+            ? payload.items
+            : [
+                {
+                    name: payload.merchant?.trim() || 'Pengeluaran',
+                    category: payload.category || 'Lainnya',
+                    quantity: 1,
+                    unitPrice: Number(payload.amount) || 1,
+                },
+            ]
 
     const items = await Promise.all(
         rawItems.map(async (item) => {
@@ -196,7 +203,9 @@ function sumByCategory(expenses, onlyCategory) {
         amount:
             onlyCategory && category !== onlyCategory
                 ? 0
-                : allItems.filter((item) => item.category === category).reduce((total, item) => total + item.subtotal, 0),
+                : allItems
+                    .filter((item) => item.category === category)
+                    .reduce((total, item) => total + item.subtotal, 0),
     }))
 }
 
@@ -306,7 +315,9 @@ const mock = {
         const { expenses } = loadDb()
         const range = monthRange(month)
         const sumRange = (from, to) =>
-            expenses.filter((e) => e.date >= from && e.date <= to).reduce((total, e) => total + e.amount, 0)
+            expenses
+                .filter((e) => e.date >= from && e.date <= to)
+                .reduce((total, e) => total + e.amount, 0)
 
         const monthExpenses = expenses.filter((e) => e.date >= range.from && e.date <= range.to)
         const refDate = today >= range.from && today <= range.to ? today : range.to
@@ -357,6 +368,7 @@ const real = {
         if (params.kategori_id) query.kategori_id = params.kategori_id
         if (params.page) query.page = params.page
         if (params.pageSize) query.limit = params.pageSize
+        if (params.urut) query.urut = params.urut
 
         const res = await api.get('/expenses', { params: query })
         const body = res.data ?? {}

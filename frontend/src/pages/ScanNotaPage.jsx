@@ -24,7 +24,10 @@ function computeDetectedAiFields(scanData) {
   if (Array.isArray(scanData.items) && scanData.items.length > 0) detected.push('items')
 
   const totalNum = Number(scanData.total ?? scanData.amount ?? 0)
-  if ((Array.isArray(scanData.items) && scanData.items.length > 0) || (Number.isFinite(totalNum) && totalNum > 0)) {
+  if (
+    (Array.isArray(scanData.items) && scanData.items.length > 0) ||
+    (Number.isFinite(totalNum) && totalNum > 0)
+  ) {
     detected.push('total')
   }
 
@@ -140,6 +143,9 @@ export default function ScanNotaPage() {
     })
   }
 
+  const aiStatus = result?.aiStatus
+  const aiFailed = aiStatus === 'failed' || aiStatus === 'timeout'
+
   const props = {
     status,
     errorMessage,
@@ -148,6 +154,8 @@ export default function ScanNotaPage() {
     onFile: handleFile,
     onReset: reset,
     onReview: review,
+    aiFailed,
+    aiMessage: result?.aiMessage ?? '',
   }
 
   return (

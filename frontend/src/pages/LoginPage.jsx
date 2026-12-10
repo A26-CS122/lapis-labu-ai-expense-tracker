@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CircleAlert, Eye, EyeOff, Lock, Mail, Pause, Play, Sparkles } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { useToast } from '../context/ToastContext'
+import { firstName } from '../lib/format'
 import Button from '../components/ui/Button'
 import { FormField, Input } from '../components/ui/Field'
 import ThemeToggle from '../components/layout/ThemeToggle'
@@ -191,12 +193,24 @@ function DesktopShowcasePanel() {
                     <Sparkles className="h-3.5 w-3.5 animate-pulse" />
                     Aneka Varian Lapis Labu
                 </div>
-                <h2 className="mt-3 text-3xl font-extrabold leading-tight text-charcoal dark:text-cream">
-                    Manisnya <span className="text-pumpkin">Lapis Labu</span>, Rapi Catatan Usahanya.
-                </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-                    Kelola belanja bahan baku dan laporan pengeluaran harian usaha dengan mudah.
-                </p>
+                <div className="mt-3 overflow-hidden">
+                    <h2 className="animate-[maskRevealUp_0.55s_cubic-bezier(0.22,1,0.36,1)_0.08s_both] text-3xl font-extrabold leading-tight text-charcoal dark:text-cream">
+                        Manisnya{' '}
+                        <span className="relative inline-block px-1.5 text-pumpkin">
+                            <span
+                                aria-hidden="true"
+                                className="animate-[highlighterWipe_0.65s_cubic-bezier(0.22,1,0.36,1)_0.28s_both] absolute inset-x-0 bottom-0.5 top-1 -z-10 origin-left rounded-md bg-pumpkin/20 dark:bg-pumpkin/30"
+                            />
+                            Lapis Labu
+                        </span>
+                        , Rapi Catatan Usahanya.
+                    </h2>
+                </div>
+                <div className="mt-1.5 overflow-hidden">
+                    <p className="animate-[maskRevealUp_0.55s_cubic-bezier(0.22,1,0.36,1)_0.2s_both] text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                        Kelola belanja bahan baku dan laporan pengeluaran harian usaha dengan mudah.
+                    </p>
+                </div>
             </div>
 
             <div
@@ -240,6 +254,7 @@ function DesktopShowcasePanel() {
 
 export default function LoginPage() {
     const { login } = useAuth()
+    const toast = useToast()
     const navigate = useNavigate()
     const [form, setForm] = useState({ email: '', password: '' })
     const [errors, setErrors] = useState({})
@@ -288,7 +303,14 @@ export default function LoginPage() {
 
         setLoading(true)
         try {
-            await login(form)
+            const authResult = await login(form)
+            const rawName =
+                authResult?.user?.name ??
+                authResult?.name ??
+                form.email.split('@')[0] ??
+                'Pengguna'
+            const nama = firstName(rawName) || rawName
+            toast.success(`Selamat datang, ${nama}!`)
             setIsExiting(true)
             exitTimeoutRef.current = setTimeout(() => {
                 navigate('/', { replace: true })
@@ -316,6 +338,41 @@ export default function LoginPage() {
                         transform: translateY(0);
                     }
                 }
+                @keyframes springPop {
+                    0% {
+                        opacity: 0;
+                        transform: translateY(14px) scale(0.84);
+                    }
+                    60% {
+                        opacity: 1;
+                        transform: translateY(-3px) scale(1.04);
+                    }
+                    82% {
+                        transform: translateY(1px) scale(0.98);
+                    }
+                    100% {
+                        opacity: 1;
+                        transform: translateY(0) scale(1);
+                    }
+                }
+                @keyframes maskRevealUp {
+                    from {
+                        opacity: 0;
+                        transform: translateY(110%);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+                @keyframes highlighterWipe {
+                    from {
+                        transform: scaleX(0);
+                    }
+                    to {
+                        transform: scaleX(1);
+                    }
+                }
                 @keyframes gentleShake {
                     0%, 100% { transform: translateX(0); }
                     25% { transform: translateX(-4px); }
@@ -336,7 +393,7 @@ export default function LoginPage() {
                     <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-between sm:max-w-md md:max-w-xl lg:max-w-2xl xl:block xl:max-w-sm xl:flex-none">
                         <div className="animate-[fadeSlideUp_0.35s_ease-out_both]">
                             <div className="mb-6 flex flex-col items-center text-center md:mb-8">
-                                <div className="mb-2.5 grid h-20 w-20 place-items-center overflow-hidden rounded-full bg-white p-1 shadow-md ring-2 ring-pumpkin/30 transition-transform duration-300 hover:scale-105 hover:ring-pumpkin sm:h-24 sm:w-24 md:h-28 md:w-28 xl:h-20 xl:w-20">
+                                <div className="animate-[springPop_0.55s_cubic-bezier(0.34,1.56,0.64,1)_0.04s_both] mb-2.5 grid h-20 w-20 place-items-center overflow-hidden rounded-full bg-white p-1 shadow-md ring-2 ring-pumpkin/30 transition-transform duration-300 hover:scale-105 hover:ring-pumpkin sm:h-24 sm:w-24 md:h-28 md:w-28 xl:h-20 xl:w-20">
                                     <img
                                         src={brandLogo}
                                         alt="Logo Fanny's Lapis Labu"
@@ -347,12 +404,18 @@ export default function LoginPage() {
                                     style={{ fontFamily: "'Londrina Solid', sans-serif" }}
                                     className="text-[38px] font-semibold leading-[1.05] tracking-wide sm:text-[46px] md:text-[54px] xl:text-[32px]"
                                 >
-                                    <span className="block">Catat</span>
-                                    <span className="block">Pengeluaran</span>
+                                    <span className="animate-[springPop_0.55s_cubic-bezier(0.34,1.56,0.64,1)_0.12s_both] block">
+                                        Catat
+                                    </span>
+                                    <span className="animate-[springPop_0.55s_cubic-bezier(0.34,1.56,0.64,1)_0.22s_both] block">
+                                        Pengeluaran
+                                    </span>
                                 </h1>
-                                <p className="mt-3 text-lg font-medium text-neutral-500 sm:mt-3.5 sm:text-xl md:mt-4 md:text-2xl xl:mt-2 xl:text-sm dark:text-neutral-400">
-                                    Lapis Labu Samarinda
-                                </p>
+                                <div className="mt-3 overflow-hidden sm:mt-3.5 md:mt-4 xl:mt-2">
+                                    <p className="animate-[maskRevealUp_0.5s_cubic-bezier(0.22,1,0.36,1)_0.3s_both] text-lg font-medium text-neutral-500 sm:text-xl md:text-2xl xl:text-sm dark:text-neutral-400">
+                                        Lapis Labu Samarinda
+                                    </p>
+                                </div>
                             </div>
 
                             <form

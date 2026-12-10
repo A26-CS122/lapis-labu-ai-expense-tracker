@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
     CalendarDays,
     ChevronDown,
@@ -110,8 +111,58 @@ function formatItemRow(item, idx) {
     }
 }
 
+function ExportCategoryBars({ byCategory, categorySum }) {
+    const [animated, setAnimated] = useState(false)
+
+    useEffect(() => {
+        const raf = window.requestAnimationFrame(() => setAnimated(true))
+        return () => window.cancelAnimationFrame(raf)
+    }, [])
+
+    return (
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {byCategory.map((row, idx) => {
+                const key = String(row.category ?? '').trim().toLowerCase()
+                const ratio =
+                    categorySum > 0
+                        ? Math.min(100, ((Number(row.amount) || 0) / categorySum) * 100)
+                        : 0
+                return (
+                    <div
+                        key={row.category}
+                        className="min-w-0 rounded-xl border border-black/10 bg-[#faf7f2] px-3 py-2.5 transition hover:border-pumpkin/40 dark:border-white/10 dark:bg-white/5"
+                    >
+                        <div className="flex items-center justify-between gap-2">
+                            <p className="min-w-0 flex-1 truncate text-xs font-medium text-neutral-700 dark:text-neutral-200">
+                                {row.category}
+                            </p>
+                            <span className="shrink-0 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
+                                {Math.round(ratio)}%
+                            </span>
+                        </div>
+                        <p className="mt-0.5 text-xs font-bold sm:text-sm">
+                            {formatRupiah(row.amount)}
+                        </p>
+                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
+                            <div
+                                style={{
+                                    width: animated ? `${ratio}%` : '0%',
+                                    transitionDelay: `${idx * 50}ms`,
+                                }}
+                                className={`h-full rounded-full transition-all duration-500 ease-out ${ACCENT_BAR[key] ?? 'bg-pumpkin'
+                                    }`}
+                            />
+                        </div>
+                    </div>
+                )
+            })}
+        </div>
+    )
+}
+
 export default function ExportPdfPage({ title = 'Laporan' }) {
     const toast = useToast()
+    const location = useLocation()
     const initialToday = todayISO()
     const [period, setPeriod] = useState('monthly')
     const [refDate, setRefDate] = useState(() => initialToday)
@@ -286,7 +337,7 @@ export default function ExportPdfPage({ title = 'Laporan' }) {
             {/* Tombol Kembali & Ekspor PDF terbagi 2 rata */}
             <div className="no-print grid w-full animate-[fadeSlideUp_0.2s_ease-out_both] grid-cols-2 gap-2.5">
                 <LinkButton
-                    to="/laporan"
+                    to={`/laporan${location.search}`}
                     variant="secondary"
                     className="w-full justify-center whitespace-nowrap px-3 py-2 text-xs sm:text-sm"
                 >
@@ -444,35 +495,11 @@ export default function ExportPdfPage({ title = 'Laporan' }) {
                             <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-300">
                                 Ringkasan per Kategori
                             </h4>
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                                {byCategory.map((row) => {
-                                    const key = String(row.category ?? '').trim().toLowerCase()
-                                    const ratio = categorySum > 0 ? Math.min(100, ((Number(row.amount) || 0) / categorySum) * 100) : 0
-                                    return (
-                                        <div
-                                            key={row.category}
-                                            className="min-w-0 rounded-xl border border-black/10 bg-[#faf7f2] px-3 py-2.5 transition hover:border-pumpkin/40 dark:border-white/10 dark:bg-white/5"
-                                        >
-                                            <div className="flex items-center justify-between gap-2">
-                                                <p className="min-w-0 flex-1 truncate text-xs font-medium text-neutral-700 dark:text-neutral-200">
-                                                    {row.category}
-                                                </p>
-                                                <span className="shrink-0 text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
-                                                    {Math.round(ratio)}%
-                                                </span>
-                                            </div>
-                                            <p className="mt-0.5 text-xs font-bold sm:text-sm">{formatRupiah(row.amount)}</p>
-                                            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
-                                                <div
-                                                    className={`h-full rounded-full transition-all duration-300 ${ACCENT_BAR[key] ?? 'bg-pumpkin'
-                                                        }`}
-                                                    style={{ width: `${ratio}%` }}
-                                                />
-                                            </div>
-                                        </div>
-                                    )
-                                })}
-                            </div>
+                            <ExportCategoryBars
+                                key={`${from}-${to}-${category}-${categorySum}`}
+                                byCategory={byCategory}
+                                categorySum={categorySum}
+                            />
                         </div>
                     )}
 
@@ -544,7 +571,11 @@ export default function ExportPdfPage({ title = 'Laporan' }) {
                                                     <button
                                                         type="button"
                                                         onClick={() => toggleRowCollapse(row.id)}
-                                                        aria-label={isCollapsed ? `Buka rincian ${row.merchant}` : `Ringkas rincian ${row.merchant}`}
+                                                        aria-label={
+                                                            isCollapsed
+                                                                ? `Buka rincian ${row.merchant}`
+                                                                : `Ringkas rincian ${row.merchant}`
+                                                        }
                                                         className="no-print shrink-0 rounded-lg p-1.5 text-neutral-400 transition hover:bg-cream hover:text-pumpkin dark:hover:bg-white/10"
                                                     >
                                                         {isCollapsed ? (
