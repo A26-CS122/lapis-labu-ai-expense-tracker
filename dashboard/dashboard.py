@@ -1490,6 +1490,70 @@ def hitung_tren_bahan_baku_lokal(df_tx: pd.DataFrame, kategori_filter: str = "Se
     }
 
 
+def _baca_env(nama: str) -> str:
+    nilai = os.getenv(nama, "").strip()
+    if nilai or "__file__" not in globals():
+        return nilai
+    env_path = os.path.join(os.path.dirname(__file__), ".env")
+    if os.path.exists(env_path):
+        try:
+            with open(env_path, encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if line.startswith(f"{nama}="):
+                        return line.split("=", 1)[1].strip()
+        except Exception:
+            pass
+    return ""
+
+
+def _fetch_backend_db() -> list:
+    """Sumber utama: database backend Lapis Labu (Postgres), bukan Supabase."""
+    dsn = _baca_env("DATABASE_URL")
+    if not dsn:
+        return []
+    # libpq tidak mengenal sslmode=no-verify (khusus node-postgres)
+    dsn = dsn.replace("sslmode=no-verify", "sslmode=require")
+    try:
+        import psycopg2
+    except Exception:
+        return []
+    sql = """
+        SELECT d.id, d.id_pengeluaran, p.tanggal_nota, p.nama_toko,
+               pr.nama_barang, pr.satuan_harga, pr.jumlah_barang,
+               COALESCE(pr.subtotal, p.total_harga) AS total_harga,
+               kb.nama_kategori
+        FROM detail_pengeluaran d
+        JOIN pengeluaran p ON p.id = d.id_pengeluaran
+        JOIN produk pr ON pr.id = d.id_produk
+        LEFT JOIN kategori_barang kb ON kb.id = pr.id_kategori
+        ORDER BY p.tanggal_nota, d.id
+    """
+    baris = []
+    try:
+        with psycopg2.connect(dsn, connect_timeout=10) as koneksi:
+            with koneksi.cursor() as kursor:
+                kursor.execute(sql)
+                kolom = [d[0] for d in kursor.description]
+                for rek in kursor.fetchall():
+                    r = dict(zip(kolom, rek))
+                    baris.append({
+                        "id_detail": r["id"],
+                        "id_pengeluaran": r["id_pengeluaran"],
+                        "tanggal_nota": r["tanggal_nota"],
+                        "nama_toko": r["nama_toko"] or "Toko UMKM",
+                        "nama_barang": r["nama_barang"],
+                        "satuan_harga": r["satuan_harga"],
+                        "jumlah_barang": r["jumlah_barang"],
+                        "total_harga": r["total_harga"],
+                        "subtotal": r["total_harga"],
+                        "nama_kategori": r["nama_kategori"] or "Lainnya",
+                    })
+    except Exception:
+        return []
+    return baris
+
+
 def _fetch_supabase_rest_fallback() -> list:
     sb_url = os.getenv("SUPABASE_URL", "").strip()
     sb_key = os.getenv("SUPABASE_KEY", "").strip()
@@ -1606,6 +1670,9 @@ def fetch_all_db_data():
                 tx_data = parsed_tx
     except Exception:
         tx_data = []
+
+    if not tx_data:
+        tx_data = _fetch_backend_db()
 
     if not tx_data:
         tx_data = _fetch_supabase_rest_fallback()
