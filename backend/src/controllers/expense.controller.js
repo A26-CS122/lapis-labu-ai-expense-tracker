@@ -214,6 +214,9 @@ const listExpenses = async (req, res) => {
             );
         }
         const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+        // 'terbaru' = urutan input (id), dipakai Beranda; default tetap urut tanggal untuk laporan.
+        const urutTerbaru = req.query.urut === 'terbaru';
+        const urutan = urutTerbaru ? 'p.id DESC' : 'p.tanggal_nota DESC, p.id DESC';
         const countResult = await pool.query(
             `SELECT COUNT(*) AS jumlah FROM pengeluaran p ${where}`,
             params
@@ -264,7 +267,7 @@ const listExpenses = async (req, res) => {
              FROM pengeluaran p
              LEFT JOIN "user" u ON u.id = p.id_user
              ${where}
-             ORDER BY p.tanggal_nota DESC, p.id DESC
+             ORDER BY ${urutan}
              LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
             [...params, limit, offset]
         );
