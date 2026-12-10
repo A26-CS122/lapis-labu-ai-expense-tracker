@@ -1636,7 +1636,7 @@ def _fetch_supabase_rest_fallback() -> list:
     return rows_out
 
 
-@st.cache_data(ttl=5)
+@st.cache_data(ttl=1)
 def fetch_all_db_data():
     data_anom = {}
     data_inf = {}
