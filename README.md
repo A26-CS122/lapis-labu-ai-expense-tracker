@@ -66,3 +66,48 @@ AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 | 24 | Kegagalan AI/DS ditangani | ✅ Gen AI (502/503 + `hasil_ai.status`, alur manual tetap jalan); DS (`failed`/`timeout`/`tidak_dikonfigurasi`, endpoint tetap `200`). Keduanya teruji mati dan hidup |
 | 25 | Kontrak API disepakati | ✅ v0.5 |
 
+---
+
+# Notifikasi (Admin)
+
+Notifikasi dihitung **saat request** dari tabel `pengeluaran` — tidak ada tabel notifikasi
+dan tidak ada job terjadwal untuk isinya. Rujukan teknis: `backend/docs/catatan-notifikasi.md`,
+kontrak resmi: `backend/docs/api-contract.md` §7.
+
+## 3 jenis notifikasi
+
+| `type` | Muncul bila | Contoh teks |
+|---|---|---|
+| `reminder` | Pengingat aktif, jam WITA sudah lewat `NOTIF_JAM_PENGINGAT` (bawaan 20), dan **belum ada nota bertanggal hari ini** | "Waktunya Catat Pengeluaran Hari Ini" — "Belum ada pengeluaran tercatat hari ini. Catat transaksi sebelum tutup toko." |
+| `receipt` | Ada nota hari ini yang **belum punya foto** (`lampiran` kosong) | "Lengkapi Bukti Nota" — "Masih ada N pengeluaran hari ini tanpa foto nota." |
+| `summary` | Ada nota **kemarin** | "Rekap Pengeluaran Kemarin" — "Kemarin tercatat N nota dengan total Rp..." |
+
+Hitungan dibatasi milik akun yang login (`id_user`), jadi Admin A tidak melihat notifikasi Admin B.
+
+## Endpoint
+
+| Method | Path | Akses | Keterangan |
+|---|---|---|---|
+| GET | `/api/v1/notifications` | Admin | `{ items: [{ id, type, title, message, timeLabel, read, dibuat_pada }], reminderEnabled }` |
+| PATCH | `/api/v1/notifications/read` | Admin | Tandai semua dibaca → `{ dibaca: N }` |
+| PATCH | `/api/v1/notifications/settings` | Admin | Body `{ reminderEnabled: boolean }` untuk menyalakan/mematikan pengingat |
+
+Tanpa token → `401`, Owner → `403`.
+
+## Yang perlu diketahui
+
+- `read` dan `reminderEnabled` disimpan di `backend/data/notifikasi.json` (**di luar git**),
+  jadi bertahan setelah server restart. Daftar yang sudah ditandai terkirim tetap di memori.
+- Penjadwal berjalan tiap menit dan menandai notifikasi terkirim sekali per hari per akun;
+  frontend tetap mengambil daftar lewat polling `GET /notifications` (60 detik).
+- Jam pengingat diatur lewat env `NOTIF_JAM_PENGINGAT` (0–23, bawaan 20; nilai tidak valid → 20 + peringatan di log).
+
+## Suara notifikasi di frontend
+
+- Frontend polling tiap 60 detik (hanya saat tab aktif), mendeteksi **ID baru** → memutar
+  `public/sounds/notification.mp3` dan menampilkan notifikasi OS (kalau izin diberikan).
+- Izin audio dibuka pada interaksi pertama pengguna (tanpa bunyi), karena browser memblokir
+  autoplay sebelum ada klik.
+- Ada switch **"Suara notifikasi"** + tombol **"Tes suara"** di halaman Notifikasi; pilihan
+  disimpan di `localStorage` (`lapis.suara-notifikasi`).
+
