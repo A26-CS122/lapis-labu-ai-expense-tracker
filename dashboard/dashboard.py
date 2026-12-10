@@ -23,6 +23,13 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+# Segarkan otomatis tiap 5 detik supaya data baru dari backend langsung terlihat.
+AUTOREFRESH_MS = int(os.getenv("AUTOREFRESH_MS", "5000") or 0)
+if AUTOREFRESH_MS > 0:
+    from streamlit_autorefresh import st_autorefresh
+
+    st_autorefresh(interval=AUTOREFRESH_MS, key="auto_refresh_beranda")
+
 API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000/api/v1").rstrip("/")
 DEFAULT_CLEAN_CSV = "dataset_bersih_UMKM_Lapis_Labu.csv"
 LAPORAN_PAGE_URL = os.getenv("LAPORAN_PAGE_URL", "http://localhost:5173/laporan")
@@ -1519,15 +1526,15 @@ def _fetch_backend_db() -> list:
     except Exception:
         return []
     sql = """
-        SELECT d.id, d.id_pengeluaran, p.tanggal_nota, p.nama_toko,
-               pr.nama_barang, pr.satuan_harga, pr.jumlah_barang,
+        SELECT p.id AS id_pengeluaran, p.tanggal_nota, p.nama_toko,
+               d.id AS id_detail, pr.nama_barang, pr.satuan_harga, pr.jumlah_barang,
                COALESCE(pr.subtotal, p.total_harga) AS total_harga,
                kb.nama_kategori
-        FROM detail_pengeluaran d
-        JOIN pengeluaran p ON p.id = d.id_pengeluaran
-        JOIN produk pr ON pr.id = d.id_produk
+        FROM pengeluaran p
+        LEFT JOIN detail_pengeluaran d ON d.id_pengeluaran = p.id
+        LEFT JOIN produk pr ON pr.id = d.id_produk
         LEFT JOIN kategori_barang kb ON kb.id = pr.id_kategori
-        ORDER BY p.tanggal_nota, d.id
+        ORDER BY p.tanggal_nota, p.id
     """
     baris = []
     try:
@@ -1538,7 +1545,7 @@ def _fetch_backend_db() -> list:
                 for rek in kursor.fetchall():
                     r = dict(zip(kolom, rek))
                     baris.append({
-                        "id_detail": r["id"],
+                        "id_detail": r["id_detail"],
                         "id_pengeluaran": r["id_pengeluaran"],
                         "tanggal_nota": r["tanggal_nota"],
                         "nama_toko": r["nama_toko"] or "Toko UMKM",
@@ -2031,12 +2038,18 @@ if not df_beranda.empty:
     transaksi_count = int(len(df_bulan))
     top_kat = df_beranda.groupby("nama_kategori")["total_harga"].sum().idxmax()
 
-    sort_cols_tx = (
-        ["tanggal_nota", "id_detail"]
-        if ("id_detail" in df_beranda.columns and df_beranda["id_detail"].notna().any())
-        else ["tanggal_nota"]
+    grup_tx = df_beranda.groupby("id_pengeluaran", dropna=False)
+    latest_tx = (
+        grup_tx.agg(
+            tanggal_nota=("tanggal_nota", "max"),
+            nama_toko=("nama_toko", "first"),
+            total_harga=("total_harga", "sum"),
+            jumlah=("id_detail", "count"),
+        )
+        .reset_index()
+        .sort_values(by=["tanggal_nota", "id_pengeluaran"], ascending=False, kind="mergesort")
+        .head(5)
     )
-    latest_tx = df_beranda.sort_values(by=sort_cols_tx, ascending=False, kind="mergesort").head(5)
     total_5_tx = float(latest_tx["total_harga"].sum())
 else:
     total_bulan = total_hari = total_minggu = transaksi_count = total_5_tx = 0
@@ -3181,7 +3194,7 @@ with st.container(key="row_anom_track"):
             tx_rows_html = []
             if not latest_tx.empty:
                 for _, tx in latest_tx.iterrows():
-                    qty_lbl = format_qty(tx.get("jumlah_barang", 1))
+                    qty_lbl = format_qty(tx.get("jumlah", 1))
                     toko_lbl = tx.get("nama_toko", "Toko UMKM")
                     tgl_lbl = (
                         tx["tanggal_nota"].strftime("%d %b %Y")
