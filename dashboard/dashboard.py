@@ -3302,11 +3302,21 @@ st.markdown(
             color-scheme: {_skema} !important;
         }}
 
+        /* 2b) Komponen autorefresh tidak menyisakan ruang kosong di atas banner */
+        [class*="st-key-auto_refresh"],
+        [class*="st-key-auto_r"],
+        div[data-testid="stElementContainer"]:has(iframe[title="streamlit_autorefresh.streamlit_autorefresh"]) {{
+            display: none !important;
+            height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }}
+
         /* 3) Konten selebar area dashboard, jarak atas & samping tipis */
         .block-container,
         [data-testid="stMainBlockContainer"] {{
             max-width: 100% !important;
-            padding-top: 0.25rem !important;
+            padding-top: 0 !important;
             padding-left: 0.25rem !important;
             padding-right: 0.25rem !important;
         }}
