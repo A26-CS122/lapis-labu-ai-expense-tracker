@@ -3086,28 +3086,39 @@ with st.container(key="row_anom_track"):
     # ======================= CARD KIRI: ANOMALI =======================
     with col_anom:
         with st.container(border=True, key="card_anomali"):
+            filter_ano = st.session_state.get("filter_ano", "Semua Temuan")
+            df_v_filt = df_v_all.copy()
+            if not df_v_filt.empty and filter_ano != "Semua Temuan":
+                df_v_filt = df_v_filt[df_v_filt["Kategori UI"] == filter_ano].reset_index(drop=True)
+
+            # Satu item mahal yang dibeli berulang tampil sebagai satu kartu + jumlah kemunculan.
+            if not df_v_filt.empty:
+                df_v_filt = (
+                    df_v_filt.groupby(["Kategori UI", "nama_barang", "total_harga"], dropna=False, as_index=False)
+                    .agg(tanggal_list=("tanggal_nota", lambda s: sorted({str(v) for v in s}, reverse=True)))
+                    .sort_values("tanggal_list", key=lambda s: s.str[0], ascending=False)
+                    .reset_index(drop=True)
+                )
+                df_v_filt["jumlah"] = df_v_filt["tanggal_list"].str.len()
+
             with st.container(key="hdr_anom"):
                 ha, fa = st.columns([2.1, 1.1], vertical_alignment="center")
                 with ha:
                     st.markdown(
                         f"<div class='ll-card-hdr' style='margin-bottom:8px;'>"
                         f"<h3 class='ll-card-title' style='{TITLE_STYLE}'>Sistem Peringatan Dini (Deteksi Anomali)</h3>"
-                        f"<p class='ll-card-sub' style='{SUB_STYLE}'>{len(df_v_all)} temuan dari {anom_sumber_lbl} perlu ditinjau</p>"
+                        f"<p class='ll-card-sub' style='{SUB_STYLE}'>{len(df_v_filt)} temuan unik dari {anom_sumber_lbl} perlu ditinjau</p>"
                         f"</div>",
                         unsafe_allow_html=True,
                     )
                 with fa:
-                    filter_ano = st.selectbox(
+                    st.selectbox(
                         "Filter Anomali",
                         ["Semua Temuan", "Salah Hitung / Potensi Typo", "Nominal Sangat Tinggi"],
                         key="filter_ano",
                         label_visibility="collapsed",
                         on_change=reset_page,
                     )
-
-            df_v_filt = df_v_all.copy()
-            if not df_v_filt.empty and filter_ano != "Semua Temuan":
-                df_v_filt = df_v_filt[df_v_filt["Kategori UI"] == filter_ano].reset_index(drop=True)
 
             per_page = 4
             total_pages = max(1, (len(df_v_filt) + per_page - 1) // per_page)
@@ -3123,7 +3134,11 @@ with st.container(key="row_anom_track"):
                     kat_u = r.get("Kategori UI", "Nominal Sangat Tinggi")
                     judul_a = "Nominal tidak wajar" if kat_u == "Salah Hitung / Potensi Typo" else "Nominal sangat tinggi"
                     nama_b = r.get("nama_barang", "Item")
-                    tgl_a = r.get("tanggal_nota", "")
+                    tgl_list = list(r.get("tanggal_list") or [])
+                    tgl_a = tgl_list[0] if tgl_list else r.get("tanggal_nota", "")
+                    jml_a = int(r.get("jumlah", 1) or 1)
+                    if jml_a > 1:
+                        tgl_a = f"{tgl_a} · {jml_a}× tercatat"
                     nom_a = rupiah(r.get("total_harga", 0))
 
                     anom_cards_html.append(
