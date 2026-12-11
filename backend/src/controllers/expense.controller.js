@@ -52,7 +52,7 @@ const scanExpense = async (req, res) => {
             hasil = await ai.scanNota(req.file.buffer, req.detected.tipe);
             if (notaKosong(hasil)) {
                 status = 'failed';
-                pesan = 'Nota tidak terbaca. Pastikan foto jelas dan tidak terpotong, atau isi manual.';
+                pesan = 'Gagal dibaca: gambar sepertinya bukan nota. Silakan ambil ulang atau isi manual.';
             }
         } catch (err) {
             status = err.status === 'timeout' ? 'timeout' : 'failed';

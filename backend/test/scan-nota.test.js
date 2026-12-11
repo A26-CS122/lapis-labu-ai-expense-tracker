@@ -99,7 +99,7 @@ test('foto bukan nota: AI sukses tapi kosong -> status failed + pesan', async ()
     const { status, isi } = await pindai(gambarKosong);
     assert.strictEqual(status, 200);
     assert.strictEqual(isi.data.hasil_ai.status, 'failed');
-    assert.match(isi.data.hasil_ai.pesan, /tidak terbaca/i);
+    assert.match(isi.data.hasil_ai.pesan, /bukan nota/i);
     assert.match(isi.message, /gagal dibaca otomatis/i);
 });
 

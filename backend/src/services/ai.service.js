@@ -1,6 +1,6 @@
 const pool = require('../config/db');
 const BASE_URL = (process.env.AI_SERVICE_URL || 'http://localhost:8000').replace(/\/+$/, '');
-const TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS) || 30000;
+const TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS) || 90000;
 const BATAS_BYTE = (Number(process.env.MAX_UPLOAD_MB) || 10) * 1024 * 1024;
 class AiError extends Error {
     constructor(pesan, status = 'failed') {
