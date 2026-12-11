@@ -36,7 +36,7 @@ AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 | 12 | Uji tampilan responsif smartphone & laptop (alur catat nota < 90 detik) | ⬜ | Belum diuji langsung di smartphone & laptop sambil mengukur waktu alur catat nota < 90 detik |
 | 13 | Perbaikan bug tampilan bersama tim saat sesi QA dan demo UMKM | ⬜ | Menunggu sesi QA tim dan demo bersama Lapis Labu Samarinda |
 
-## Main Quest — 8/10 🔄
+## Main Quest — 10/10 🔄
 
 | # | Item | Status |
 |---|---|---|
@@ -45,7 +45,7 @@ AI-Based Operational Expense Recording Web Application for Lapis Labu Samarinda
 | 16 | Memberikan hasil yang sesuai dengan aksi atau input pengguna | ✅ |
 | 17 | Memberi tanda yang jelas saat aksi berhasil, gagal, atau sedang diproses | ✅ |
 | 18 | Mudah digunakan pelaku UMKM dengan panduan yang jelas | ✅ |
-| 19 | Dapat diakses publik secara online melalui browser, termasuk di ponsel | ⬜ |
+| 19 | Dapat diakses publik secara online melalui browser, termasuk di ponsel | ✅ |
 | 20 | Front-end dan Back-end dibangun terpisah (decoupled) dan saling terhubung melalui networking call | ✅ |
 | 21 | Front-end dibangun dengan module bundler (seperti Vite atau Webpack) | ✅ |
 | 22 | Antarmuka menggunakan CSS framework dan UI component modern | ✅ |
