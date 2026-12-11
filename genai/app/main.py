@@ -44,8 +44,11 @@ if not os.path.exists(MODEL_PATH):
 
 model_klasifikasi = joblib.load(MODEL_PATH)
 
-# Inisialisasi client Gemini API
-client = genai.Client(api_key=GEMINI_API_KEY)
+# Inisialisasi client Gemini API dengan batas timeout 20 detik per panggilan
+client = genai.Client(
+    api_key=GEMINI_API_KEY,
+    http_options=types.HttpOptions(timeout=20000),
+)
 
 
 # --- Schema Data ---
@@ -57,6 +60,7 @@ class ItemBarangOCR(BaseModel):
 
 
 class HasilEkstraksiOCR(BaseModel):
+    is_nota: bool
     nama_toko: str
     tanggal_nota: str
     subtotal: int
@@ -181,7 +185,8 @@ async def scan_nota(file: UploadFile = File(...)):
         processed_img = preprocess_image(image_bytes)
 
         prompt = (
-            "Anda adalah sistem pembaca struk/nota belanja. Ekstrak informasi dari foto nota ini secara akurat:\n"
+            "Anda adalah sistem pembaca struk/nota belanja. Periksa foto dan ekstrak informasi dari foto nota ini secara akurat:\n"
+            "0. is_nota: Bernilai true HANYA jika foto benar-benar menampilkan nota, struk belanja, kwitansi, atau faktur transaksi yang tulisannya bisa dibaca. Bernilai false jika foto bukan nota (misalnya foto laptop, botol, wajah, ruangan, atau terlalu buram/terpotong hingga item & nominal transaksi tidak terbaca).\n"
             "1. nama_toko: Nama toko, warung, atau penjual (isi 'Tidak Terbaca' jika tidak ada).\n"
             "2. tanggal_nota: Tanggal transaksi dalam format YYYY-MM-DD (isi string kosong '' jika tidak terbaca).\n"
             "3. subtotal: Total harga barang sebelum diskon/pajak dalam angka bulat integer tanpa titik/koma/Rp (jika tidak ada rincian subtotal terpisah, samakan dengan total_nominal).\n"
@@ -196,6 +201,7 @@ async def scan_nota(file: UploadFile = File(...)):
             "Teks Nota: 'TOKO BERKAH - Tgl: 15/09/2026 - 2x Terigu Cakra @12.000 = 24.000, 1x Gula Pasir 1kg = 17.500. Total: 41.500'\n"
             "Hasil Ekstraksi:\n"
             "{\n"
+            "  \"is_nota\": true,\n"
             "  \"nama_toko\": \"TOKO BERKAH\",\n"
             "  \"tanggal_nota\": \"2026-09-15\",\n"
             "  \"subtotal\": 41500,\n"
@@ -255,10 +261,23 @@ async def scan_nota(file: UploadFile = File(...)):
         if subtotal == 0 and total_nominal > 0:
             subtotal = total_nominal
 
+        is_nota = bool(hasil_ocr.get("is_nota", False))
+        nama_toko = str(hasil_ocr.get("nama_toko", "")).strip()
+
+        if not is_nota or (
+            not detail_items
+            and total_nominal == 0
+            and nama_toko in ("", "Tidak Terbaca")
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="Foto tidak terdeteksi sebagai nota/struk belanja atau tulisan tidak terbaca. Silakan foto ulang nota dengan jelas.",
+            )
+
         return {
             "status": "success",
             "data": {
-                "nama_toko": hasil_ocr.get("nama_toko", ""),
+                "nama_toko": nama_toko,
                 "tanggal_nota": hasil_ocr.get("tanggal_nota", ""),
                 "subtotal": subtotal,
                 "total_nominal": total_nominal,
@@ -267,6 +286,8 @@ async def scan_nota(file: UploadFile = File(...)):
             },
         }
 
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=500,
