@@ -1,0 +1,91 @@
+﻿ID Uji,Fitur,Skenario,Hasil Diharapkan,Hasil Aktual,Status,Penanggung Jawab,Tanggal Uji Ulang
+00.1 GET /health,Setup / Health,GET /health,200,200 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+00.2 GET /health/db + catat jumlah user awal,Setup / Health,GET /health/db + catat jumlah user awal,200,200 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+00.3 Login Admin (USR-001),Setup / Health,Login Admin (USR-001),200,200 (4/4 assertion),LULUS,Full-Stack Back-End,2026-11-25
+00.4 Login Owner (USR-002),Setup / Health,Login Owner (USR-002),200,200 (3/3 assertion),LULUS,Full-Stack Back-End,2026-11-25
+00.5 Catat jumlah pengeluaran awal,Setup / Health,Catat jumlah pengeluaran awal,200,200 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+00.6 Ambil kategori pertama,Setup / Health,Ambil kategori pertama,200,200 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+01.1 GET /tidak-ada -> 404 JSON,Tugas 0 - Error handling,GET /tidak-ada -> 404 JSON,404,404 (4/4 assertion),LULUS,Full-Stack Back-End,2026-11-25
+01.2 Login body JSON rusak -> 400,Tugas 0 - Error handling,Login body JSON rusak -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+02.1 Login password salah -> 401,Regresi endpoint lama,Login password salah -> 401,401,401 (3/3 assertion),LULUS,Full-Stack Back-End,2026-11-25
+02.2 GET /profile Admin,Regresi endpoint lama,GET /profile Admin,200-201-404,200 (3/3 assertion),LULUS,Full-Stack Back-End,2026-11-25
+02.3 GET /categories Admin,Regresi endpoint lama,GET /categories Admin,200-201-404,200 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+02.4 GET /expenses list,Regresi endpoint lama,GET /expenses list,200-201-404,200 (3/3 assertion),LULUS,Full-Stack Back-End,2026-11-25
+02.5 POST /expenses Admin -> 201,Regresi endpoint lama,POST /expenses Admin -> 201,201,201 (4/4 assertion),LULUS,Full-Stack Back-End,2026-11-25
+02.6 GET /expenses/:id detail,Regresi endpoint lama,GET /expenses/:id detail,200-201-404,200 (3/3 assertion),LULUS,Full-Stack Back-End,2026-11-25
+02.7 PUT /expenses/:id Admin,Regresi endpoint lama,PUT /expenses/:id Admin,200-201-404,200 (3/3 assertion),LULUS,Full-Stack Back-End,2026-11-25
+02.8 DELETE /expenses/:id Admin,Regresi endpoint lama,DELETE /expenses/:id Admin,200-201-404,200 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+02.9 GET /expenses/:id setelah hapus -> 404,Regresi endpoint lama,GET /expenses/:id setelah hapus -> 404,404,404 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+03.1 GET /expenses tanpa token -> 401,Akses peran,GET /expenses tanpa token -> 401,401,401 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+03.2 GET /expenses token ngawur -> 401,Akses peran,GET /expenses token ngawur -> 401,401,401 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+03.3 POST /expenses Owner -> 403,Akses peran,POST /expenses Owner -> 403,403,403 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+03.4 PUT /expenses/:id Owner -> 403,Akses peran,PUT /expenses/:id Owner -> 403,403,403 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+03.5 DELETE /expenses/:id Owner -> 403,Akses peran,DELETE /expenses/:id Owner -> 403,403,403 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+03.6 POST /expenses/scan Owner -> 403,Akses peran,POST /expenses/scan Owner -> 403,403,403 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+03.7 GET /users Admin -> 403,Akses peran,GET /users Admin -> 403,403,403 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+03.8 POST /users Admin -> 403,Akses peran,POST /users Admin -> 403,403,403 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.1 GET /users Owner,Tugas 1 - CRUD Users,GET /users Owner,200-201-400-404-409,200 (3/3 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.2 GET /users/USR-001 Owner,Tugas 1 - CRUD Users,GET /users/USR-001 Owner,200-201-400-404-409,200 (3/3 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.3 POST /users valid -> 201,Tugas 1 - CRUD Users,POST /users valid -> 201,201,201 (3/3 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.4 POST /users nama kosong -> 400,Tugas 1 - CRUD Users,POST /users nama kosong -> 400,400,400 (3/3 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.5 POST /users role Manager -> 400,Tugas 1 - CRUD Users,POST /users role Manager -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.6 POST /users password 5 karakter -> 400,Tugas 1 - CRUD Users,POST /users password 5 karakter -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.7 PUT /users/:id ubah nama+role,Tugas 1 - CRUD Users,PUT /users/:id ubah nama+role,200-201-400-404-409,200 (4/4 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.8 PUT /users/USR-999 -> 404,Tugas 1 - CRUD Users,PUT /users/USR-999 -> 404,404,404 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.9 PUT /users/USR-002 ubah role sendiri -> 400,Tugas 1 - CRUD Users,PUT /users/USR-002 ubah role sendiri -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.10 PUT /users/:id/password reset,Tugas 1 - CRUD Users,PUT /users/:id/password reset,200-201-400-404-409,200 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.11 Login temp user password baru -> 200,Tugas 1 - CRUD Users,Login temp user password baru -> 200,200,200 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.12 Login temp user password lama -> 401,Tugas 1 - CRUD Users,Login temp user password lama -> 401,401,401 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.13 DELETE /users/USR-002 hapus diri sendiri -> 400,Tugas 1 - CRUD Users,DELETE /users/USR-002 hapus diri sendiri -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.14 DELETE /users/USR-001 (punya riwayat) -> 409,Tugas 1 - CRUD Users,DELETE /users/USR-001 (punya riwayat) -> 409,409,409 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.15 POST /users ZZ-TEST Hapus -> 201,Tugas 1 - CRUD Users,POST /users ZZ-TEST Hapus -> 201,201,201 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.16 DELETE /users/:id baru -> 200,Tugas 1 - CRUD Users,DELETE /users/:id baru -> 200,200,200 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+04.17 GET /users/:id setelah hapus -> 404,Tugas 1 - CRUD Users,GET /users/:id setelah hapus -> 404,404,404 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+05.1 GET /profile temp user,Tugas 2 - Profil,GET /profile temp user,200-400,200 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+05.2 PUT /profile kirim role -> role tidak berubah,Tugas 2 - Profil,PUT /profile kirim role -> role tidak berubah,200-400,200 (3/3 assertion),LULUS,Full-Stack Back-End,2026-11-25
+05.3 PUT /profile/password lama salah -> 400,Tugas 2 - Profil,PUT /profile/password lama salah -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+05.4 PUT /profile/password baru < 8 -> 400,Tugas 2 - Profil,PUT /profile/password baru < 8 -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+05.5 PUT /profile/password baru = lama -> 400,Tugas 2 - Profil,PUT /profile/password baru = lama -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+05.6 PUT /profile/password berhasil -> 200,Tugas 2 - Profil,PUT /profile/password berhasil -> 200,200,200 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+05.7 Login ulang password baru -> 200,Tugas 2 - Profil,Login ulang password baru -> 200,200,200 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+05.8 Login ulang password lama -> 401,Tugas 2 - Profil,Login ulang password lama -> 401,401,401 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+06.1 nominal kosong -> 400,Validasi pengeluaran,nominal kosong -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+06.2 nominal negatif -> 400,Validasi pengeluaran,nominal negatif -> 400,400,400 (3/3 assertion),LULUS,Full-Stack Back-End,2026-11-25
+06.3 nominal huruf -> 400,Validasi pengeluaran,nominal huruf -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+06.4 jumlah nol -> 400,Validasi pengeluaran,jumlah nol -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+06.5 tanggal kosong -> 400,Validasi pengeluaran,tanggal kosong -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+06.6 tanggal masa depan -> 400,Validasi pengeluaran,tanggal masa depan -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+06.7 lampiran ../../.env -> 400,Validasi pengeluaran,lampiran ../../.env -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+06.8 kategori tidak ada -> 400,Validasi pengeluaran,kategori tidak ada -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+06.9 nominal nol -> 400,Validasi pengeluaran,nominal nol -> 400,400,400 (3/3 assertion),LULUS,Full-Stack Back-End,2026-11-25
+07.1 JPG valid -> 200 nama acak,Tugas 3 - Unggah foto,JPG valid -> 200 nama acak,200,200 (4/4 assertion),LULUS,Full-Stack Back-End,2026-11-25
+07.2 PNG valid -> 200 nama acak,Tugas 3 - Unggah foto,PNG valid -> 200 nama acak,200,200 (3/3 assertion),LULUS,Full-Stack Back-End,2026-11-25
+07.3 teks bernama .jpg -> 400,Tugas 3 - Unggah foto,teks bernama .jpg -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+07.4 PDF bernama .jpg -> 400,Tugas 3 - Unggah foto,PDF bernama .jpg -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+07.5 tanpa file -> 400,Tugas 3 - Unggah foto,tanpa file -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+07.6 file terlalu besar -> 413,Tugas 3 - Unggah foto,file terlalu besar -> 413,413,413 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+07.7 dua file -> 400,Tugas 3 - Unggah foto,dua file -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+07.8 nama field salah -> 400,Tugas 3 - Unggah foto,nama field salah -> 400,400,400 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+08.1 POST /users temp Admin (Tugas 4) -> 201,Tugas 4 - Constraint,POST /users temp Admin (Tugas 4) -> 201,201,201 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+08.2 Login temp Admin T4 -> 200,Tugas 4 - Constraint,Login temp Admin T4 -> 200,200,200 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+08.3 POST /expenses temp Admin -> 201,Tugas 4 - Constraint,POST /expenses temp Admin -> 201,201,201 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+08.4 DELETE /expenses/:id (expense temp) -> 200,Tugas 4 - Constraint,DELETE /expenses/:id (expense temp) -> 200,200,200 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+08.5 DELETE /users/:id temp Admin T4 -> 200,Tugas 4 - Constraint,DELETE /users/:id temp Admin T4 -> 200,200,200 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+08.6 POST /expenses token lama temp Admin -> 401,Tugas 4 - Constraint,POST /expenses token lama temp Admin -> 401,401,401 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+11.1 Token user terhapus: GET /expenses -> 401,Token user terhapus,Token user terhapus: GET /expenses -> 401,401,401 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+11.2 Token user terhapus: GET /categories -> 401,Token user terhapus,Token user terhapus: GET /categories -> 401,401,401 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+11.3 Token user terhapus: GET /profile -> 401,Token user terhapus,Token user terhapus: GET /profile -> 401,401,401 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+11.4 Token user terhapus: POST /expenses/scan -> 401,Token user terhapus,Token user terhapus: POST /expenses/scan -> 401,401,401 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+11.5 Token user terhapus: GET /categories/:id -> 401,Token user terhapus,Token user terhapus: GET /categories/:id -> 401,401,401 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+09.1 Cleanup: hapus semua pengeluaran ZZ-TEST,Cleanup,Cleanup: hapus semua pengeluaran ZZ-TEST,200,200 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+09.2 Hapus temp user (ZZ-TEST Temp Owner) -> 200,Cleanup,Hapus temp user (ZZ-TEST Temp Owner) -> 200,200,200 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+09.3 Verifikasi jumlah pengeluaran = awal,Cleanup,Verifikasi jumlah pengeluaran = awal,200,200 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+09.4 Verifikasi jumlah user = awal,Cleanup,Verifikasi jumlah user = awal,200,200 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+10.1 GET /categories/:id valid (KAT-001),Kategori read-only,GET /categories/:id valid (KAT-001),200-404-401,200 (5/5 assertion),LULUS,Full-Stack Back-End,2026-11-25
+10.2 GET /categories/:id tidak ada -> 404,Kategori read-only,GET /categories/:id tidak ada -> 404,404,404 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+10.3 GET /categories/:id tanpa token -> 401,Kategori read-only,GET /categories/:id tanpa token -> 401,401,401 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+10.4 GET /categories/:id token ngawur -> 401,Kategori read-only,GET /categories/:id token ngawur -> 401,401,401 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+10.5 GET /categories/:id Owner -> 200,Kategori read-only,GET /categories/:id Owner -> 200,200,200 (2/2 assertion),LULUS,Full-Stack Back-End,2026-11-25
+10.6 GET /categories tetap 4 baris (tidak berubah),Kategori read-only,GET /categories tetap 4 baris (tidak berubah),200-404-401,200 (4/4 assertion),LULUS,Full-Stack Back-End,2026-11-25
+10.7 POST /categories belum ada -> 404,Kategori read-only,POST /categories belum ada -> 404,404,404 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
+10.8 DELETE /categories/KAT-001 belum ada -> 404,Kategori read-only,DELETE /categories/KAT-001 belum ada -> 404,404,404 (1/1 assertion),LULUS,Full-Stack Back-End,2026-11-25
