@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Bell, BellOff, Camera, Check, CircleCheck, Clock, Volume2, VolumeX } from 'lucide-react'
 import { useNotifications } from '../context/NotificationContext'
 import { useToast } from '../context/ToastContext'
@@ -26,6 +26,34 @@ export default function NotificationsPage() {
     const [updatingId, setUpdatingId] = useState(null)
     const suaraAktif = useSuaraNotifikasi()
     const visible = tab === 'unread' ? items.filter((item) => !item.read) : items
+
+    const pillsScrollRef = useRef(null)
+    const [scrollProgress, setScrollProgress] = useState(0)
+    const [thumbRatio, setThumbRatio] = useState(0.55)
+
+    useEffect(() => {
+        const el = pillsScrollRef.current
+        if (!el) return undefined
+
+        function updateScrollBar() {
+            const maxScroll = el.scrollWidth - el.clientWidth
+            if (maxScroll <= 0) {
+                setThumbRatio(1)
+                setScrollProgress(0)
+                return
+            }
+            setThumbRatio(Math.max(0.25, el.clientWidth / el.scrollWidth))
+            setScrollProgress(el.scrollLeft / maxScroll)
+        }
+
+        updateScrollBar()
+        el.addEventListener('scroll', updateScrollBar, { passive: true })
+        window.addEventListener('resize', updateScrollBar)
+        return () => {
+            el.removeEventListener('scroll', updateScrollBar)
+            window.removeEventListener('resize', updateScrollBar)
+        }
+    }, [])
 
     async function handleMarkAll() {
         try {
@@ -62,6 +90,9 @@ export default function NotificationsPage() {
             : 'bg-white text-neutral-600 ring-1 ring-black/10 hover:border-pumpkin/40 hover:text-pumpkin dark:bg-charcoal-card dark:text-neutral-300 dark:ring-white/10'
         }`
 
+    const thumbWidthPct = thumbRatio * 100
+    const thumbLeftPct = scrollProgress * (100 - thumbWidthPct)
+
     return (
         <div className="space-y-4 pb-2">
             <style>{`
@@ -73,25 +104,6 @@ export default function NotificationsPage() {
                     to {
                         opacity: 1;
                         transform: translateY(0);
-                    }
-                }
-                @media (max-width: 376px) {
-                    .notif-toolbar-scroll {
-                        overflow-x: scroll;
-                        scrollbar-width: thin;
-                        scrollbar-color: #F08519 rgba(240, 133, 25, 0.16);
-                    }
-                    .notif-toolbar-scroll::-webkit-scrollbar {
-                        display: block;
-                        height: 6px;
-                    }
-                    .notif-toolbar-scroll::-webkit-scrollbar-track {
-                        background: rgba(240, 133, 25, 0.14);
-                        border-radius: 9999px;
-                    }
-                    .notif-toolbar-scroll::-webkit-scrollbar-thumb {
-                        background-color: #F08519;
-                        border-radius: 9999px;
                     }
                 }
             `}</style>
@@ -184,26 +196,45 @@ export default function NotificationsPage() {
                 )}
             </div>
 
-            <div className="notif-toolbar-scroll flex animate-[fadeSlideUp_0.3s_ease-out_both] items-center justify-between gap-2 max-[376px]:gap-5 max-[376px]:pb-2 max-[376px]:pr-6">
-                <div className="flex shrink-0 gap-1.5 sm:gap-2">
-                    <button type="button" onClick={() => setTab('all')} className={tabClass(tab === 'all')}>
-                        Semua
-                        <span className="rounded-full bg-white/30 px-1.5 text-[10px]">{items.length}</span>
-                    </button>
-                    <button type="button" onClick={() => setTab('unread')} className={tabClass(tab === 'unread')}>
-                        Belum Dibaca
-                        <span className="rounded-full bg-pumpkin/15 px-1.5 text-[10px] text-pumpkin">{unreadCount}</span>
+            <div className="animate-[fadeSlideUp_0.3s_ease-out_both] space-y-2">
+                <div
+                    ref={pillsScrollRef}
+                    className="-mx-4 flex items-center justify-between gap-3 overflow-x-auto px-4 pb-0.5 scrollbar-none md:mx-0 md:px-0 md:pb-0"
+                >
+                    <div className="flex shrink-0 gap-1.5 sm:gap-2">
+                        <button type="button" onClick={() => setTab('all')} className={tabClass(tab === 'all')}>
+                            Semua
+                            <span className="rounded-full bg-white/30 px-1.5 text-[10px]">{items.length}</span>
+                        </button>
+                        <button type="button" onClick={() => setTab('unread')} className={tabClass(tab === 'unread')}>
+                            Belum Dibaca
+                            <span className="rounded-full bg-pumpkin/15 px-1.5 text-[10px] text-pumpkin">{unreadCount}</span>
+                        </button>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={handleMarkAll}
+                        disabled={unreadCount === 0}
+                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-right text-xs font-semibold text-pumpkin transition hover:opacity-80 disabled:opacity-40"
+                    >
+                        <Check className="hidden h-3.5 w-3.5 sm:block" aria-hidden="true" />
+                        Tandai semua dibaca
                     </button>
                 </div>
-                <button
-                    type="button"
-                    onClick={handleMarkAll}
-                    disabled={unreadCount === 0}
-                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-right text-xs font-semibold text-pumpkin transition hover:opacity-80 disabled:opacity-40"
+
+                {/* Garis oren indikator geser pill notifikasi di mobile */}
+                <div
+                    aria-hidden
+                    className="relative h-1 w-full overflow-hidden rounded-full bg-pumpkin/20 dark:bg-pumpkin/25 md:hidden"
                 >
-                    <Check className="hidden h-3.5 w-3.5 sm:block" aria-hidden="true" />
-                    Tandai semua dibaca
-                </button>
+                    <div
+                        style={{
+                            width: `${thumbWidthPct}%`,
+                            transform: `translateX(${(thumbLeftPct / thumbWidthPct) * 100}%)`,
+                        }}
+                        className="h-full rounded-full bg-pumpkin transition-transform duration-100 ease-out"
+                    />
+                </div>
             </div>
 
             {visible.length === 0 ? (

@@ -278,16 +278,14 @@ export default function ExportPdfPage({ title = 'Laporan' }) {
     const allCollapsed = items.length > 0 && items.every((row) => Boolean(collapsedRows[row.id]))
 
     return (
-        <div className="min-w-0 space-y-3.5 pb-6 sm:pb-4 print:pb-0">
+        <div className="min-w-0 space-y-3.5 overflow-x-clip bg-cream pb-6 dark:bg-charcoal sm:pb-4 print:bg-white print:pb-0">
             <style>{`
-        @keyframes fadeSlideUp {
+        @keyframes exportFadeIn {
           from {
             opacity: 0;
-            transform: translateY(10px);
           }
           to {
             opacity: 1;
-            transform: translateY(0);
           }
         }
         @media print {
@@ -335,7 +333,7 @@ export default function ExportPdfPage({ title = 'Laporan' }) {
       `}</style>
 
             {/* Tombol Kembali & Ekspor PDF terbagi 2 rata */}
-            <div className="no-print grid w-full animate-[fadeSlideUp_0.2s_ease-out_both] grid-cols-2 gap-2.5">
+            <div className="no-print grid w-full animate-[exportFadeIn_0.2s_ease-out_both] grid-cols-2 gap-2.5">
                 <LinkButton
                     to={`/laporan${location.search}`}
                     variant="secondary"
@@ -356,7 +354,7 @@ export default function ExportPdfPage({ title = 'Laporan' }) {
             </div>
 
             {/* Pengaturan filter ekspor */}
-            <Card className="no-print relative z-20 animate-[fadeSlideUp_0.28s_ease-out_both] space-y-3 overflow-visible p-4 sm:p-5">
+            <Card className="no-print relative z-30 animate-[exportFadeIn_0.25s_ease-out_both] space-y-3 overflow-visible p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                         <h2 className="text-base font-bold">{title}</h2>
@@ -377,7 +375,7 @@ export default function ExportPdfPage({ title = 'Laporan' }) {
                 </div>
 
                 <div className="grid gap-2.5 overflow-visible sm:grid-cols-2 lg:grid-cols-3">
-                    <div className="relative z-20 overflow-visible">
+                    <div className="relative z-30 overflow-visible">
                         <DropdownSelect
                             aria-label="Periode laporan"
                             value={period}
@@ -406,7 +404,7 @@ export default function ExportPdfPage({ title = 'Laporan' }) {
                         />
                     </label>
 
-                    <div className="relative z-20 overflow-visible sm:col-span-2 lg:col-span-1">
+                    <div className="relative z-30 overflow-visible sm:col-span-2 lg:col-span-1">
                         <DropdownSelect
                             aria-label="Kategori"
                             value={category}
@@ -451,7 +449,7 @@ export default function ExportPdfPage({ title = 'Laporan' }) {
             {data && (
                 <div
                     id="pdf-document-template"
-                    className={`relative z-10 min-w-0 animate-[fadeSlideUp_0.35s_ease-out_both] rounded-2xl border border-black/10 bg-white p-4 text-charcoal shadow-sm transition-opacity dark:border-white/10 dark:bg-charcoal-card dark:text-cream sm:p-6 ${loading || loadingDetails ? 'opacity-70' : 'opacity-100'
+                    className={`relative z-10 min-w-0 animate-[exportFadeIn_0.3s_ease-out_both] rounded-2xl border border-black/10 bg-white p-4 text-charcoal shadow-sm transition-opacity dark:border-white/10 dark:bg-charcoal-card dark:text-cream sm:p-6 ${loading || loadingDetails ? 'opacity-70' : 'opacity-100'
                         }`}
                 >
                     {/* Kop Dokumen */}

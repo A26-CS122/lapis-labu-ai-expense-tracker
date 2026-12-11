@@ -35,20 +35,16 @@ function tulis(nilai) {
 }
 
 // Dipanggil dari aksi pengguna (klik toggle/tombol) supaya kebijakan autoplay
-// terpenuhi dan main pertama tidak ditolak.
+// terpenuhi. Tidak memutar apa pun: hanya menyiapkan elemen audio, sebab
+// memutar lalu mem-pause di sini akan membatalkan play() berikutnya
+// (AbortError) sehingga suara tidak pernah terdengar.
 export function siapkanSuara() {
     try {
-        if (!audio) audio = new Audio(SRC)
-        audio.volume = VOLUME
-        const janji = audio.play()
-        if (janji) {
-            janji
-                .then(() => {
-                    audio.pause()
-                    audio.currentTime = 0
-                })
-                .catch(() => { })
+        if (!audio) {
+            audio = new Audio(SRC)
+            audio.preload = 'auto'
         }
+        audio.volume = VOLUME
     } catch {
         audio = null
     }
@@ -116,10 +112,25 @@ export function tesSuara() {
     aktif = simpan
 }
 
+// Dipakai tombol "Tes suara": putar sekali tanpa dipotong jeda 400 ms.
+export function putarSekali() {
+    if (!audio) {
+        try {
+            audio = new Audio(SRC)
+            audio.preload = 'auto'
+        } catch {
+            return
+        }
+    }
+    audio.volume = VOLUME
+    audio.currentTime = 0
+    audio.play().catch(() => { })
+}
+
 export function setSuaraNotifikasi(nilai) {
     tulis(Boolean(nilai))
     if (nilai) {
         siapkanSuara()
-        putarSuaraNotifikasi()
+        putarSekali()
     }
 }

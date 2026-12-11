@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Minus, Plus, Sparkles, X } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Minus, Plus, Sparkles, X } from 'lucide-react'
 import Button from '../ui/Button'
 import { DropdownSelect, FormField, Input } from '../ui/Field'
-import { useToast } from '../../context/ToastContext'
 import { CATEGORIES } from '../../constants/categories'
 import { USE_MOCK } from '../../lib/env'
 import { scanService } from '../../services/scanService'
@@ -25,7 +24,6 @@ function normalizeCategory(value) {
 }
 
 export default function ItemModal({ item, onSave, onClose }) {
-    const toast = useToast()
     const [form, setForm] = useState(() => ({
         name: item?.name ?? '',
         category: normalizeCategory(item?.category),
@@ -34,6 +32,7 @@ export default function ItemModal({ item, onSave, onClose }) {
     }))
     const [errors, setErrors] = useState({})
     const [classifying, setClassifying] = useState(false)
+    const [predictionNotice, setPredictionNotice] = useState(null)
 
     useEffect(() => {
         function handleKey(event) {
@@ -42,6 +41,14 @@ export default function ItemModal({ item, onSave, onClose }) {
         document.addEventListener('keydown', handleKey)
         return () => document.removeEventListener('keydown', handleKey)
     }, [onClose])
+
+    useEffect(() => {
+        if (!predictionNotice) return undefined
+        const timer = window.setTimeout(() => {
+            setPredictionNotice(null)
+        }, 3500)
+        return () => window.clearTimeout(timer)
+    }, [predictionNotice])
 
     const quantity = Number(String(form.quantity).replace(',', '.'))
     const subtotal = calcSubtotal(Number.isFinite(quantity) ? quantity : 0, Number(form.unitPrice) || 0)
@@ -69,12 +76,21 @@ export default function ItemModal({ item, onSave, onClose }) {
             const matched = normalizeCategory(predicted)
             if (matched) {
                 setField('category', matched)
-                toast.success(`Kategori diprediksi: ${matched}`)
+                setPredictionNotice({
+                    tone: 'success',
+                    message: `Kategori diprediksi: ${matched}`,
+                })
             } else {
-                toast.error('Kategori belum dapat diprediksi otomatis, silakan pilih manual.')
+                setPredictionNotice({
+                    tone: 'error',
+                    message: 'Kategori belum dapat diprediksi otomatis, silakan pilih manual.',
+                })
             }
         } catch (err) {
-            toast.error(err?.message || 'Layanan prediksi AI sedang sibuk, silakan pilih kategori manual.')
+            setPredictionNotice({
+                tone: 'error',
+                message: err?.message || 'Layanan prediksi AI sedang sibuk, silakan pilih kategori manual.',
+            })
         } finally {
             setClassifying(false)
         }
@@ -101,6 +117,29 @@ export default function ItemModal({ item, onSave, onClose }) {
                 if (event.target === event.currentTarget) onClose()
             }}
         >
+            {predictionNotice && (
+                <div
+                    role="status"
+                    aria-live="polite"
+                    className="fixed top-4 left-1/2 z-60 flex w-[min(92vw,26rem)] -translate-x-1/2 items-center gap-2.5 rounded-2xl border border-black/10 bg-white px-4 py-3 text-xs font-semibold text-charcoal shadow-xl dark:border-white/15 dark:bg-charcoal-card dark:text-cream"
+                >
+                    {predictionNotice.tone === 'success' ? (
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-leaf" aria-hidden />
+                    ) : (
+                        <AlertCircle className="h-4 w-4 shrink-0 text-danger" aria-hidden />
+                    )}
+                    <span className="min-w-0 flex-1">{predictionNotice.message}</span>
+                    <button
+                        type="button"
+                        onClick={() => setPredictionNotice(null)}
+                        aria-label="Tutup notifikasi prediksi"
+                        className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-neutral-400 transition hover:bg-neutral-100 hover:text-charcoal dark:hover:bg-white/10 dark:hover:text-cream"
+                    >
+                        <X className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                </div>
+            )}
+
             <form
                 role="dialog"
                 aria-modal="true"

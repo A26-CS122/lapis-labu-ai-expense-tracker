@@ -1,6 +1,23 @@
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { Trash2 } from 'lucide-react'
 import Button from './Button'
+
+function cekModeGelap() {
+    if (typeof document === 'undefined') return false
+    const html = document.documentElement
+    return html.classList.contains('dark') || html.dataset.theme === 'dark'
+}
+
+function subscribeModeGelap(callback) {
+    if (typeof document === 'undefined') return () => { }
+    const html = document.documentElement
+    const observer = new MutationObserver(() => callback())
+    observer.observe(html, {
+        attributes: true,
+        attributeFilter: ['class', 'data-theme'],
+    })
+    return () => observer.disconnect()
+}
 
 export default function ConfirmDialog({
     open,
@@ -12,6 +29,8 @@ export default function ConfirmDialog({
     onConfirm,
     onCancel,
 }) {
+    const gelap = useSyncExternalStore(subscribeModeGelap, cekModeGelap, () => false)
+
     useEffect(() => {
         if (!open) return undefined
         function handleKey(event) {
@@ -34,7 +53,11 @@ export default function ConfirmDialog({
                 <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-danger/10 text-danger">
                     <Icon className="h-5 w-5" aria-hidden />
                 </div>
-                <h2 id="dialog-title" className="text-lg font-bold">
+                <h2
+                    id="dialog-title"
+                    className="text-lg font-bold text-neutral-900 dark:text-white"
+                    style={{ color: gelap ? '#FFFFFF' : '#171717' }}
+                >
                     {title}
                 </h2>
                 <div className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">{children}</div>

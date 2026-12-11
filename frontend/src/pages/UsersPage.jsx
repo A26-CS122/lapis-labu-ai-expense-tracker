@@ -33,7 +33,7 @@ function UsersLoader() {
     <div
       role="status"
       aria-label="Memuat daftar pengguna"
-      className="fixed inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-cream/75 backdrop-blur-[2px] dark:bg-charcoal/75"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-cream/75 backdrop-blur-[2px] dark:bg-charcoal/75"
     >
       <div className="relative flex h-16 w-16 items-center justify-center">
         <span
@@ -194,22 +194,22 @@ export default function UsersPage() {
   )
 
   return (
-    <div className="min-w-0 space-y-4 pb-6 sm:pb-4">
+    <div className="relative z-0 min-w-0 space-y-4 pb-6 sm:pb-4">
       <style>{`
         @keyframes fadeSlideUp {
           from {
             opacity: 0;
-            transform: translateY(10px);
+            transform: translateY(8px);
           }
           to {
             opacity: 1;
-            transform: translateY(0);
+            transform: none;
           }
         }
       `}</style>
 
       {isMobile ? (
-        <div className="relative z-20 animate-[fadeSlideUp_0.25s_ease-out_both] space-y-3 overflow-visible">
+        <div className="relative z-30 space-y-3">
           <LinkButton to="/pengguna/tambah" className="w-full justify-center">
             <Plus className="h-4 w-4" aria-hidden />
             Tambah Pengguna
@@ -218,13 +218,13 @@ export default function UsersPage() {
             <div className="min-w-0 flex-1">{searchInput}</div>
             {resetButton}
           </div>
-          <div className="relative z-20 grid grid-cols-2 gap-2.5 overflow-visible">
+          <div className="grid grid-cols-2 gap-2.5">
             {roleSelect}
             {statusSelect}
           </div>
         </div>
       ) : (
-        <div className="relative z-20 animate-[fadeSlideUp_0.25s_ease-out_both] space-y-3 overflow-visible">
+        <div className="relative z-30 space-y-3">
           <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_190px_190px_auto]">
             {searchInput}
             {roleSelect}
@@ -239,7 +239,7 @@ export default function UsersPage() {
 
       {data && (
         <div
-          className={`relative z-10 animate-[fadeSlideUp_0.35s_ease-out_both] ${loading ? 'space-y-4 opacity-60 transition-opacity' : 'space-y-4'
+          className={`relative z-0 animate-[fadeSlideUp_0.3s_ease-out_both] ${loading ? 'space-y-4 opacity-60 transition-opacity' : 'space-y-4'
             }`}
         >
           {isMobile ? (
@@ -266,7 +266,7 @@ export default function UsersPage() {
                 <Card
                   key={item.id}
                   style={{ animationDelay: `${Math.min(idx * 40, 240)}ms` }}
-                  className="group flex animate-[fadeSlideUp_0.35s_ease-out_both] items-start gap-3 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                  className="group flex animate-[fadeSlideUp_0.3s_ease-out_both] items-start gap-3 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-pumpkin/15 text-sm font-bold text-pumpkin transition-transform duration-200 group-hover:scale-105">
                     {getInitials(item.name)}
@@ -311,7 +311,7 @@ export default function UsersPage() {
                   <li
                     key={item.id}
                     style={{ animationDelay: `${Math.min(idx * 40, 240)}ms` }}
-                    className={`${COLUMNS} group animate-[fadeSlideUp_0.35s_ease-out_both] items-center gap-3 px-5 py-3 text-sm transition-colors duration-150 hover:bg-cream/70 dark:hover:bg-white/5`}
+                    className={`${COLUMNS} group animate-[fadeSlideUp_0.3s_ease-out_both] items-center gap-3 px-5 py-3 text-sm transition-colors duration-150 hover:bg-cream/70 dark:hover:bg-white/5`}
                   >
                     <span className="flex min-w-0 items-center gap-3">
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-pumpkin/15 text-xs font-bold text-pumpkin transition-transform duration-200 group-hover:scale-105">

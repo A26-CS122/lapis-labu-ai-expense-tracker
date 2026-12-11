@@ -73,7 +73,10 @@ function FullscreenCancelDialog({ open, onConfirm, onCancel }) {
                 <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-danger/10 text-danger">
                     <Trash2 className="h-5 w-5" aria-hidden />
                 </div>
-                <h2 id="cancel-dialog-title" className="text-lg font-bold">
+                <h2
+                    id="cancel-dialog-title"
+                    className="text-lg font-bold text-neutral-900 dark:text-white"
+                >
                     Batalkan perubahan?
                 </h2>
                 <div className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">

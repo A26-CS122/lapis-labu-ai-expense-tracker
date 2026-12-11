@@ -201,19 +201,19 @@ export default function SplashScreen({ onFinish, duration = 3000 }) {
                             top: '50%',
                             animation: `splashShadowBounceOut ${duration * 0.65}ms cubic-bezier(0.22, 1, 0.36, 1) forwards`,
                         }}
-                        className="pointer-events-none absolute h-5 w-24 rounded-full bg-black/65 blur-[2px] sm:h-6 sm:w-28 dark:bg-black/80"
+                        className="pointer-events-none absolute h-5 w-24 rounded-full bg-black/65 blur-[2px] sm:h-6 sm:w-28 dark:bg-black/85"
                     />
 
                     <div
                         style={{
                             animation: `splashLogoUpBounce ${duration * 0.65}ms cubic-bezier(0.22, 1, 0.36, 1) forwards`,
                         }}
-                        className="relative z-10 flex h-24 w-24 items-center justify-center rounded-full bg-white p-1.5 shadow-[0_14px_32px_-8px_rgba(0,0,0,0.22)] ring-2 ring-pumpkin/35 sm:h-32 sm:w-32 dark:bg-charcoal-card"
+                        className="relative z-10 flex h-24 w-24 items-center justify-center rounded-full bg-white p-1.5 shadow-[0_14px_32px_-8px_rgba(0,0,0,0.22)] ring-2 ring-pumpkin/35 sm:h-32 sm:w-32 dark:bg-white dark:shadow-[0_14px_32px_-8px_rgba(0,0,0,0.5)] dark:ring-pumpkin/55"
                     >
                         <img
                             src={brandLogo}
                             alt="Lapis Labu Samarinda"
-                            className="h-full w-full rounded-full object-contain"
+                            className="h-full w-full rounded-full bg-white object-contain"
                         />
                     </div>
                 </div>
@@ -242,4 +242,4 @@ export default function SplashScreen({ onFinish, duration = 3000 }) {
             </div>
         </div>
     );
-}
+} 

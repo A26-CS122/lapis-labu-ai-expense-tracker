@@ -148,10 +148,22 @@ export default function EditExpensePage() {
   const sisaQuery = new URLSearchParams(location.search)
   const parameterAsal = sisaQuery.get('from')
   const dariBeranda = parameterAsal === 'beranda' || location.state?.dari === 'beranda'
+  const dariDetail = Boolean(location.state?.dariDetail) && location.state?.dari !== 'laporan'
   // 'from' juga nama parameter filter tanggal, jadi hanya dibuang bila isinya 'beranda'.
   if (parameterAsal === 'beranda') sisaQuery.delete('from')
   const filterLaporan = sisaQuery.toString()
-  const kembali = dariBeranda ? '/' : `/laporan${filterLaporan ? `?${filterLaporan}` : ''}`
+  const detailUrl =
+    location.state?.detailPath || `/laporan/${id}${location.search}`
+  const laporanUrl = `/laporan${filterLaporan ? `?${filterLaporan}` : ''}`
+
+  // Jika dibuka dari Detail Pengeluaran, Batal selalu kembali ke Detail Pengeluaran dulu.
+  const kembaliBatal = dariDetail ? detailUrl : dariBeranda ? '/' : laporanUrl
+  const tujuanBatalText = dariDetail
+    ? 'halaman Detail Pengeluaran'
+    : dariBeranda
+      ? 'halaman Beranda'
+      : 'halaman Laporan'
+
   const toast = useToast()
   const [submitting, setSubmitting] = useState(false)
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false)
@@ -226,7 +238,7 @@ export default function EditExpensePage() {
       await expenseService.update(id, { ...values, receipt })
       writeCachedReceipt(id, receipt)
       toast.success('Perubahan berhasil disimpan')
-      navigate(kembali, { replace: true })
+      navigate(laporanUrl, { replace: true })
     } catch (err) {
       toast.error(getUpdateErrorMessage(err))
     } finally {
@@ -237,7 +249,7 @@ export default function EditExpensePage() {
   function handleCancelRequest(hasUnsavedChanges) {
     if (submitting) return
     if (!hasUnsavedChanges) {
-      navigate(kembali)
+      navigate(kembaliBatal)
       return
     }
     setConfirmCancelOpen(true)
@@ -262,8 +274,12 @@ export default function EditExpensePage() {
         <EmptyState
           title="Data tidak ditemukan"
           action={
-            <LinkButton to={kembali} variant="secondary">
-              {dariBeranda ? 'Kembali ke Beranda' : 'Kembali ke Laporan'}
+            <LinkButton to={kembaliBatal} variant="secondary">
+              {dariDetail
+                ? 'Kembali ke Detail Pengeluaran'
+                : dariBeranda
+                  ? 'Kembali ke Beranda'
+                  : 'Kembali ke Laporan'}
             </LinkButton>
           }
         />
@@ -312,7 +328,7 @@ export default function EditExpensePage() {
         cancelLabel="Lanjut Mengubah"
         onConfirm={() => {
           setConfirmCancelOpen(false)
-          navigate(kembali)
+          navigate(kembaliBatal)
         }}
         onCancel={() => setConfirmCancelOpen(false)}
       >
@@ -322,8 +338,7 @@ export default function EditExpensePage() {
             aria-hidden
           />
           <p>
-            Perubahan yang belum disimpan akan hilang jika kembali ke{' '}
-            {dariBeranda ? 'halaman Beranda' : 'halaman Laporan'}.
+            Perubahan yang belum disimpan akan hilang jika kembali ke {tujuanBatalText}.
           </p>
         </div>
       </ConfirmDialog>

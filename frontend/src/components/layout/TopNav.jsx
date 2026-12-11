@@ -11,41 +11,44 @@ export default function TopNav() {
     const { pathname } = useLocation()
     const navigate = useNavigate()
     const onNotifications = pathname === '/notifikasi'
+    const pageTitle = getPageTitle(pathname, role)
 
     return (
-        <header className="sticky top-0 z-20 overflow-visible border-b border-black/5 bg-cream/90 backdrop-blur dark:border-white/10 dark:bg-charcoal/90">
-            <div className="flex items-center justify-between px-4 py-3 xl:px-8">
-                <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-40 overflow-visible border-b border-black/5 bg-cream dark:border-white/10 dark:bg-charcoal">
+            <div className="flex items-center justify-between gap-2.5 px-4 py-3 xl:px-8">
+                <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
                     {onNotifications && (
                         <button
                             type="button"
                             onClick={() => navigate(-1)}
                             aria-label="Kembali"
-                            className="grid h-9 w-9 place-items-center rounded-full bg-white shadow-sm ring-1 ring-black/5 dark:bg-charcoal-card dark:ring-white/10"
+                            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white shadow-sm ring-1 ring-black/5 transition hover:bg-cream dark:bg-charcoal-card dark:ring-white/10"
                         >
                             <ChevronLeft className="h-5 w-5" />
                         </button>
                     )}
-                    <div>
-                        <h1 className="text-2xl font-bold leading-tight">{getPageTitle(pathname, role)}</h1>
-                        <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    <div className="min-w-0 flex-1">
+                        <h1 className="truncate text-lg font-bold leading-snug sm:whitespace-normal sm:text-xl md:text-2xl md:leading-tight">
+                            {pageTitle}
+                        </h1>
+                        <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">
                             Lapis Labu Samarinda / {ROLE_LABEL[role]}
                         </p>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                     {role === 'admin' && (
                         <div className={`group relative ${onNotifications ? 'hidden md:inline-flex' : 'inline-flex'}`}>
                             <Link
                                 to="/notifikasi"
                                 aria-label={unreadCount > 0 ? 'Notifikasi (ada yang belum dibaca)' : 'Notifikasi'}
-                                className={`relative grid h-10 w-10 place-items-center rounded-full shadow-sm ring-1 transition ${onNotifications
+                                className={`relative grid h-9 w-9 place-items-center rounded-full shadow-sm ring-1 transition sm:h-10 sm:w-10 ${onNotifications
                                     ? 'bg-pumpkin/10 text-pumpkin ring-pumpkin/40'
                                     : 'bg-white text-charcoal ring-black/5 hover:bg-cream dark:bg-charcoal-card dark:text-cream dark:ring-white/10 dark:hover:bg-charcoal'
                                     }`}
                             >
-                                <Bell className="h-5 w-5" aria-hidden />
+                                <Bell className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
                                 {unreadCount > 0 && (
                                     <span
                                         aria-hidden

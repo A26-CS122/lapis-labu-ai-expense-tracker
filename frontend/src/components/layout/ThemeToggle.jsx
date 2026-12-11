@@ -4,7 +4,7 @@ import { useTheme } from '../../context/ThemeContext'
 export default function ThemeToggle() {
     const { theme, toggleTheme } = useTheme()
     const isDark = theme === 'dark'
-    const label = isDark ? 'Mode Terang' : 'Mode Gelap'
+    const label = isDark ? 'Mode Gelap' : 'Mode Terang'
 
     return (
         <div className="group relative inline-flex">

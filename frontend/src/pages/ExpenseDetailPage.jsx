@@ -79,6 +79,7 @@ export default function ExpenseDetailPage() {
   const filterLaporan = sisaQuery.toString()
   const kembali = dariBeranda ? '/' : `/laporan${filterLaporan ? `?${filterLaporan}` : ''}`
   const labelKembali = dariBeranda ? 'Kembali ke Beranda' : 'Kembali ke Laporan'
+  const detailPath = `/laporan/${id}${location.search}`
   const { role } = useAuth()
   const toast = useToast()
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -357,7 +358,11 @@ export default function ExpenseDetailPage() {
             <div className="grid grid-cols-2 gap-3">
               <LinkButton
                 to={`/laporan/${id}/ubah${location.search}`}
-                state={{ dari: dariBeranda ? 'beranda' : undefined }}
+                state={{
+                  dari: dariBeranda ? 'beranda' : undefined,
+                  dariDetail: true,
+                  detailPath,
+                }}
                 variant="secondary"
               >
                 <Pencil className="h-4 w-4" aria-hidden />

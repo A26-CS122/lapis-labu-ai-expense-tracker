@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Lightbulb, RotateCcw } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 import StreamlitBeranda from '../components/StreamlitBeranda'
 import { Badge, Card } from '../components/ui/Card'
-import { LinkButton } from '../components/ui/Button'
 import { EmptyState, ErrorState } from '../components/ui/Feedback'
 import { DropdownSelect } from '../components/ui/Field'
 import { useAuth } from '../context/AuthContext'
@@ -25,7 +24,10 @@ import {
   todayISO,
 } from '../lib/format'
 
-function DashboardLoadingVisual({ label = 'Memuat dashboard...', sublabel = 'Menyiapkan data analitik' }) {
+function DashboardLoadingVisual({
+  label = 'Memuat dashboard...',
+  sublabel = 'Menyiapkan data analitik',
+}) {
   return (
     <div
       role="status"
@@ -65,7 +67,7 @@ function DashboardLoadingVisual({ label = 'Memuat dashboard...', sublabel = 'Men
 
 function AdminDashboardLoader() {
   return (
-    <div className="flex min-h-96 w-full items-center justify-center rounded-2xl bg-cream/90 px-4 py-10 backdrop-blur-[2px] dark:bg-charcoal/90 md:min-h-136">
+    <div className="flex min-h-[calc(100dvh-11rem)] w-full items-center justify-center rounded-2xl bg-cream/90 px-4 py-6 backdrop-blur-[2px] dark:bg-charcoal/90 md:min-h-[calc(100dvh-8rem)]">
       <DashboardLoadingVisual
         label="Memuat ringkasan pengeluaran..."
         sublabel="Menyiapkan data transaksi & pengeluaran terbaru"
@@ -77,7 +79,7 @@ function AdminDashboardLoader() {
 function IframeLoadingOverlay({ visible }) {
   return (
     <div
-      className={`absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-cream/90 backdrop-blur-[2px] transition-opacity duration-300 dark:bg-charcoal/90 ${visible ? 'opacity-100' : 'pointer-events-none opacity-0'
+      className={`fixed inset-0 z-10 flex items-center justify-center bg-cream/90 backdrop-blur-[2px] transition-opacity duration-300 dark:bg-charcoal/90 ${visible ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
     >
       <DashboardLoadingVisual
@@ -92,7 +94,9 @@ function StatCard({ label, value }) {
   return (
     <Card className="relative overflow-hidden border-b-[3px] border-b-pumpkin p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
       <p className="text-xs text-neutral-500 dark:text-neutral-400">{label}</p>
-      <p className="mt-1 whitespace-nowrap text-xl font-bold md:text-lg lg:text-2xl">{value}</p>
+      <p className="mt-1 whitespace-nowrap text-xl font-bold md:text-lg lg:text-2xl">
+        {value}
+      </p>
     </Card>
   )
 }
@@ -137,34 +141,24 @@ function MonthFilterSkeleton() {
         ))}
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="rounded-2xl border border-black/5 bg-white p-4 dark:border-white/10 dark:bg-charcoal-card sm:p-5">
-          <div className="flex items-center justify-between">
-            <div className="h-4 w-36 rounded bg-neutral-200 dark:bg-white/10" />
-            <div className="h-3 w-24 rounded bg-neutral-200 dark:bg-white/10" />
-          </div>
-          <div className="mt-5 flex h-36 items-end justify-between gap-2 px-1 sm:gap-3 sm:px-2">
-            {[45, 70, 35, 85, 55, 95, 60].map((h, i) => (
-              <div
-                key={i}
-                className="flex-1 rounded-t-md bg-neutral-200 dark:bg-white/10"
-                style={{ height: `${h}%` }}
-              />
-            ))}
-          </div>
-          <div className="mt-2.5 flex justify-between gap-2 px-1 sm:gap-3 sm:px-2">
-            {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="h-3 flex-1 rounded bg-neutral-200 dark:bg-white/10" />
-            ))}
-          </div>
+      <div className="rounded-2xl border border-black/5 bg-white p-4 dark:border-white/10 dark:bg-charcoal-card sm:p-5">
+        <div className="flex items-center justify-between">
+          <div className="h-4 w-36 rounded bg-neutral-200 dark:bg-white/10" />
+          <div className="h-3 w-24 rounded bg-neutral-200 dark:bg-white/10" />
         </div>
-
-        <div className="rounded-2xl border border-leaf/25 bg-leaf/10 p-4 sm:p-5">
-          <div className="h-4 w-28 rounded bg-leaf/25" />
-          <div className="mt-3 h-4 w-40 rounded bg-leaf/20" />
-          <div className="mt-2 h-3 w-full rounded bg-leaf/15" />
-          <div className="mt-1.5 h-3 w-4/5 rounded bg-leaf/15" />
-          <div className="mt-6 hidden h-9 w-full rounded-xl bg-leaf/20 md:block" />
+        <div className="mt-5 flex h-36 items-end justify-between gap-2 px-1 sm:gap-3 sm:px-2">
+          {[45, 70, 35, 85, 55, 95, 60].map((h, i) => (
+            <div
+              key={i}
+              className="flex-1 rounded-t-md bg-neutral-200 dark:bg-white/10"
+              style={{ height: `${h}%` }}
+            />
+          ))}
+        </div>
+        <div className="mt-2.5 flex justify-between gap-2 px-1 sm:gap-3 sm:px-2">
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+            <div key={i} className="h-3 flex-1 rounded bg-neutral-200 dark:bg-white/10" />
+          ))}
         </div>
       </div>
 
@@ -175,7 +169,6 @@ function MonthFilterSkeleton() {
             <div key={idx} className="flex items-center justify-between gap-3 py-3">
               <div className="flex items-center gap-2.5">
                 <div className="h-3.5 w-20 rounded bg-neutral-200 dark:bg-white/10" />
-                <div className="h-5 w-16 rounded-full bg-neutral-200 dark:bg-white/10" />
                 <div className="hidden h-3.5 w-32 rounded bg-neutral-200 dark:bg-white/10 md:block" />
               </div>
               <div className="h-4 w-24 rounded bg-neutral-200 dark:bg-white/10" />
@@ -225,7 +218,8 @@ function WeekChart({ data }) {
             const amount = Number(day.amount) || 0
             const hasAmount = amount > 0
             const isPeak = hasAmount && day.date === peak.date
-            const targetHeight = hasAmount && max > 0 ? Math.max((amount / max) * 100, 8) : 0
+            const targetHeight =
+              hasAmount && max > 0 ? Math.max((amount / max) * 100, 8) : 0
 
             return (
               <div key={day.date} className="flex h-full flex-1 items-end justify-center">
@@ -250,7 +244,9 @@ function WeekChart({ data }) {
           return (
             <span
               key={day.date}
-              className={`flex-1 truncate text-center text-[10px] transition-colors duration-200 sm:text-[11px] ${isPeak ? 'font-bold text-leaf' : 'text-neutral-500 dark:text-neutral-400'
+              className={`flex-1 truncate text-center text-[10px] transition-colors duration-200 sm:text-[11px] ${isPeak
+                ? 'font-bold text-leaf'
+                : 'text-neutral-500 dark:text-neutral-400'
                 }`}
             >
               {day.label}
@@ -269,7 +265,9 @@ async function loadDashboardByMonth(month) {
     expenseService.list({ page: 1, pageSize: 10 }),
   ])
 
-  const fallbackRecent = Array.isArray(latestList.items) ? latestList.items.slice(0, 10) : []
+  const fallbackRecent = Array.isArray(latestList.items)
+    ? latestList.items.slice(0, 10)
+    : []
 
   if (month === activeMonth) {
     return {
@@ -311,7 +309,8 @@ async function loadDashboardByMonth(month) {
 
   const topCat = Array.isArray(listRes.byCategory)
     ? listRes.byCategory.reduce(
-      (best, c) => ((Number(c.amount) || 0) > (Number(best.amount) || 0) ? c : best),
+      (best, c) =>
+        (Number(c.amount) || 0) > (Number(best.amount) || 0) ? c : best,
       { category: null, amount: 0 },
     )
     : null
@@ -337,8 +336,9 @@ function RingkasanAdmin() {
   const activeMonth = currentMonthValue()
   const [month, setMonth] = useState(activeMonth)
   const [filteringMonth, setFilteringMonth] = useState(false)
-  const { data, loading, error, reload } = useQuery(`beranda-admin|${month}`, () =>
-    loadDashboardByMonth(month),
+  const { data, loading, error, reload } = useQuery(
+    `beranda-admin|${month}`,
+    () => loadDashboardByMonth(month),
   )
 
   const isFilteringMonth = Boolean(data) && loading && filteringMonth
@@ -359,7 +359,7 @@ function RingkasanAdmin() {
   if (!data && loading) return <AdminDashboardLoader />
   if (!data && error) {
     return (
-      <div className="flex min-h-96 w-full items-center justify-center md:min-h-136">
+      <div className="flex min-h-[calc(100dvh-11rem)] w-full items-center justify-center md:min-h-[calc(100dvh-8rem)]">
         <ErrorState onRetry={reload} />
       </div>
     )
@@ -375,26 +375,23 @@ function RingkasanAdmin() {
   return (
     <div
       aria-busy={loading}
-      className={
-        loading && !isFilteringMonth
-          ? 'pointer-events-none space-y-4 opacity-60 transition-opacity duration-200'
-          : 'space-y-4 opacity-100 transition-opacity duration-200'
-      }
+      className={`relative z-0 overflow-x-clip bg-cream dark:bg-charcoal ${loading && !isFilteringMonth
+        ? 'pointer-events-none space-y-4 opacity-60 transition-opacity duration-200'
+        : 'space-y-4 opacity-100 transition-opacity duration-200'
+        }`}
     >
       <style>{`
-        @keyframes adminFadeSlideUp {
+        @keyframes adminFadeIn {
           from {
             opacity: 0;
-            transform: translateY(8px);
           }
           to {
             opacity: 1;
-            transform: translateY(0);
           }
         }
       `}</style>
 
-      <div className="flex animate-[adminFadeSlideUp_0.25s_ease-out_both] items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <h2 className="font-semibold">Ringkasan pengeluaran</h2>
         <div className="hidden items-center gap-2 md:flex">
           {canResetMonth && (
@@ -418,8 +415,7 @@ function RingkasanAdmin() {
         </div>
       </div>
 
-      {/* Mobile: filter bulan di atas */}
-      <div className="flex animate-[adminFadeSlideUp_0.28s_ease-out_both] items-center gap-2 md:hidden">
+      <div className="flex items-center gap-2 md:hidden">
         <div className="flex-1">
           <DropdownSelect
             aria-label="Filter bulan"
@@ -444,83 +440,75 @@ function RingkasanAdmin() {
       {isFilteringMonth ? (
         <MonthFilterSkeleton />
       ) : (
-        <>
-          {/* Mobile: kartu bulanan + 2 kartu kecil */}
-          <div className="animate-[adminFadeSlideUp_0.32s_ease-out_0.04s_both] space-y-3 md:hidden">
+        <div className="space-y-4">
+          <div className="animate-[adminFadeIn_0.28s_ease-out_both] space-y-3 md:hidden">
             <Card className="relative overflow-hidden border-b-[3px] border-b-pumpkin p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center justify-between">
-                <p className="text-sm text-neutral-500 dark:text-neutral-400">{data.monthLabel}</p>
+                <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                  {data.monthLabel}
+                </p>
                 <Badge>Bulanan</Badge>
               </div>
-              <p className="mt-1 text-3xl font-bold">{formatRupiah(data.monthTotal)}</p>
+              <p className="mt-1 text-3xl font-bold">
+                {formatRupiah(data.monthTotal)}
+              </p>
             </Card>
             <div className="grid grid-cols-2 gap-3">
               <Card className="relative overflow-hidden border-b-[3px] border-b-pumpkin p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">Hari ini</p>
-                <p className="mt-1 text-lg font-bold">{formatRupiah(data.todayTotal)}</p>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                  Hari ini
+                </p>
+                <p className="mt-1 text-lg font-bold">
+                  {formatRupiah(data.todayTotal)}
+                </p>
               </Card>
               <Card className="relative overflow-hidden border-b-[3px] border-b-pumpkin p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">Minggu ini</p>
-                <p className="mt-1 text-lg font-bold">{formatRupiah(data.weekTotal)}</p>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                  Minggu ini
+                </p>
+                <p className="mt-1 text-lg font-bold">
+                  {formatRupiah(data.weekTotal)}
+                </p>
               </Card>
             </div>
           </div>
 
-          {/* Desktop / tablet: 3 kartu ringkasan */}
-          <div className="hidden animate-[adminFadeSlideUp_0.32s_ease-out_0.04s_both] grid-cols-3 gap-3 md:grid">
+          <div className="hidden animate-[adminFadeIn_0.28s_ease-out_both] grid-cols-3 gap-3 md:grid">
             {kartu.map((item) => (
-              <StatCard key={item.label} label={item.label} value={formatRupiah(item.value)} />
+              <StatCard
+                key={item.label}
+                label={item.label}
+                value={formatRupiah(item.value)}
+              />
             ))}
           </div>
 
-          <div className="grid animate-[adminFadeSlideUp_0.38s_ease-out_0.1s_both] grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-            <Card className="transition-shadow duration-200 hover:shadow-md">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-semibold">Grafik Pengeluaran</h2>
-                <span className="whitespace-nowrap text-xs text-neutral-500 dark:text-neutral-400">
-                  {data.chartLabel || '7 Hari Terakhir'}
-                </span>
-              </div>
-              <WeekChart data={data.chart} />
-            </Card>
-
-            <div className="flex flex-col rounded-2xl border border-leaf/30 bg-leaf/10 p-4 transition-all duration-200 hover:border-leaf/45 hover:shadow-sm sm:p-5">
-              <h2 className="flex items-center gap-2 font-semibold text-leaf">
-                <Lightbulb className="h-4 w-4" aria-hidden />
-                Rekomendasi
-              </h2>
-              {data.topCategory ? (
-                <>
-                  <p className="mt-3 hidden font-bold md:block">
-                    {data.topCategory.category}: {formatRupiah(data.topCategory.amount)}
-                  </p>
-                  <p className="mt-1.5 text-[11px] leading-[1.35] text-neutral-600 dark:text-neutral-300 sm:mt-2 sm:text-sm sm:leading-normal md:mt-1">
-                    Biaya {data.topCategory.category.toLowerCase()} paling besar. Bandingkan harga pemasok
-                    sebelum belanja berikutnya.
-                  </p>
-                </>
-              ) : (
-                <p className="mt-1.5 text-[11px] leading-[1.35] text-neutral-600 dark:text-neutral-300 sm:mt-2 sm:text-sm sm:leading-normal">
-                  Belum ada pengeluaran pada bulan ini.
-                </p>
-              )}
-              <div className="mt-auto hidden pt-4 md:block">
-                <LinkButton to="/laporan" variant="secondary" className="w-full">
-                  Lihat Laporan
-                </LinkButton>
-              </div>
+          <Card className="animate-[adminFadeIn_0.34s_ease-out_both] transition-shadow duration-200 hover:shadow-md">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-semibold">Grafik Pengeluaran</h2>
+              <span className="whitespace-nowrap text-xs text-neutral-500 dark:text-neutral-400">
+                {data.chartLabel || '7 Hari Terakhir'}
+              </span>
             </div>
-          </div>
+            <WeekChart data={data.chart} />
+          </Card>
 
-          <Card className="animate-[adminFadeSlideUp_0.44s_ease-out_0.16s_both] p-4 transition-shadow duration-200 hover:shadow-md md:p-5">
+          <Card className="animate-[adminFadeIn_0.4s_ease-out_both] p-4 transition-shadow duration-200 hover:shadow-md md:p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <h2 className="font-semibold">Pengeluaran terbaru</h2>
                 <span className="rounded-full bg-pumpkin/10 px-2 py-0.5 text-[11px] font-medium text-pumpkin dark:bg-pumpkin/20">
-                  {recentItems.length > 0 ? `${recentItems.length} terakhir` : '10 terakhir'}
+                  {recentItems.length > 0
+                    ? `${recentItems.length} terakhir`
+                    : '10 terakhir'}
                 </span>
               </div>
-              <Link to="/laporan" className="text-xs font-semibold text-pumpkin">Lihat laporan</Link>
+              <Link
+                to="/laporan"
+                className="shrink-0 whitespace-nowrap text-xs font-semibold text-pumpkin hover:underline"
+              >
+                Lihat laporan
+              </Link>
             </div>
             {recentItems.length === 0 ? (
               <EmptyState
@@ -536,20 +524,20 @@ function RingkasanAdmin() {
                       <Link
                         to={`/laporan/${item.id}?from=beranda`}
                         state={{ dari: 'beranda' }}
-                        className="group flex items-center gap-2 rounded-lg py-2.5 text-sm transition hover:bg-black/5 hover:text-pumpkin dark:hover:bg-white/5"
+                        className="group flex items-center gap-2.5 rounded-lg py-2.5 text-sm transition hover:bg-black/5 hover:text-pumpkin dark:hover:bg-white/5"
                       >
                         <span className="shrink-0 whitespace-nowrap text-neutral-500 dark:text-neutral-400 md:hidden">
                           {formatDateShort(item.date)}
                         </span>
-                        <span className="text-neutral-300 md:hidden" aria-hidden>•</span>
+                        <span
+                          className="text-neutral-300 md:hidden"
+                          aria-hidden
+                        >
+                          •
+                        </span>
                         <span className="hidden w-24 shrink-0 whitespace-nowrap text-neutral-500 dark:text-neutral-400 md:inline">
                           {formatDateMedium(item.date)}
                         </span>
-                        {item.itemCount != null && (
-                          <Badge tone="gray">
-                            <span className="capitalize md:normal-case">{item.itemCount} barang</span>
-                          </Badge>
-                        )}
                         {item.isNew && <Badge tone="green">Baru</Badge>}
                         <span className="min-w-0 flex-1 truncate font-semibold text-charcoal transition-colors group-hover:text-pumpkin dark:text-cream">
                           {item.merchant || 'Tanpa nama toko'}
@@ -583,7 +571,7 @@ function RingkasanAdmin() {
               </p>
             )}
           </Card>
-        </>
+        </div>
       )}
     </div>
   )
@@ -599,7 +587,7 @@ export default function DashboardPage() {
 
     const revealTimer = window.setTimeout(() => {
       setShowContent(true)
-    }, 1100)
+    }, 900)
 
     return () => window.clearTimeout(revealTimer)
   }, [iframeLoaded])
@@ -634,28 +622,30 @@ export default function DashboardPage() {
 
   if (role === 'owner') {
     return (
-      <div className="min-w-0">
+      <div className="min-w-0 pb-24 md:pb-6">
         <style>{`
-          @keyframes fadeSlideUp {
+          @keyframes ownerFadeIn {
             from {
               opacity: 0;
-              transform: translateY(8px);
             }
             to {
               opacity: 1;
-              transform: translateY(0);
             }
           }
         `}</style>
 
-        <div className="relative w-full overflow-hidden rounded-2xl">
+        <div className="relative w-full rounded-2xl">
           <IframeLoadingOverlay visible={isLoading} />
 
-          <div className={showContent ? 'animate-[fadeSlideUp_0.35s_ease-out_both]' : ''}>
+          <div
+            className={
+              showContent ? 'animate-[ownerFadeIn_0.35s_ease-out_both]' : ''
+            }
+          >
             <StreamlitBeranda
               title="Dashboard Lapis Labu"
               onLoad={() => setIframeLoaded(true)}
-              className="block w-full max-w-full overflow-hidden border-0 h-[clamp(480px,calc(100dvh-10rem),900px)] md:h-[clamp(560px,calc(100dvh-7.25rem),900px)]"
+              className="block w-full max-w-full rounded-2xl border-0 h-[3560px] sm:h-[2520px] lg:h-[1750px]"
             />
           </div>
         </div>

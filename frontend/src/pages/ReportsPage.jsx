@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { CalendarDays, ChevronDown, Download, Plus, RotateCcw, Search, TriangleAlert } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
@@ -251,10 +251,38 @@ export default function ReportsPage() {
   const [deleting, setDeleting] = useState(false)
   const [filtering, setFiltering] = useState(false)
 
+  const pillsScrollRef = useRef(null)
+  const [scrollProgress, setScrollProgress] = useState(0)
+  const [thumbRatio, setThumbRatio] = useState(0.45)
+
   // Tanggal transaksi terakhir di database. Dipakai sebagai tanggal acuan default,
   // supaya halaman tidak kosong saat bulan berjalan belum ada transaksi.
   const [latestDate, setLatestDate] = useState(null)
   const defaultRefDate = latestDate || initialToday
+
+  useEffect(() => {
+    const el = pillsScrollRef.current
+    if (!el) return undefined
+
+    function updateScrollBar() {
+      const maxScroll = el.scrollWidth - el.clientWidth
+      if (maxScroll <= 0) {
+        setThumbRatio(1)
+        setScrollProgress(0)
+        return
+      }
+      setThumbRatio(Math.max(0.25, el.clientWidth / el.scrollWidth))
+      setScrollProgress(el.scrollLeft / maxScroll)
+    }
+
+    updateScrollBar()
+    el.addEventListener('scroll', updateScrollBar, { passive: true })
+    window.addEventListener('resize', updateScrollBar)
+    return () => {
+      el.removeEventListener('scroll', updateScrollBar)
+      window.removeEventListener('resize', updateScrollBar)
+    }
+  }, [isMobile])
 
   useEffect(() => {
     let alive = true
@@ -416,6 +444,7 @@ export default function ReportsPage() {
         <Divider />
         <Link
           to={`/laporan/${row.id}/ubah${location.search}`}
+          state={{ dari: 'laporan' }}
           className="font-semibold transition hover:text-pumpkin"
         >
           Ubah
@@ -494,33 +523,53 @@ export default function ReportsPage() {
     </button>
   )
 
+  const thumbWidthPct = thumbRatio * 100
+  const thumbLeftPct = scrollProgress * (100 - thumbWidthPct)
+
   const categoryPills = (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div
-        role="tablist"
-        aria-label="Filter kategori"
-        className="-mx-4 flex flex-1 items-center gap-2 overflow-x-auto px-4 pb-1 no-scrollbar md:mx-0 md:flex-wrap md:px-0 md:pb-0"
-      >
-        {CATEGORY_PILLS.map((pill) => {
-          const active = draft.category === pill.value
-          return (
-            <button
-              key={pill.value || 'all'}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => update({ category: pill.value })}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${active
-                ? 'bg-pumpkin text-white shadow-sm'
-                : 'bg-white text-neutral-600 ring-1 ring-black/10 hover:border-pumpkin/40 hover:text-pumpkin dark:bg-charcoal-card dark:text-neutral-300 dark:ring-white/10'
-                }`}
-            >
-              {pill.label}
-            </button>
-          )
-        })}
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          ref={pillsScrollRef}
+          role="tablist"
+          aria-label="Filter kategori"
+          className="-mx-4 flex flex-1 items-center gap-2 overflow-x-auto px-4 pb-0.5 scrollbar-none md:mx-0 md:flex-wrap md:px-0 md:pb-0"
+        >
+          {CATEGORY_PILLS.map((pill) => {
+            const active = draft.category === pill.value
+            return (
+              <button
+                key={pill.value || 'all'}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => update({ category: pill.value })}
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${active
+                  ? 'bg-pumpkin text-white shadow-sm'
+                  : 'bg-white text-neutral-600 ring-1 ring-black/10 hover:border-pumpkin/40 hover:text-pumpkin dark:bg-charcoal-card dark:text-neutral-300 dark:ring-white/10'
+                  }`}
+              >
+                {pill.label}
+              </button>
+            )
+          })}
+        </div>
+        {!isMobile && resetButton}
       </div>
-      {!isMobile && resetButton}
+
+      {/* Garis oren indikator geser pill kategori di mobile */}
+      <div
+        aria-hidden
+        className="relative h-1 w-full overflow-hidden rounded-full bg-pumpkin/20 dark:bg-pumpkin/25 md:hidden"
+      >
+        <div
+          style={{
+            width: `${thumbWidthPct}%`,
+            transform: `translateX(${(thumbLeftPct / thumbWidthPct) * 100}%)`,
+          }}
+          className="h-full rounded-full bg-pumpkin transition-transform duration-100 ease-out"
+        />
+      </div>
     </div>
   )
 
@@ -649,12 +698,16 @@ export default function ReportsPage() {
                     className="py-3 transition-colors duration-150 hover:bg-cream/60 dark:hover:bg-white/5"
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <p className="flex items-center gap-2 whitespace-nowrap text-sm font-medium">
-                        {formatDateShort(row.date)}
-                        <span className="text-neutral-300" aria-hidden>
+                      <p className="flex min-w-0 items-center gap-2 text-sm font-medium">
+                        <span className="shrink-0 whitespace-nowrap">
+                          {formatDateShort(row.date)}
+                        </span>
+                        <span className="shrink-0 text-neutral-300" aria-hidden>
                           •
                         </span>
-                        <Badge tone="gray">{row.itemCount} barang</Badge>
+                        <Badge tone="gray" className="max-w-36 truncate">
+                          {row.merchant || 'Tanpa nama toko'}
+                        </Badge>
                       </p>
                       <p className="shrink-0 whitespace-nowrap text-sm font-bold">
                         {formatRupiah(row.displayAmount)}
