@@ -31,6 +31,16 @@ const uploadExpense = async (req, res) => {
         return error(res, 'Terjadi kesalahan pada server', 500);
     }
 };
+// Nota dianggap benar-benar terbaca hanya jika ada barang atau nominal yang terisi.
+// Layanan AI tetap membalas 'success' walau fotonya bukan nota, jadi hasil kosong
+// harus diperlakukan sebagai gagal baca supaya pengguna diminta foto ulang atau isi manual.
+const notaKosong = (hasil) => {
+    if (!hasil) return true;
+    const items = Array.isArray(hasil.daftar_barang) ? hasil.daftar_barang : [];
+    if (items.length > 0) return false;
+    if (Number(hasil.total_nominal) > 0) return false;
+    return true;
+};
 const scanExpense = async (req, res) => {
     try {
         const foto = await simpanFoto(req);
@@ -40,6 +50,10 @@ const scanExpense = async (req, res) => {
         let pesan = null;
         try {
             hasil = await ai.scanNota(req.file.buffer, req.detected.tipe);
+            if (notaKosong(hasil)) {
+                status = 'failed';
+                pesan = 'Nota tidak terbaca. Pastikan foto jelas dan tidak terpotong, atau isi manual.';
+            }
         } catch (err) {
             status = err.status === 'timeout' ? 'timeout' : 'failed';
             pesan = err.message;
