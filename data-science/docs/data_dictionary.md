@@ -1,4 +1,4 @@
-# Data Dictionary & Skema Data | Lapis Labu AI Expense Tracker
+# Data Dictionary & Skema Data | UMKM Lapis Labu Samarinda
 
 Dokumen ini merinci struktur tabel database, aturan validasi data, serta kolom turunan hasil rekayasa fitur (*feature engineering*) yang digunakan pada tahapan **Data Analysis**, **Machine Learning**, dan **Streamlit Dashboard**.
 

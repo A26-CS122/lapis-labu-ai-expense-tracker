@@ -2,21 +2,21 @@
 
 ## Deskripsi Pengerjaan
 
-Direktori `data-science/` berisi seluruh alur kerja analitik data, pemodelan *Machine Learning*, dan dasbor visualisasi untuk operasional **UMKM Lapis Labu Samarinda**. Hasil dari modul ini menjadi sumber analitik dan dasbor yang disematkan pada aplikasi web Si Lapis Labu (khususnya komponen `StreamlitBeranda` untuk peran `Owner`) dan dapat diakses langsung di [Dashboard Streamlit Lapis Labu](https://dashboard-lapislabu.streamlit.app/).
+Direktori `data-science/` berisi seluruh alur kerja analitik data, pemodelan *Machine Learning*, dan dasbor visualisasi untuk operasional **UMKM Lapis Labu Samarinda**. Hasil dari modul ini menjadi sumber analitik dan dasbor yang terhubung langsung ke database PostgreSQL Supabase (`DATABASE_URL`) dan disematkan pada aplikasi web Si Lapis Labu (komponen `StreamlitBeranda` untuk peran `Owner`), serta dapat diakses langsung di [Dashboard Streamlit Lapis Labu](https://dashboard-lapislabu.streamlit.app/).
 
 Yang dikerjakan tim Data Science:
 
-- **Analisis data eksploratif (EDA) & pembersihan data:** mengolah 1.000 baris transaksi periode Agustus – November 2026 menjadi dataset bersih tervalidasi (`1.000` baris × `24` kolom) untuk menjawab pertanyaan bisnis utama.
-- **Rekayasa fitur waktu & korelasi:** membentuk 6 kolom turunan waktu (`bulan`, `minggu_ke`, `nama_hari`, `minggu_ke_bulan_ini`, `label_bulan`, `label_mingguan`) dan memetakan korelasi harga satuan terhadap subtotal ($r = 0.55$).
-- **Deteksi anomali & pantauan stabilitas harga:** merancang sistem peringatan dini berbasis *Z-Score* untuk transaksi bernominal ekstrem serta pemantauan kenaikan harga >10% pada 25 item rutin.
-- **Pemodelan prediksi pengeluaran:** melatih dan mengevaluasi model `Linear Regression` (baseline) dan `Random Forest Regressor`, lalu menyimpan model terbaik ke format `.joblib`.
-- **Dashboard interaktif Streamlit:** membangun `dashboard.py` yang terhubung ke database aktif/API dengan *auto-refresh* setiap 5 detik, KPI pengeluaran, grafik tren mingguan & harian, pantauan harga bahan baku utama, serta panel deteksi anomali.
+- **Analisis data eksploratif (EDA) & pembersihan data:** merumuskan masalah UMKM dan pertanyaan bisnis, mengolah 1.000 baris transaksi periode Agustus – November 2026 menjadi dataset bersih tervalidasi (`1.000` baris × `24` kolom) tanpa *missing values* maupun duplikat.
+- **Rekayasa fitur waktu & kesepakatan data:** menyusun *data dictionary* dan kesepakatan skema lintas tim (termasuk pelabelan `sumber_data` untuk data primer `UMKM_Primer` dan `dummy`), serta membentuk 6 kolom turunan waktu (`bulan`, `minggu_ke`, `nama_hari`, `minggu_ke_bulan_ini`, `label_bulan`, `label_mingguan`).
+- **Deteksi anomali & pantauan stabilitas harga:** merancang sistem peringatan dini berbasis *Z-Score* ($\text{Mean} + 2 \times \text{SD}$) untuk transaksi bernominal ekstrem serta pemantauan kenaikan harga >10% pada 25 item rutin.
+- **Pemodelan prediksi pengeluaran:** menyiapkan pembagian data *train/test* tanpa kebocoran data, melatih dan membandingkan `Linear Regression` (baseline) vs `Random Forest Regressor` dengan metrik `MAE`, `RMSE`, dan `R²`, serta menyimpan model terpilih ke `.joblib`.
+- **Dashboard interaktif Streamlit:** membangun `dashboard.py` yang terhubung langsung ke database PostgreSQL Supabase via `DATABASE_URL` (`psycopg2-binary`) dengan *auto-refresh* setiap 5 detik, KPI pengeluaran, grafik tren mingguan & harian, pantauan harga bahan baku utama, panel deteksi anomali, serta integrasi penuh ke Front-End React.
 
 | Modul | Folder | Fokus Utama |
 |---|---|---|
-| Data Analysis | `data-analysis/` | Pembersihan data, *feature engineering*, EDA, dan visualisasi |
+| Data Analysis | `data-analysis/` | Pembersihan data (*data wrangling*), *feature engineering*, EDA, dan visualisasi |
 | Machine Learning | `machine-learning/` | Deteksi anomali, pantauan inflasi harga item, pelatihan & evaluasi model `.joblib` |
-| Streamlit App | `streamlit-app/` | Dashboard analitik real-time untuk *Owner* ([Live App](https://dashboard-lapislabu.streamlit.app/)) |
+| Streamlit App | `streamlit-app/` | Dashboard analitik real-time terhubung ke database Supabase ([Live App](https://dashboard-lapislabu.streamlit.app/)) |
 | Dokumentasi | `docs/` | Rumusan masalah bisnis, *data dictionary*, dan kesepakatan skema lintas tim |
 
 ## Struktur Proyek Data Science
@@ -63,12 +63,12 @@ data-science/
 
 | Teknologi | Fungsi |
 |---|---|
-| Python 3, Pandas, NumPy | Pengolahan, pembersihan, dan agregasi data transaksi |
+| Python 3, Pandas, NumPy | Pengolahan, pembersihan (*data wrangling*), dan agregasi data transaksi |
 | Scikit-Learn & Joblib | Pelatihan, evaluasi (`MAE`, `RMSE`, `R²`), dan serialisasi model prediksi |
 | Jupyter Notebook / Google Colab | Eksplorasi data (EDA) dan eksperimen *Machine Learning* |
 | Streamlit & `streamlit-autorefresh` | Antarmuka dashboard analitik real-time dengan penyegaran otomatis |
 | Plotly | Grafik interaktif tren mingguan dan rata-rata harian |
-| `requests`, `python-dotenv`, `psycopg2-binary` | Koneksi ke REST API / Supabase / PostgreSQL dan konfigurasi environment |
+| `psycopg2-binary`, `requests`, `python-dotenv` | Koneksi langsung ke database PostgreSQL Supabase (`DATABASE_URL`), REST API cadangan, dan konfigurasi environment |
 
 ## Cara Menjalankan Dashboard Streamlit
 
@@ -84,21 +84,55 @@ Variabel lingkungan yang digunakan pada `streamlit-app/dashboard.py`:
 
 | Variabel | Bawaan | Fungsi |
 |---|---|---|
-| `API_BASE_URL` | `http://127.0.0.1:8000/api/v1` | Endpoint dasar layanan data transaksi. |
+| `DATABASE_URL` | kosong (wajib di produksi) | Connection string PostgreSQL Supabase sebagai sumber data utama dashboard (`psycopg2`). |
 | `LAPORAN_PAGE_URL` | `http://localhost:5173/laporan` | URL halaman Laporan pada Front-End React untuk navigasi dari *embed*. |
 | `AUTOREFRESH_MS` | `5000` | Interval penyegaran data otomatis dalam milidetik (`0` untuk menonaktifkan). |
-| `SUPABASE_URL` | kosong | URL proyek Supabase untuk sumber data cadangan. |
-| `SUPABASE_KEY` | kosong | Kunci akses Supabase. |
+| `API_BASE_URL` | `http://127.0.0.1:8000/api/v1` | Endpoint cadangan layanan data transaksi apabila koneksi database tidak tersedia. |
+| `SUPABASE_URL` | kosong | URL proyek Supabase untuk sumber data cadangan REST. |
+| `SUPABASE_KEY` | kosong | Kunci akses Supabase untuk sumber data cadangan REST. |
 
-## Bukti Implementasi Tech Stack
+## Bukti Implementasi & Checklist Pengerjaan
 
-| Item | Bukti |
-|---|---|
-| Dataset bersih tervalidasi lintas tim | `data-analysis/data/processed/dataset_bersih_UMKM_Lapis_Labu.csv` (`1.000` baris × `24` kolom, 0 *missing values*, 0 duplikat) |
-| Analisis eksploratif & insight bisnis terdokumentasi | `data-analysis/notebook/Proyek_Analisis_Data_UMKM_Lapis_Labu_Samarinda.ipynb` |
-| Model prediksi dilatih, dievaluasi, dan disimpan | `machine-learning/models/model_prediksi_pengeluaran_lapis_labu.joblib` (`Linear Regression` lebih unggul dari `Random Forest Regressor`) |
-| Logika deteksi anomali & pantauan harga diterapkan | `streamlit-app/dashboard.py` (*Z-Score* anomali + peringatan kenaikan harga >10% pada 25 item rutin) |
-| Dashboard aktif & terhubung ke Front-End | [Dashboard Streamlit](https://dashboard-lapislabu.streamlit.app/) disematkan melalui komponen `StreamlitBeranda.jsx` di Front-End React |
+### 1. Data Analysis — 7/7 ✅
+
+| # | Item | Status | Bukti |
+|---|---|---|---|
+| 1 | Mengidentifikasi dan menganalisis bersama tim masalah UMKM serta peran data dalam solusi | ✅ | `docs/business_problem.md` merumuskan masalah pencatatan operasional Lapis Labu Samarinda dan peran data untuk efisiensi biaya |
+| 2 | Merumuskan pertanyaan bisnis yang dapat dijawab melalui analisis data | ✅ | 4 pertanyaan bisnis utama di `docs/business_problem.md` dan `data-analysis/notebook/Proyek_Analisis_Data_UMKM_Lapis_Labu_Samarinda.ipynb` |
+| 3 | Melakukan seluruh tahapan pengolahan data (*data wrangling*) | ✅ | Tahap *Gathering*, *Assessing*, *Cleaning*, dan *Feature Engineering* pada notebook EDA (0 *missing values*, 0 duplikat) |
+| 4 | Mengolah dan menganalisis data untuk menjawab pertanyaan bisnis disertai penjelasan proses dan hasil | ✅ | Analisis dominasi `Bahan Baku` (67% / Rp 227.067.770), puncak Minggu ke-47 (Rp 30.653.070), dan hari Jumat tertinggi (Rp 443.696/item) di notebook & `data-analysis/README.md` |
+| 5 | Menyajikan temuan dan rekomendasi yang mudah dipahami serta relevan dengan solusi tim | ✅ | Visualisasi *bar chart*, tren mingguan/harian, *heatmap* korelasi, dan bagian *Conclusion & Recommendation* di notebook EDA |
+| 6 | Menyediakan data atau hasil analisis yang dapat digunakan anggota tim lain disertai panduan penggunaannya | ✅ | `data-analysis/data/processed/dataset_bersih_UMKM_Lapis_Labu.csv` (`1.000` baris × `24` kolom) beserta panduan di `docs/data_dictionary.md` dan `docs/kesepakatan_data.md` |
+| 7 | Memeriksa ketepatan data dan hasil analisis sebelum digunakan dalam solusi akhir | ✅ | Validasi tipe data, konsistensi `subtotal == satuan_harga * jumlah_barang`, dan verifikasi angka antara notebook dan dashboard |
+
+### 2. Data Preparation & Feature Engineering — 4/4 ✅
+
+| # | Item | Status | Bukti |
+|---|---|---|---|
+| 8 | Menyepakati kebutuhan dan format data bersama tim Gen AI, serta melabeli data dummy beserta sumber dan keterbatasannya | ✅ | `docs/kesepakatan_data.md` menetapkan format ISO tanggal, nominal murni, penamaan barang *Title Case*, dan label `sumber_data` (`UMKM_Primer` vs `dummy`) beserta keterbatasannya |
+| 9 | Melakukan pelabelan, transformasi, atau *feature engineering* sesuai kebutuhan model | ✅ | Penambahan 6 kolom fitur waktu (`bulan`, `minggu_ke`, `nama_hari`, `minggu_ke_bulan_ini`, `label_bulan`, `label_mingguan`) dan agregasi harian |
+| 10 | Menyusun kamus data (*data dictionary*) agar dataset mudah digunakan | ✅ | `docs/data_dictionary.md` mendokumentasikan 5 tabel database dan seluruh 24 kolom dataset bersih |
+| 11 | Menyiapkan pembagian data yang sesuai untuk *training* dan *testing* serta mencegah kebocoran data | ✅ | Pemisahan *train/test split* pada notebook ML serta eliminasi fitur kolinear (`minggu_ke` dipisah dari `bulan`, $r = 0.97$) |
+
+### 3. Machine Learning — 5/5 ✅
+
+| # | Item | Status | Bukti |
+|---|---|---|---|
+| 12 | Mengembangkan model *regression*, deteksi anomali, dan pemantauan tren sesuai kebutuhan fitur | ✅ | Model regresi pengeluaran (`Linear Regression` & `Random Forest Regressor`), deteksi anomali *Z-Score* ($\text{Mean} + 2 \times \text{SD}$), dan pantauan kenaikan harga >10% |
+| 13 | Melakukan *feature engineering* dan mengevaluasi pengaruhnya terhadap kinerja model | ✅ | Transformasi fitur waktu & agregasi subtotal item pada `Proyek_Machine_Learning_UMKM_Lapis_Labu_Samarinda.ipynb` |
+| 14 | Menguji model pada data uji dengan pembagian data dan metrik evaluasi yang sesuai | ✅ | Evaluasi data uji menggunakan metrik `MAE`, `RMSE`, dan `R²` |
+| 15 | Membandingkan hasil model dan menjelaskan keterbatasannya | ✅ | `Linear Regression` (`MAE` Rp 455.058,93; `RMSE` Rp 693.260,83; `R²` -0,1463) mengungguli `Random Forest Regressor` (`MAE` Rp 510.497,75; `RMSE` Rp 824.908,14; `R²` -0,6230) dan disimpan ke `.joblib`, disertai catatan keterbatasan data historis & *outlier* |
+| 16 | Mengintegrasikan hasil prediksi/analitik ke aplikasi web bersama tim Full-stack | ✅ | Logika deteksi anomali dan pantauan stabilitas harga berjalan di `streamlit-app/dashboard.py` dan terintegrasi ke Front-End React (`StreamlitBeranda.jsx`) |
+
+### 4. Streamlit Dashboard — 5/5 ✅
+
+| # | Item | Status | Bukti |
+|---|---|---|---|
+| 17 | Mengembangkan dasbor interaktif menggunakan Streamlit dan Plotly | ✅ | `streamlit-app/dashboard.py` dideploy aktif di [https://dashboard-lapislabu.streamlit.app/](https://dashboard-lapislabu.streamlit.app/) |
+| 18 | Menampilkan indikator bisnis dan filter yang relevan untuk memahami kondisi bisnis | ✅ | Kartu KPI pengeluaran, `Top: Bahan Baku`, 4 kartu pantauan bahan baku utama, filter periode & kategori, grafik tren mingguan/harian, dan tabel deteksi anomali |
+| 19 | Menyediakan pembaruan data melalui koneksi ke sumber data | ✅ | Terhubung langsung ke database PostgreSQL Supabase melalui `DATABASE_URL` (`psycopg2-binary`) dengan *auto-refresh* setiap 5 detik |
+| 20 | Memprioritaskan data primer UMKM dan melabeli data pelengkap (*dummy*) dengan jelas | ✅ | Kolom `sumber_data` membedakan data primer UMKM dan data pelengkap sesuai karakteristik asli |
+| 21 | Mengintegrasikan dasbor ke aplikasi web bersama tim Full-stack | ✅ | Disematkan ke komponen `StreamlitBeranda.jsx` di Front-End React (`VITE_DASHBOARD_URL`) dengan sinkronisasi tema & navigasi ke `/laporan` |
 
 ## Dokumentasi Lain
 
@@ -107,7 +141,7 @@ Variabel lingkungan yang digunakan pada `streamlit-app/dashboard.py`:
 | [Dashboard Streamlit (Live)](https://dashboard-lapislabu.streamlit.app/) | Aplikasi dashboard analitik yang telah dideploy di Streamlit Community Cloud |
 | [Data Analysis README](./data-analysis/README.md) | Rincian sumber data, pertanyaan bisnis, *insight*, dan alur notebook EDA |
 | [Machine Learning README](./machine-learning/README.md) | Fokus analitik, perbandingan model, deteksi anomali, dan pantauan harga |
-| [Streamlit App README](./streamlit-app/README.md) | Fitur dashboard, konfigurasi *environment variables*, dan panduan *deployment* |
+| [Streamlit App README](./streamlit-app/README.md) | Fitur dashboard, konfigurasi `DATABASE_URL`, dan panduan *deployment* |
 | [Business Problem](./docs/business_problem.md) | Latar belakang masalah, pertanyaan bisnis, dan metrik analitik |
 | [Data Dictionary](./docs/data_dictionary.md) | Skema 5 tabel database dan definisi 24 kolom dataset bersih |
-| [Kesepakatan Data](./docs/kesepakatan_data.md) | Standar format nilai, aturan validasi, dan integrasi antar-divisi |
+| [Kesepakatan Data](./docs/kesepakatan_data.md) | Standar format nilai, aturan validasi, keterbatasan data dummy, dan integrasi antar-divisi |

@@ -1,6 +1,6 @@
-# Kesepakatan Skema & Format Data | Lapis Labu AI Expense Tracker
+# Kesepakatan Skema & Format Data | UMKM Lapis Labu Samarinda
 
-Dokumen ini merupakan kesepakatan resmi lintas tim (**Data Analyst**, **Machine Learning**, **Gen AI**, dan **Full-Stack Developer**) mengenai struktur database, penamaan kolom, format nilai, serta aturan validasi data pengeluaran operasional **UMKM Lapis Labu Samarinda**.
+Dokumen ini merupakan kesepakatan resmi lintas tim (**Data Analyst**, **Machine Learning**, **Gen AI**, dan **Full-Stack Developer**) mengenai struktur database, penamaan kolom, format nilai, penggunaan serta keterbatasan data *dummy*, dan aturan validasi data pengeluaran operasional **UMKM Lapis Labu Samarinda**.
 
 ## 1. Struktur Tabel Database Utama
 
@@ -57,7 +57,14 @@ Menyimpan hak akses pengguna sistem (pemilik dan staf pencatat).
 - `password`: Kata sandi terenkripsi (*bcrypt* hash).
 - `role`: Peran pengguna (`Owner` atau `Admin`).
 
-## 2. Kesepakatan Format Data & Aturan Validasi
+## 2. Kebijakan Data Primer, Data Dummy, & Keterbatasannya
+
+1. **Prioritas Data Primer:** Data primer yang diperoleh langsung dari catatan transaksi dan nota pembelian riil UMKM Lapis Labu Samarinda diprioritaskan sebagai acuan utama struktur barang, rentang harga, dan pola belanja.
+2. **Penggunaan Data Dummy:** Karena jumlah catatan historis primer belum mencukupi untuk eksplorasi tren multi-bulan dan pelatihan model, ditambahkan data pelengkap (*dummy*) terstruktur yang disusun mengikuti karakteristik data asli.
+3. **Pelabelan Wajib (`sumber_data`):** Setiap baris pada dataset wajib memiliki label `sumber_data` (`UMKM_Primer` untuk data riil UMKM atau `dummy` untuk data pelengkap) agar tim dapat memfilter atau mengaudit sumber data kapan saja.
+4. **Keterbatasan Penggunaan:** Pola fluktuasi dan nilai evaluasi model pada periode awal masih dipengaruhi oleh porsi data *dummy* serta keberadaan *outlier* ekstrem. Seiring bertambahnya pencatatan transaksi riil di database produksi, kalibrasi ambang batas anomali dan pelatihan ulang model perlu dilakukan menggunakan data riil UMKM.
+
+## 3. Kesepakatan Format Data & Aturan Validasi
 
 Seluruh alur pertukaran data (ekspor CSV, input manual, hasil pindai OCR Gen AI, hingga pelatihan model ML) wajib mematuhi aturan berikut:
 
@@ -69,8 +76,8 @@ Seluruh alur pertukaran data (ekspor CSV, input manual, hasil pindai OCR Gen AI,
 | **Penamaan Barang** | *Title Case* konsisten tanpa singkatan ambigu agar mudah dilacak tren inflasinya | `Telur Ayam`, `Tepung Terigu` | `tlr ayam`, `TEPUNG`, `telur` |
 | **Label Sumber Dataset** | Wajib mencantumkan kolom `sumber_data` pada dataset analisis | `UMKM_Primer` atau `dummy` | Kosong / `NULL` |
 
-## 3. Kesepakatan Integrasi Antar-Divisi
+## 4. Kesepakatan Integrasi Antar-Divisi
 
-1. **Data Analyst ke Full-Stack & Streamlit:** Menyediakan agregasi rekapitulasi kategori, tren pengeluaran mingguan, serta identifikasi hari dengan rata-rata pengeluaran tertinggi untuk ditampilkan pada halaman **Beranda** dan **Laporan**.
+1. **Data Analyst ke Full-Stack & Streamlit:** Menyediakan agregasi rekapitulasi kategori, tren pengeluaran mingguan, serta identifikasi hari dengan rata-rata pengeluaran tertinggi untuk ditampilkan pada halaman **Beranda** (terhubung ke database PostgreSQL Supabase via `DATABASE_URL`) dan **Laporan**.
 2. **Data Analyst ke Machine Learning:** Menyediakan `dataset_bersih_UMKM_Lapis_Labu.csv` (`1.000` baris × `24` kolom) sebagai basis perhitungan ambang batas anomali (*Z-Score*: $\text{Mean} + 2 \times \text{SD}$) dan pelatihan model prediksi pengeluaran.
 3. **Data Analyst ke Gen AI:** Menyediakan daftar kamus nama barang & kategori baku sebagai acuan *mapping* hasil pembacaan struk (OCR) dan konteks narasi rekomendasi penghematan bagi pemilik UMKM.
