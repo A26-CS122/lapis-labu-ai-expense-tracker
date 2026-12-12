@@ -1,7 +1,3 @@
-INSERT INTO "user" (id, nama, email, status, password, role) VALUES
-('USR-001', 'Norma Ufiati', 'norma.ufiati@lapislabu.id', 'Aktif', '$2b$10$GantiDenganHashBcryptYangValid1234567890123456789012', 'Admin')
-ON CONFLICT (id) DO NOTHING;
-
 INSERT INTO kategori_barang (id, nama_kategori) VALUES
 ('KAT-001', 'Bahan Baku'),
 ('KAT-002', 'Kemasan'),
