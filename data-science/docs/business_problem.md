@@ -1,4 +1,4 @@
-# Business Problem & Pertanyaan Analitik | Lapis Labu AI Expense Tracker
+# Business Problem & Pertanyaan Analitik | UMKM Lapis Labu Samarinda
 
 Dokumen ini merumuskan latar belakang permasalahan bisnis, pertanyaan analitik utama, serta target luaran yang menjadi acuan seluruh pengerjaan pada direktori **Data Science** (`data-analysis/`, `machine-learning/`, dan `streamlit-app/`) untuk operasional **UMKM Lapis Labu Samarinda**.
 

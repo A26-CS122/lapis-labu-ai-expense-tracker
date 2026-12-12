@@ -6,8 +6,8 @@ Proyek ini berfokus pada pengolahan, pembersihan, dan analisis eksploratif data 
 
 ## Sumber & Struktur Data
 
-1. **Data Primer UMKM:** Catatan transaksi dan nota pembelian riil dari operasional harian UMKM Lapis Labu Samarinda.
-2. **Data Dummy / Terskenario:** Data pelengkap terstruktur yang disusun berdasarkan [Data Dictionary](../docs/data_dictionary.md) untuk memperkaya variasi pola transaksi.
+1. **Data Primer UMKM:** Catatan transaksi dan nota pembelian riil dari operasional harian UMKM Lapis Labu Samarinda (diprioritaskan sebagai basis karakteristik data).
+2. **Data Dummy / Terskenario:** Data pelengkap terstruktur yang disusun berdasarkan [Data Dictionary](../docs/data_dictionary.md) dan diberi label jelas pada kolom `sumber_data` untuk memperkaya variasi pola transaksi.
 3. **Dataset Gabungan Mentah:** `data/raw/dataset_UMKM_Lapis_Labu.csv` (`1.000` baris × `18` kolom awal sebelum *feature engineering*).
 4. **Dataset Bersih:** `data/processed/dataset_bersih_UMKM_Lapis_Labu.csv` (`1.000` baris × `24` kolom setelah *feature engineering*).
 
@@ -46,7 +46,19 @@ Hasil analisis data diterapkan langsung ke dalam komponen aplikasi Streamlit **B
 - **Dominasi Bahan Baku & Korelasi Harga Satuan:** Diterjemahkan menjadi kartu KPI kategori teratas (`Top: Bahan Baku`), banner **Pantauan Harga Aktif** (memantau kenaikan >10% pada 25 item rutin), serta 4 kartu pemantau harga bahan baku utama (*Tepung Terigu*, *Telur Ayam*, *Gula Pasir*, *Labu Kuning*).
 - **Feature Engineering Waktu (`minggu_ke` & `nama_hari`):** Menjadi sumbu utama pada grafik **Tren Mingguan** dan **Rata-rata Harian Sen–Min** yang menyoroti hari Jumat sebagai rata-rata pengeluaran tertinggi.
 - **Distribusi Data Right-Skewed:** Menjadi dasar fitur **Sistem Peringatan Dini (Deteksi Anomali)** untuk menandai transaksi dengan nominal sangat tinggi agar ditinjau pemilik usaha.
-- **Seeding Database Aktif:** Dataset bersih (`1.000` baris) digunakan sebagai data awal (*baseline*) pada database produksi yang terus diperbarui secara *real-time*.
+- **Seeding Database Aktif:** Dataset bersih (`1.000` baris) digunakan sebagai data awal (*baseline*) pada database PostgreSQL Supabase yang terus diperbarui secara *real-time*.
+
+## Checklist Implementasi Data Analysis
+
+| # | Item | Status | Bukti |
+|---|---|---|---|
+| 1 | Identifikasi masalah UMKM & peran data bersama tim | ✅ | `../docs/business_problem.md` |
+| 2 | Rumusan pertanyaan bisnis yang terjawab lewat analisis data | ✅ | `../docs/business_problem.md` & notebook EDA |
+| 3 | Seluruh tahapan *data wrangling* | ✅ | *Gathering*, *Assessing*, *Cleaning*, dan *Feature Engineering* di notebook EDA |
+| 4 | Pengolahan, analisis data, serta penjelasan proses & hasil | ✅ | Statistik deskriptif, agregasi kategori/mingguan/harian, dan korelasi di notebook EDA |
+| 5 | Penyajian temuan & rekomendasi yang relevan untuk tim | ✅ | Visualisasi & bagian *Conclusion & Recommendation* di notebook EDA |
+| 6 | Penyediaan dataset bersih & panduan penggunaan untuk tim lain | ✅ | `data/processed/dataset_bersih_UMKM_Lapis_Labu.csv` (`24` kolom), `../docs/data_dictionary.md`, `../docs/kesepakatan_data.md` |
+| 7 | Pemeriksaan ketepatan data sebelum dipakai di solusi akhir | ✅ | Validasi 0 *missing values*, 0 duplikat, konsistensi `subtotal`, dan sinkronisasi angka ke dashboard |
 
 ## Handover ke Tim Lanjutan
 
@@ -54,4 +66,4 @@ Hasil analisis data diterapkan langsung ke dalam komponen aplikasi Streamlit **B
 - **Alokasi Penggunaan:**
   1. **Machine Learning (ML):** Basis pelatihan model prediksi dan kalibrasi ambang batas deteksi anomali.
   2. **Generative AI (Gen AI):** Kamus acuan nama barang & kategori baku untuk pemetaan hasil OCR struk.
-  3. **Database Deployment & Seed Data:** Data *baseline* operasional untuk back-end dan dashboard Streamlit.
+  3. **Database Deployment & Seed Data:** Data *baseline* operasional di PostgreSQL Supabase untuk back-end dan dashboard Streamlit.
