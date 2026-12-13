@@ -26,7 +26,7 @@ Endpoint yang disediakan:
 | `GET /` | Health check | Memastikan layanan AI aktif (`status: online`) |
 | `POST /api/klasifikasi` | Klasifikasi teks barang | Memprediksi kategori 1 item dari input teks manual |
 | `POST /api/scan-nota` | OCR nota + klasifikasi item | Mengekstrak foto nota (`JPG`/`PNG`/`WEBP`, maks 5 MB) via Gemini API lalu mengklasifikasikan tiap item |
-| `GET /docs` | Swagger UI (OpenAPI) | Dokumentasi API interaktif di [Swagger UI Produksi](https://www.google.com/search?q=https%3A%2F%2Ffastapi-ai-production-lapislabu.up.railway.app%2Fdocs) |
+| `GET /docs` | Swagger UI (OpenAPI) | Dokumentasi API interaktif di [Swagger UI Produksi](https://fastapi-ai-production-lapislabu.up.railway.app/docs) |
 
 ## Struktur Proyek AI
 
@@ -77,22 +77,41 @@ genai/
 
 ### 3. Pemeriksaan Keseimbangan Kelas Dataset
 
-Pada dataset dari tim Data Science (`1.000` baris transaksi), distribusi kelas pengeluaran tidak seimbang karena kategori `Bahan Baku` mendominasi sekitar 67% transaksi (`600` dari `1.000` baris), diikuti `Kemasan` (18%), `Operasional` (10%), dan `Lainnya` (5%).
+Dataset dari tim Data Science (`1.000` baris transaksi) tidak seimbang. Jumlah barisnya per kategori:
 
-- **Penanganan yang diterapkan:** `[Isi teknik penanganan imbalance yang diterapkan saat training di Colab, misalnya: class_weight="balanced" pada LinearSVC / oversampling / augmentasi data teks nota]` serta proteksi OOV ke kelas `"Lainnya"` pada tahap inferensi di `app/main.py`.
+| Kategori | Jumlah baris | Persentase baris |
+|---|---|---|
+| `Bahan Baku` | 600 | 60,0% |
+| `Kemasan` | 187 | 18,7% |
+| `Operasional` | 144 | 14,4% |
+| `Lainnya` | 69 | 6,9% |
+
+Catatan: angka 67% / 18% / 10% / 5% pada dokumen Data Science adalah porsi **nominal rupiah**, bukan jumlah baris. Untuk model klasifikasi yang dihitung adalah jumlah baris.
+
+Karena dataset hanya berisi **55 nama barang unik** (34 `Bahan Baku`, 10 `Kemasan`, 6 `Operasional`, 5 `Lainnya`), ketidakseimbangan juga terlihat pada nama barang uniknya.
+
+- **Penanganan yang diterapkan:**
+  1. `class_weight="balanced"` pada `LinearSVC` agar kelas kecil (`Lainnya`, `Operasional`) mendapat bobot lebih besar saat pelatihan.
+  2. Proteksi OOV pada tahap inferensi di `app/main.py`: barang dengan kata yang tidak dikenali model dikembalikan ke `Lainnya`, bukan dipaksa ke `Bahan Baku`.
+- **Hasil penanganan:** pada data uji yang kecil (11 nama barang unik), hasil dengan dan tanpa `class_weight` sama (lihat tabel perbandingan di bawah), jadi pengaruhnya belum terlihat jelas. Penambahan data barang baru (terutama kelas kecil) tetap menjadi langkah utama.
 
 ## Perbandingan Model Klasifikasi & Sumber Data
 
 ### Perbandingan Model
 
-Evaluasi dilakukan pada data uji menggunakan **TF-IDF Vectorizer** dan tahapan *preprocessing* teks yang sama dengan metrik **Accuracy** dan **F1-Score**:
+Evaluasi dilakukan dengan **TF-IDF Vectorizer** (`ngram_range=(1, 2)`) dan *preprocessing* teks (`clean_text`) yang sama untuk semua model, dengan metrik **Accuracy** dan **F1-Score**.
 
-| Model / Konfigurasi | Accuracy | F1-Score (Macro/Weighted) | Catatan |
-|---|---|---|---|
-| **TF-IDF + LinearSVC (Terpilih)** | `[Isi Accuracy %]` | `[Isi F1-Score]` | Disimpan ke `models/model_klasifikasi_pengeluaran.joblib` |
-| **TF-IDF + MultinomialNB** | `[Isi Accuracy %]` | `[Isi F1-Score]` | Model pembanding |
+Cara pembagian data: nama barang dibuat unik terlebih dahulu (44 latih, 11 uji, pembagian `stratify` per kategori, `random_state=42`). Hal ini dilakukan karena barang yang sama muncul berulang di dataset; kalau data dibagi per baris, nama barang yang sama masuk ke data latih sekaligus data uji dan akurasi menjadi terlalu tinggi (sekitar 99,5% untuk semua model).
 
-**Alasan pemilihan model terbaik:** `[Isi alasan pemilihan LinearSVC berdasarkan hasil perbandingan Accuracy dan F1-Score pada data uji]`.
+| Model / Konfigurasi | Accuracy | F1-Score (Macro) | F1-Score (Weighted) | Catatan |
+|---|---|---|---|---|
+| **TF-IDF + LinearSVC (`class_weight="balanced"`) (Terpilih)** | 72,73% | 0,3725 | 0,6453 | Disimpan ke `models/model_klasifikasi_pengeluaran.joblib` |
+| TF-IDF + LinearSVC (tanpa `class_weight`) | 72,73% | 0,3725 | 0,6453 | Konfigurasi pembanding, hasil sama pada data uji ini |
+| TF-IDF + MultinomialNB | 63,64% | 0,1944 | 0,4949 | Model pembanding |
+
+**Alasan pemilihan model terbaik:** `LinearSVC` memiliki Accuracy lebih tinggi (72,73% vs 63,64%) dan F1-Score Macro hampir dua kali lipat (0,3725 vs 0,1944) dibanding `MultinomialNB`. F1 Macro yang lebih tinggi berarti `LinearSVC` lebih baik dalam mengenali kategori kecil, bukan hanya `Bahan Baku`. `class_weight="balanced"` tetap dipakai karena data memang tidak seimbang.
+
+**Keterbatasan:** data uji hanya 11 nama barang sehingga angka di atas masih kasar. Model akan membaik saat daftar barang yang dikenal bertambah.
 
 ### Sumber Data, API, & Library
 
@@ -128,7 +147,7 @@ uvicorn app.main:app --reload --port 8000
 | `GEMINI_API_KEY` | wajib diisi | Kunci API Google Gemini untuk layanan OCR foto nota |
 | `ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:5173` | Daftar origin yang diizinkan oleh middleware CORS |
 
-Dokumentasi interaktif Swagger UI dapat diakses di [https://fastapi-ai-production-lapislabu.up.railway.app/docs](https://www.google.com/search?q=https%3A%2F%2Ffastapi-ai-production-lapislabu.up.railway.app%2Fdocs) (atau `http://localhost:8000/docs` saat dijalankan lokal).
+Dokumentasi interaktif Swagger UI dapat diakses di [https://fastapi-ai-production-lapislabu.up.railway.app/docs](https://fastapi-ai-production-lapislabu.up.railway.app/docs) (atau `http://localhost:8000/docs` saat dijalankan lokal).
 
 ## Bukti Implementasi & Checklist Pengerjaan
 
@@ -148,14 +167,14 @@ Dokumentasi interaktif Swagger UI dapat diakses di [https://fastapi-ai-productio
 | # | Item | Status | Bukti |
 |---|---|---|---|
 | 7 | Menyusun *prompt* terstruktur (skema JSON + *few-shot*) | ✅ | `HasilEkstraksiOCR` + contoh *few-shot* `TOKO BERKAH` di `app/main.py` |
-| 8 | Menyediakan dokumentasi API interaktif (Swagger / OpenAPI) | ✅ | Swagger UI aktif di [https://fastapi-ai-production-lapislabu.up.railway.app/docs](https://www.google.com/search?q=https%3A%2F%2Ffastapi-ai-production-lapislabu.up.railway.app%2Fdocs) |
+| 8 | Menyediakan dokumentasi API interaktif (Swagger / OpenAPI) | ✅ | Swagger UI aktif di [https://fastapi-ai-production-lapislabu.up.railway.app/docs](https://fastapi-ai-production-lapislabu.up.railway.app/docs) |
 | 9 | Memeriksa keseimbangan kelas dataset & menjelaskan penanganannya | ✅ | Bagian **Pemeriksaan Keseimbangan Kelas Dataset** dan proteksi OOV pada `prediksi_satu_teks()` |
 
 ## Dokumentasi Lain
 
 | Dokumen | Penjelasan |
 |---|---|
-| [Swagger UI (Live API)](https://www.google.com/search?q=https%3A%2F%2Ffastapi-ai-production-lapislabu.up.railway.app%2Fdocs) | Dokumentasi interaktif OpenAPI FastAPI untuk menguji endpoint secara langsung |
-| [API Contract](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FA26-CS122%2Flapis-labu-ai-expense-tracker%2Fblob%2Fmain%2Fbackend%2Fdocs%2Fapi-contract.md) | Kontrak endpoint antara Back-End Express dan Front-End |
-| [Cara Menjalankan Layanan AI](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FA26-CS122%2Flapis-labu-ai-expense-tracker%2Fblob%2Fmain%2Fbackend%2Fdocs%2Fcara-menjalankan-layanan-ai.md) | Panduan menyalakan layanan Gen AI dan menghubungkannya ke Back-End |
-| [Kesepakatan Data](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FA26-CS122%2Flapis-labu-ai-expense-tracker%2Fblob%2Fmain%2Fdata-science%2Fdocs%2Fkesepakatan_data.md) | Kesepakatan skema database dan format label kategori antar-tim |
+| [Swagger UI (Live API)](https://fastapi-ai-production-lapislabu.up.railway.app/docs) | Dokumentasi interaktif OpenAPI FastAPI untuk menguji endpoint secara langsung |
+| [API Contract](https://github.com/A26-CS122/lapis-labu-ai-expense-tracker/blob/main/backend/docs/api-contract.md) | Kontrak endpoint antara Back-End Express dan Front-End |
+| [Cara Menjalankan Layanan AI](https://github.com/A26-CS122/lapis-labu-ai-expense-tracker/blob/main/backend/docs/cara-menjalankan-layanan-ai.md) | Panduan menyalakan layanan Gen AI dan menghubungkannya ke Back-End |
+| [Kesepakatan Data](https://github.com/A26-CS122/lapis-labu-ai-expense-tracker/blob/main/data-science/docs/kesepakatan_data.md) | Kesepakatan skema database dan format label kategori antar-tim |
