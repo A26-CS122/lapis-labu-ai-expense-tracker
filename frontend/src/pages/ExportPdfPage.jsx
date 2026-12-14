@@ -354,7 +354,7 @@ export default function ExportPdfPage({ title = 'Laporan' }) {
             </div>
 
             {/* Pengaturan filter ekspor */}
-            <Card className="no-print relative z-30 animate-[exportFadeIn_0.25s_ease-out_both] space-y-3 overflow-visible p-4 sm:p-5">
+            <Card className="no-print relative z-40 animate-[exportFadeIn_0.25s_ease-out_both] space-y-3 overflow-visible p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                         <h2 className="text-base font-bold">{title}</h2>
@@ -374,8 +374,8 @@ export default function ExportPdfPage({ title = 'Laporan' }) {
                     )}
                 </div>
 
-                <div className="grid gap-2.5 overflow-visible sm:grid-cols-2 lg:grid-cols-3">
-                    <div className="relative z-30 overflow-visible">
+                <div className="relative z-40 grid gap-2.5 overflow-visible sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="relative z-50 overflow-visible">
                         <DropdownSelect
                             aria-label="Periode laporan"
                             value={period}
@@ -384,7 +384,7 @@ export default function ExportPdfPage({ title = 'Laporan' }) {
                         />
                     </div>
 
-                    <label className="relative flex min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-sm transition hover:border-pumpkin/40 dark:border-white/10 dark:bg-charcoal-card">
+                    <label className="relative z-30 flex min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-sm transition hover:border-pumpkin/40 dark:border-white/10 dark:bg-charcoal-card">
                         <CalendarDays className="h-4 w-4 shrink-0 text-pumpkin" aria-hidden />
                         <span className="flex-1 truncate text-xs sm:text-sm">{formatRange(from, to)}</span>
                         <ChevronDown className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden />
@@ -404,7 +404,7 @@ export default function ExportPdfPage({ title = 'Laporan' }) {
                         />
                     </label>
 
-                    <div className="relative z-30 overflow-visible sm:col-span-2 lg:col-span-1">
+                    <div className="relative z-20 overflow-visible sm:col-span-2 lg:col-span-1">
                         <DropdownSelect
                             aria-label="Kategori"
                             value={category}

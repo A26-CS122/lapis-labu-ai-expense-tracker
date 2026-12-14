@@ -117,11 +117,14 @@ export default function ScanNotaPage() {
     setReviewing(false)
   }
 
+  const aiStatus = result?.aiStatus
+  const aiFailed = aiStatus === 'failed' || aiStatus === 'timeout'
+
   function review() {
     if (reviewing) return
     setReviewing(true)
 
-    const aiFields = computeDetectedAiFields(result)
+    const aiFields = aiFailed ? [] : computeDetectedAiFields(result)
     const serverReceipt = result?.receipt
       ? {
         ...result.receipt,
@@ -142,9 +145,6 @@ export default function ScanNotaPage() {
       },
     })
   }
-
-  const aiStatus = result?.aiStatus
-  const aiFailed = aiStatus === 'failed' || aiStatus === 'timeout'
 
   const props = {
     status,

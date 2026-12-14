@@ -152,7 +152,7 @@ export default function ScanDesktop({
                     )}
 
                     <Button
-                        variant={status === 'done' ? 'primary' : 'secondary'}
+                        variant={status === 'done' && !aiFailed ? 'primary' : 'secondary'}
                         className="w-full"
                         disabled={status !== 'done'}
                         onClick={onReview}
