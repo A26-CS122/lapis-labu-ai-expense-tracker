@@ -18,6 +18,9 @@ const MONTHS = [
     { idx: 11, short: 'Des' },
 ]
 
+const DATE_INPUT_CLASS =
+    'w-full rounded-xl border border-black/15 bg-cream/60 px-3 py-2.5 text-sm text-charcoal dark:border-white/15 dark:bg-white/5 dark:text-cream dark:[color-scheme:dark]'
+
 function parseYMD(ymd) {
     const [y, m] = String(ymd || todayISO()).split('-').map(Number)
     return {
@@ -115,7 +118,7 @@ function PeriodPickerDialog({ period, initialFrom, onClose, onConfirm }) {
                                 type="date"
                                 value={singleDate}
                                 onChange={(e) => setSingleDate(e.target.value)}
-                                className="w-full rounded-xl border border-black/15 bg-cream/60 px-3 py-2.5 text-sm dark:border-white/15 dark:bg-white/5"
+                                className={DATE_INPUT_CLASS}
                             />
                         </div>
                     )}
@@ -173,7 +176,7 @@ function PeriodPickerDialog({ period, initialFrom, onClose, onConfirm }) {
                                     type="date"
                                     value={customFrom}
                                     onChange={(e) => handleChangeFrom(e.target.value)}
-                                    className="w-full rounded-xl border border-black/15 bg-cream/60 px-3 py-2.5 text-sm dark:border-white/15 dark:bg-white/5"
+                                    className={DATE_INPUT_CLASS}
                                 />
                             </div>
                             <div>
@@ -184,7 +187,7 @@ function PeriodPickerDialog({ period, initialFrom, onClose, onConfirm }) {
                                     type="date"
                                     value={customTo}
                                     onChange={(e) => handleChangeTo(e.target.value)}
-                                    className="w-full rounded-xl border border-black/15 bg-cream/60 px-3 py-2.5 text-sm dark:border-white/15 dark:bg-white/5"
+                                    className={DATE_INPUT_CLASS}
                                 />
                             </div>
                         </div>

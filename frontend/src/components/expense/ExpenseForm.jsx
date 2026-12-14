@@ -26,6 +26,14 @@ const GUIDE = {
     ],
 }
 
+const UNREADABLE_VALUES = new Set(['', '-', 'tidak terbaca', 'unknown', 'null', 'undefined', 'n/a'])
+
+function cleanPrefillText(value) {
+    if (typeof value !== 'string') return ''
+    const trimmed = value.trim()
+    return UNREADABLE_VALUES.has(trimmed.toLowerCase()) ? '' : trimmed
+}
+
 function renderBold(text) {
     return text.split('**').map((part, index) => (index % 2 ? <strong key={index}>{part}</strong> : part))
 }
@@ -105,8 +113,8 @@ export default function ExpenseForm({
     const initialValues = useMemo(
         () => ({
             date: initial?.date ?? todayISO(),
-            merchant: initial?.merchant ?? '',
-            note: initial?.note ?? '',
+            merchant: cleanPrefillText(initial?.merchant),
+            note: cleanPrefillText(initial?.note),
         }),
         [initial?.date, initial?.merchant, initial?.note],
     )
@@ -237,7 +245,7 @@ export default function ExpenseForm({
                 <form
                     onSubmit={handleSubmit}
                     noValidate
-                    className="min-w-0 space-y-4 md:rounded-2xl md:bg-white md:p-6 md:shadow-sm md:ring-1 md:ring-black/5 dark:md:bg-charcoal-card dark:md:ring-white/10"
+                    className="min-w-0 space-y-4 text-charcoal dark:text-cream md:rounded-2xl md:bg-white md:p-6 md:shadow-sm md:ring-1 md:ring-black/5 dark:md:bg-charcoal-card dark:md:ring-white/10"
                 >
                     <h2 className="hidden text-lg font-bold md:block">Informasi Pengeluaran</h2>
 
@@ -348,10 +356,10 @@ export default function ExpenseForm({
                                 }`}
                         >
                             <span className="flex items-baseline gap-2">
-                                <span className="text-xs text-neutral-500">Rp</span>
+                                <span className="text-xs text-neutral-500 dark:text-neutral-400">Rp</span>
                                 <span className="font-mono text-lg font-bold">{formatNumber(total)}</span>
                             </span>
-                            <span className="flex items-center gap-1 text-xs text-neutral-500">
+                            <span className="flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">
                                 <span className="hidden md:inline">Otomatis</span>
                                 <Lock className="h-3.5 w-3.5" aria-hidden />
                             </span>
@@ -462,7 +470,7 @@ export default function ExpenseForm({
                     </div>
                 </form>
 
-                <aside className="hidden rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 dark:bg-charcoal-card dark:ring-white/10 md:block">
+                <aside className="hidden rounded-2xl bg-white p-5 text-charcoal shadow-sm ring-1 ring-black/5 dark:bg-charcoal-card dark:text-cream dark:ring-white/10 md:block">
                     <div className="mb-4 flex items-center gap-3 border-b border-black/5 pb-4 dark:border-white/10">
                         <div className="grid h-9 w-9 place-items-center rounded-full bg-pumpkin/10 text-pumpkin">
                             <Lightbulb className="h-4 w-4" aria-hidden />

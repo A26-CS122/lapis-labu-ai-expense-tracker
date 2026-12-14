@@ -17,12 +17,23 @@ const CORNERS = [
     'right-6 bottom-6 border-r-4 border-b-4 rounded-br-lg',
 ]
 
-function CameraSection({ phase, errorMessage = '', receipt, fileError, onFile, onRetake }) {
+function CameraSection({
+    phase,
+    errorMessage = '',
+    receipt,
+    fileError,
+    onFile,
+    onRetake,
+    aiFailed = false,
+    aiMessage = '',
+}) {
     const toast = useToast()
     const camera = useCamera(phase === 'idle')
     const galleryInput = useRef(null)
     const nativeCamera = useRef(null)
     const busy = phase === 'reading'
+    const isErrorState = phase === 'error' || (phase === 'done' && aiFailed)
+    const isSuccessDone = phase === 'done' && !aiFailed
     const unavailable = camera.status === 'denied' || camera.status === 'unsupported'
     const isCameraReady = camera.status === 'ready'
     const isCameraStarting = camera.status === 'starting'
@@ -65,7 +76,9 @@ function CameraSection({ phase, errorMessage = '', receipt, fileError, onFile, o
             ? 'Kamera tidak dapat diakses. Gunakan Ambil Foto atau Galeri.'
             : 'Pastikan teks terlihat jelas',
         reading: 'Sedang mengekstrak teks & item nota (OCR)...',
-        done: 'Hasil OCR siap ditinjau pada form Input Manual',
+        done: aiFailed
+            ? aiMessage?.trim() || 'Nota gagal dibaca otomatis. Ambil ulang atau isi manual.'
+            : 'Hasil OCR siap ditinjau pada form Input Manual',
         error: errorMessage?.trim() || 'Teks nota tidak terbaca jelas. Coba foto ulang atau isi manual.',
     }[phase]
 
@@ -85,7 +98,7 @@ function CameraSection({ phase, errorMessage = '', receipt, fileError, onFile, o
                     <img
                         src={receipt.preview}
                         alt="Foto nota"
-                        className={`absolute inset-0 h-full w-full object-cover ${phase === 'reading' ? 'opacity-50' : phase === 'done' ? 'opacity-30' : ''
+                        className={`absolute inset-0 h-full w-full object-cover ${phase === 'reading' ? 'opacity-50' : isSuccessDone ? 'opacity-30' : 'opacity-45'
                             }`}
                     />
                 )}
@@ -106,7 +119,7 @@ function CameraSection({ phase, errorMessage = '', receipt, fileError, onFile, o
                 {CORNERS.map((position) => (
                     <span
                         key={position}
-                        className={`absolute h-8 w-8 ${position} ${phase === 'error' ? 'border-danger' : 'border-pumpkin'}`}
+                        className={`absolute h-8 w-8 ${position} ${isErrorState ? 'border-danger' : 'border-pumpkin'}`}
                         aria-hidden
                     />
                 ))}
@@ -123,7 +136,7 @@ function CameraSection({ phase, errorMessage = '', receipt, fileError, onFile, o
                         MEMPROSES OCR
                     </span>
                 )}
-                {phase === 'done' && (
+                {isSuccessDone && (
                     <>
                         <span className={`${PILL} text-leaf`}>✓ NOTA TERDETEKSI</span>
                         <span className="absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold">
@@ -131,14 +144,14 @@ function CameraSection({ phase, errorMessage = '', receipt, fileError, onFile, o
                         </span>
                     </>
                 )}
-                {phase === 'error' && (
+                {isErrorState && (
                     <>
                         <span className={`${PILL} text-red-300`}>
                             <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
                             GAGAL MEMBACA
                         </span>
                         <span className="absolute right-3 top-3 rounded bg-danger px-2 py-0.5 text-[10px] font-bold">
-                            Kurang Jelas
+                            {aiFailed ? 'Bukan Nota / Buram' : 'Kurang Jelas'}
                         </span>
                     </>
                 )}
@@ -275,6 +288,8 @@ export default function ScanMobile({
                 fileError={fileError}
                 onFile={onFile}
                 onRetake={retake}
+                aiFailed={aiFailed}
+                aiMessage={aiMessage}
             />
 
             <Card className="p-4">
@@ -304,7 +319,7 @@ export default function ScanMobile({
                 ) : (
                     <>
                         <Button
-                            variant={status === 'done' ? 'primary' : 'secondary'}
+                            variant={status === 'done' && !aiFailed ? 'primary' : 'secondary'}
                             className="w-full"
                             disabled={status !== 'done'}
                             onClick={onReview}
@@ -312,7 +327,11 @@ export default function ScanMobile({
                             Tinjau Hasil <ArrowRight className="h-4 w-4" aria-hidden /> Input Manual
                         </Button>
                         <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                            {status === 'done' ? 'Periksa dan koreksi jika ada yang salah' : 'Aktif setelah nota dibaca'}
+                            {status === 'done'
+                                ? aiFailed
+                                    ? 'AI gagal membaca, Anda tetap bisa mengisi data secara manual di Input Manual'
+                                    : 'Periksa dan koreksi jika ada yang salah'
+                                : 'Aktif setelah nota dibaca'}
                         </p>
                     </>
                 )}

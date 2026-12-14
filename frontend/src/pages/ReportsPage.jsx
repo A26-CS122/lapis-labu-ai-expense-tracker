@@ -343,10 +343,15 @@ export default function ReportsPage() {
   const isFiltering = filtering && loading
   const showFilterSkeleton = Boolean(data) && isFiltering
 
+  const defaultMonthRange = getPeriodRange('monthly', initialToday)
+  const isDefaultMonth =
+    period === 'monthly' &&
+    !customRange &&
+    from === defaultMonthRange.from &&
+    to === defaultMonthRange.to
+
   const hasActiveFilter =
-    period !== 'monthly' ||
-    Boolean(customRange) ||
-    draft.refDate !== defaultRefDate ||
+    !isDefaultMonth ||
     Boolean(draft.category) ||
     Boolean(draft.search.trim())
 

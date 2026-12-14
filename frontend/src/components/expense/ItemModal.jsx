@@ -146,19 +146,19 @@ export default function ItemModal({ item, onSave, onClose }) {
                 aria-labelledby="item-modal-title"
                 onSubmit={handleSubmit}
                 noValidate
-                className="max-h-[92dvh] w-full space-y-4 overflow-y-auto rounded-t-3xl bg-white p-6 shadow-xl dark:bg-charcoal-card md:max-w-md md:rounded-2xl"
+                className="max-h-[92dvh] w-full space-y-4 overflow-y-auto rounded-t-3xl bg-white p-6 text-charcoal shadow-xl dark:bg-charcoal-card dark:text-cream md:max-w-md md:rounded-2xl"
             >
-                <div className="mx-auto -mt-2 h-1 w-10 rounded-full bg-neutral-300 md:hidden" aria-hidden />
+                <div className="mx-auto -mt-2 h-1 w-10 rounded-full bg-neutral-300 dark:bg-white/20 md:hidden" aria-hidden />
 
                 <div className="flex items-center justify-between">
-                    <h2 id="item-modal-title" className="text-lg font-bold">
+                    <h2 id="item-modal-title" className="text-lg font-bold text-charcoal dark:text-cream">
                         {item ? 'Ubah Barang' : 'Tambah Barang'}
                     </h2>
                     <button
                         type="button"
                         onClick={onClose}
                         aria-label="Tutup"
-                        className="grid h-8 w-8 place-items-center rounded-full bg-neutral-100 dark:bg-white/10"
+                        className="grid h-8 w-8 place-items-center rounded-full bg-neutral-100 text-charcoal transition hover:bg-neutral-200 dark:bg-white/10 dark:text-cream dark:hover:bg-white/15"
                     >
                         <X className="h-4 w-4" />
                     </button>
@@ -206,7 +206,7 @@ export default function ItemModal({ item, onSave, onClose }) {
                 <div className="grid grid-cols-2 gap-3">
                     <FormField label="Harga satuan" htmlFor="item-price" required error={errors.unitPrice}>
                         <div className="relative">
-                            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-neutral-400">
+                            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-neutral-400 dark:text-neutral-400">
                                 Rp
                             </span>
                             <Input
@@ -227,7 +227,7 @@ export default function ItemModal({ item, onSave, onClose }) {
                                 type="button"
                                 onClick={() => step(-1)}
                                 aria-label="Kurangi jumlah"
-                                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-neutral-100 dark:bg-white/10"
+                                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-neutral-100 text-charcoal transition hover:bg-neutral-200 dark:bg-white/10 dark:text-cream dark:hover:bg-white/15"
                             >
                                 <Minus className="h-4 w-4" />
                             </button>
@@ -236,13 +236,13 @@ export default function ItemModal({ item, onSave, onClose }) {
                                 inputMode="decimal"
                                 value={form.quantity}
                                 onChange={(e) => setField('quantity', e.target.value.replace(/[^\d.,]/g, ''))}
-                                className="min-w-0 flex-1 bg-transparent text-center text-sm font-semibold outline-none"
+                                className="min-w-0 flex-1 bg-transparent text-center text-sm font-semibold text-charcoal outline-none dark:text-cream"
                             />
                             <button
                                 type="button"
                                 onClick={() => step(1)}
                                 aria-label="Tambah jumlah"
-                                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-pumpkin/10 text-pumpkin"
+                                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-pumpkin/10 text-pumpkin transition hover:bg-pumpkin/20"
                             >
                                 <Plus className="h-4 w-4" />
                             </button>
@@ -253,10 +253,10 @@ export default function ItemModal({ item, onSave, onClose }) {
                 <FormField label="Subtotal" required>
                     <div className="flex items-center justify-between rounded-xl border border-pumpkin/40 bg-pumpkin/10 px-4 py-3">
                         <span className="flex items-baseline gap-2">
-                            <span className="text-xs text-neutral-500">Rp</span>
+                            <span className="text-xs text-neutral-500 dark:text-neutral-400">Rp</span>
                             <span className="font-mono text-lg font-bold text-pumpkin">{formatNumber(subtotal)}</span>
                         </span>
-                        <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-500 ring-1 ring-black/10 dark:bg-charcoal-card dark:ring-white/10">
+                        <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-500 ring-1 ring-black/10 dark:bg-charcoal-card dark:text-neutral-300 dark:ring-white/10">
                             Otomatis
                         </span>
                     </div>
