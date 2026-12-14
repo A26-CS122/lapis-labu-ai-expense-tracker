@@ -142,3 +142,60 @@ Gunakan akun berikut untuk menguji aplikasi di [lapis-labu-ai-expense-tracker.ve
 | **AI / Gen AI README** | [genai/README.md](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FA26-CS122%2Flapis-labu-ai-expense-tracker%2Fblob%2Fmain%2Fgenai%2FREADME.md) |
 | **API Contract** | [backend/docs/api-contract.md](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FA26-CS122%2Flapis-labu-ai-expense-tracker%2Fblob%2Fmain%2Fbackend%2Fdocs%2Fapi-contract.md) |
 | **Desain UI/UX (Figma)** | [Figma Lapis Labu Samarinda](https://www.google.com/search?q=https%3A%2F%2Fwww.figma.com%2Fdesign%2Fl6CKurut6G1vNh5bhOtmw5%2FLapis-Labu-Samarinda%3Fnode-id%3D1-4%26t%3DEIZ9zai0kFhkQY0G-1) |
+
+
+
+## Link Routes
+
+# Backend
+
+## Tanpa login
+
+- https://lapislabu-backend-production.up.railway.app/api/v1/health
+- https://lapislabu-backend-production.up.railway.app/api/v1/health/db
+
+## Auth
+
+- POST https://lapislabu-backend-production.up.railway.app/api/v1/auth/login
+- POST https://lapislabu-backend-production.up.railway.app/api/v1/auth/logout
+
+## Profile
+
+- GET, PUT https://lapislabu-backend-production.up.railway.app/api/v1/profile
+- PUT https://lapislabu-backend-production.up.railway.app/api/v1/profile/password
+
+## Categories
+
+- GET https://lapislabu-backend-production.up.railway.app/api/v1/categories
+- GET https://lapislabu-backend-production.up.railway.app/api/v1/categories/:id
+
+## Expenses
+
+- GET, POST https://lapislabu-backend-production.up.railway.app/api/v1/expenses
+- GET, PUT, DELETE https://lapislabu-backend-production.up.railway.app/api/v1/expenses/:id
+- GET https://lapislabu-backend-production.up.railway.app/api/v1/expenses/summary
+- GET https://lapislabu-backend-production.up.railway.app/api/v1/expenses/insights
+- GET https://lapislabu-backend-production.up.railway.app/api/v1/expenses/export
+- GET https://lapislabu-backend-production.up.railway.app/api/v1/expenses/:id/lampiran
+- POST https://lapislabu-backend-production.up.railway.app/api/v1/expenses/upload
+- POST https://lapislabu-backend-production.up.railway.app/api/v1/expenses/scan
+- POST https://lapislabu-backend-production.up.railway.app/api/v1/expenses/klasifikasi
+
+## Users (Owner)
+
+- GET, POST https://lapislabu-backend-production.up.railway.app/api/v1/users
+- GET, PUT, DELETE https://lapislabu-backend-production.up.railway.app/api/v1/users/:id
+- PUT https://lapislabu-backend-production.up.railway.app/api/v1/users/:id/password
+
+## Notifications (Admin)
+
+- GET https://lapislabu-backend-production.up.railway.app/api/v1/notifications
+- PATCH https://lapislabu-backend-production.up.railway.app/api/v1/notifications/read
+- PATCH https://lapislabu-backend-production.up.railway.app/api/v1/notifications/settings
+
+# Genai
+
+- GET https://fastapi-ai-production-lapislabu.up.railway.app/
+- POST https://fastapi-ai-production-lapislabu.up.railway.app/api/klasifikasi
+- POST https://fastapi-ai-production-lapislabu.up.railway.app/api/scan-nota
+- GET https://fastapi-ai-production-lapislabu.up.railway.app/docs (bawaan FastAPI, belum aku pastikan aktif)
