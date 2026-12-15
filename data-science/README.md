@@ -121,7 +121,7 @@ Variabel lingkungan yang digunakan pada `streamlit-app/dashboard.py`:
 | 12 | Mengembangkan model *regression*, deteksi anomali, dan pemantauan tren sesuai kebutuhan fitur | ✅ | Model regresi pengeluaran (`Linear Regression` & `Random Forest Regressor`), deteksi anomali *Z-Score* ($\text{Mean} + 2 \times \text{SD}$), dan pantauan kenaikan harga >10% |
 | 13 | Melakukan *feature engineering* dan mengevaluasi pengaruhnya terhadap kinerja model | ✅ | Transformasi fitur waktu & agregasi subtotal item pada `Proyek_Machine_Learning_UMKM_Lapis_Labu_Samarinda.ipynb` |
 | 14 | Menguji model pada data uji dengan pembagian data dan metrik evaluasi yang sesuai | ✅ | Evaluasi data uji menggunakan metrik `MAE`, `RMSE`, dan `R²` |
-| 15 | Membandingkan hasil model dan menjelaskan keterbatasannya | ✅ | `Linear Regression` (`MAE` Rp 455.058,93; `RMSE` Rp 693.260,83; `R²` -0,1463) mengungguli `Random Forest Regressor` (`MAE` Rp 510.497,75; `RMSE` Rp 824.908,14; `R²` -0,6230) dan disimpan ke `.joblib`, disertai catatan keterbatasan data historis & *outlier* |
+| 15 | Membandingkan hasil model dan menjelaskan keterbatasannya | ✅ | `Linear Regression` (`MAE` Rp 416.977; `RMSE` Rp 563.331; `R²` 0,0081) mengungguli `Random Forest Regressor` (`MAE` Rp 479.981; `RMSE` Rp 648.144; `R²` -0,3130) dan disimpan ke `.joblib`, disertai catatan keterbatasan data historis & *outlier* |
 | 16 | Mengintegrasikan hasil prediksi/analitik ke aplikasi web bersama tim Full-stack | ✅ | Logika deteksi anomali dan pantauan stabilitas harga berjalan di `streamlit-app/dashboard.py` dan terintegrasi ke Front-End React (`StreamlitBeranda.jsx`) |
 
 ### 4. Streamlit Dashboard — 5/5 ✅
