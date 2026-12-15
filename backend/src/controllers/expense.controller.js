@@ -16,10 +16,13 @@ const ai = require('../services/ai.service');
 const ds = require('../services/ds.service');
 const waktu = require('../utils/waktu');
 const storage = require('../services/storage.service');
+// Nama berkas diambil dari sidik isi foto, bukan acak. Foto nota yang sama akan
+// menghasilkan nama yang sama, sehingga pencatatan ganda bisa dikenali walau
+// pengguna mengunggahnya dua kali. Tanggal tidak ikut di nama karena akan
+// membuat foto yang sama lolos bila diunggah pada hari berbeda.
 const simpanFoto = async (req) => {
-    const tanggal = waktu.hariIni().replaceAll('-', '');
-    const acak = crypto.randomBytes(4).toString('hex');
-    const lampiran = `nota-${tanggal}-${acak}.${req.detected.ext}`;
+    const sidik = crypto.createHash('sha256').update(req.file.buffer).digest('hex').slice(0, 16);
+    const lampiran = `nota-${sidik}.${req.detected.ext}`;
     await storage.simpanLampiran(lampiran, req.file.buffer, req.detected.tipe);
     return { lampiran, tipe: req.detected.tipe, ukuran_byte: req.file.size };
 };
@@ -115,12 +118,38 @@ const unduhLampiran = async (req, res) => {
         return error(res, 'Terjadi kesalahan pada server', 500);
     }
 };
+// Nota dikenali dari foto nota itu sendiri: satu foto nota hanya boleh dipakai
+// untuk satu pencatatan. Toko, tanggal, atau barang yang sama tetap boleh
+// dicatat lagi karena itu bisa nota yang berbeda.
+const cariNotaKembar = async (client, lampiran, kecualiId = null) => {
+    const isiLampiran = String(lampiran || '').trim();
+    if (!isiLampiran) return null;
+    const kembar = await client.query(
+        `SELECT p.id, p.tanggal_nota, p.nama_toko
+           FROM pengeluaran p
+          WHERE TRIM(COALESCE(p.lampiran, '')) = $1
+            AND ($2::varchar IS NULL OR p.id <> $2::varchar)
+          LIMIT 1`,
+        [isiLampiran, kecualiId]
+    );
+    if (kembar.rows.length === 0) return null;
+    const lama = kembar.rows[0];
+    const tanggal = new Date(lama.tanggal_nota).toLocaleDateString('en-CA', { timeZone: waktu.ZONA });
+    const [tahun, , hari] = tanggal.split('-').map(Number);
+    const toko = lama.nama_toko ? ` di ${lama.nama_toko}` : '';
+    return `Foto nota ini sudah pernah disimpan sebagai pengeluaran ${lama.id} pada ${hari} ${waktu.labelBulan(tanggal).split(' ')[0]} ${tahun}${toko}. Satu foto nota hanya boleh dicatat sekali; periksa daftar pengeluaran atau pakai foto nota yang berbeda.`;
+};
 const createExpense = async (req, res) => {
     const { tanggal, nama_toko, catatan, lampiran, items } = req.body;
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
         await client.query('SELECT pg_advisory_xact_lock(7001)');
+        const duplikat = await cariNotaKembar(client, lampiran);
+        if (duplikat) {
+            await client.query('ROLLBACK');
+            return error(res, duplikat, 409);
+        }
         const lastExpense = await maxNumber(client, 'pengeluaran');
         let lastDetail = await maxNumber(client, 'detail_pengeluaran');
         let lastProduk = await maxNumber(client, 'produk');
@@ -556,6 +585,15 @@ const updateExpense = async (req, res) => {
             return error(res, 'Pengeluaran tidak ditemukan', 404);
         }
         const lampiranLama = ada.rows[0].lampiran;
+        // Saat menyunting, foto yang sama boleh tetap dipakai nota itu sendiri,
+        // tetapi tidak boleh dipakai nota lain.
+        if (String(lampiran || '').trim() && String(lampiran || '').trim() !== String(lampiranLama || '').trim()) {
+            const duplikat = await cariNotaKembar(client, lampiran, id);
+            if (duplikat) {
+                await client.query('ROLLBACK');
+                return error(res, duplikat, 409);
+            }
+        }
         const lama = await client.query(
             'SELECT id_produk FROM detail_pengeluaran WHERE id_pengeluaran = $1',
             [id]

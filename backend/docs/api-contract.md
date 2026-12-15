@@ -428,6 +428,7 @@ Error:
 | 401 | `Akun tidak valid, silakan login ulang` | Akun pembuat token sudah dihapus (dicek di middleware `authenticate`) |
 | 401 | `Akun Anda nonaktif, silakan hubungi Owner` | Status akun `Nonaktif` |
 | 403 | `Anda tidak memiliki akses ke fitur ini` | Role Owner |
+| 409 | `Foto nota ini sudah pernah disimpan sebagai pengeluaran LLP-xxx pada …` | Satu foto nota hanya boleh dicatat sekali. Nama berkas lampiran diturunkan dari sidik SHA-256 isi foto (`nota-<16 hex>.jpg`), jadi foto yang sama selalu menghasilkan nama yang sama. Toko, tanggal, atau barang yang sama **tetap boleh** karena itu nota berbeda. |
 | 500 | `Terjadi kesalahan pada server` | — |
 
 Field yang tidak dikenal **dibuang diam-diam** (`stripUnknown`), tidak menghasilkan error. Perhitungan `subtotal` dan `total` dilakukan server: `subtotal = round(harga_satuan × jumlah)`, `total = Σ subtotal`. Klien **tidak boleh** mengirim `subtotal`/`total`.
