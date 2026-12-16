@@ -10,9 +10,9 @@ Proyek adalah pekerjaan sementara dengan tujuan, batas waktu, dan hasil tertentu
 
 | Bagian | Anggota | Tanggung jawab |
 |---|---|---|
-| Full-Stack | Khairunisa, Maifariza, Zahraturramadhani | Web, API, database, *deployment* |
-| Data Science | Dinda, Grace | Data, analisis, dashboard |
-| AI Engineer | Fachri | Pembacaan nota dan klasifikasi |
+| Full-Stack | Khairunisa Aprilia (Ketua Tim), Maifariza Aulia Dyas, Zahraturramadhani | Web, API, database, *deployment* |
+| Data Science | Dinda Aulia Rizky, Grace Vies Angel | Data, analisis, dashboard |
+| AI Engineer | Muhammad Fachri | Pembacaan nota dan klasifikasi |
 
 | Unsur sistem | Di proyek ini |
 |---|---|
@@ -26,10 +26,10 @@ Proyek adalah pekerjaan sementara dengan tujuan, batas waktu, dan hasil tertentu
 | Fase | Kegiatan |
 |---|---|
 | Inisiasi | Wawancara UMKM (14 Oktober 2026), use case |
-| Perencanaan | Project Plan, desain |
+| Perencanaan | Project Plan, desain Figma (`DESIGN.md`) |
 | Pelaksanaan | Pengembangan bertahap per minggu |
 | Pemantauan | Laporan kemajuan, mentoring, pengujian |
-| Penutupan | Demo, serah terima, evaluasi |
+| Penutupan | Pengumpulan deliverables (20 Desember 2026), demo & evaluasi UMKM (24–31 Desember 2026) |
 
 **Pemilihan proyek:** dari wawancara ada dua masalah, yaitu stok bahan baku dan pencatatan pengeluaran. Pencatatan pengeluaran dipilih karena diprioritaskan UMKM, sesuai keahlian tim, dan dapat dikerjakan dalam empat minggu.
 
@@ -37,16 +37,16 @@ Proyek adalah pekerjaan sementara dengan tujuan, batas waktu, dan hasil tertentu
 
 | Isian | Keterangan |
 |---|---|
-| Nama proyek | Peningkatan Efisiensi Pengelolaan Keuangan UMKM Melalui Digitalisasi Pencatatan Pengeluaran Operasional Berbasis AI |
+| Nama proyek | Peningkatan Efisiensi Pengelolaan Keuangan UMKM Melalui Digitalisasi Pencatatan Pengeluaran Operasional Berbasis AI: Studi Kasus Lapis Labu Samarinda |
 | Latar belakang | Nota sering hilang dan pengeluaran lupa dicatat |
 | Tujuan | Pengeluaran tercatat di satu tempat dan dapat dipantau Pemilik |
-| Sponsor atau pengguna | Ibu Oktifani (Pemilik), Mba Tina (PIC) |
-| Manajer proyek | [nama ketua tim] |
-| Jadwal | 20 November sampai 17 Desember 2026 |
+| Sponsor atau pengguna | Ibu Oktifani Puji Fitriani (Pemilik), Mba Tina (PIC) |
+| Manajer proyek | Khairunisa Aprilia (`fs269b6x0887`) |
+| Jadwal | 20 November sampai 20 Desember 2026 (Demo UMKM: 24–31 Desember 2026) |
 | Keberhasilan | Pencatatan < 90 detik, ketepatan baca nota ≥ 80%, penilaian UMKM ≥ 4 dari 5 |
-| Batasan | 4 minggu, paket layanan gratis, prototipe |
+| Batasan | 4 minggu pengerjaan utama, paket layanan gratis, prototipe |
 
-**Integrasi:** bagian web, AI, dan data disatukan lewat REST API, database bersama, dan repositori GitHub.
+**Integrasi:** bagian web, AI, dan data disatukan lewat REST API, database bersama, dan repositori GitHub (`A26-CS122/lapis-labu-ai-expense-tracker`).
 
 ## 5. Lingkup dan WBS
 
@@ -65,7 +65,7 @@ Si Lapis Labu
 
 ## 6. Jadwal (Gantt dan CPM)
 
-Durasi per kegiatan adalah perkiraan yang disusun dari jadwal mingguan Project Plan.
+Durasi per kegiatan adalah perkiraan yang disusun dari jadwal mingguan Project Plan dan Worksheet Capstone.
 
 | Kode | Kegiatan | Hari | Pendahulu | Tanggal | *Slack* |
 |---|---|---|---|---|---|
@@ -74,11 +74,11 @@ Durasi per kegiatan adalah perkiraan yang disusun dari jadwal mingguan Project P
 | C | Model AI dan klasifikasi | 7 | A | 25 Nov sampai 1 Des | 2 |
 | D | Fitur inti web | 7 | B | 27 Nov sampai 3 Des | 0 |
 | E | Integrasi dan *deployment* | 7 | C, D | 4 sampai 10 Des | 0 |
-| F | Pengujian | 4 | E | 11 sampai 14 Des | 1 |
-| G | Dokumentasi | 5 | E | 11 sampai 15 Des | 0 |
-| H | Demo dan penyerahan | 2 | F, G | 16 sampai 17 Des | 0 |
+| F | Pengujian | 5 | E | 11 sampai 15 Des | 1 |
+| G | Dokumentasi & Final Deliverables | 9 | E | 11 sampai 19 Des | 0 |
+| H | Penyerahan Akhir & Demo UMKM | 2 | F, G | 20 Des (Deliverables) & 24–31 Des (Demo) | 0 |
 
-**Jalur kritis:** B → D → E → G → H = 28 hari. Keterlambatan pada jalur ini memundurkan proyek.
+**Jalur kritis:** B → D → E → G → H. Keterlambatan pada jalur ini memundurkan penyelesaian proyek.
 
 ```mermaid
 gantt
@@ -90,9 +90,9 @@ gantt
     C Model AI          :c, after a, 7d
     D Fitur inti        :crit, d, after b, 7d
     E Integrasi         :crit, e, after d, 7d
-    F Pengujian         :f, after e, 4d
-    G Dokumentasi       :crit, g, after e, 5d
-    H Demo              :crit, h, after g, 2d
+    F Pengujian         :f, after e, 5d
+    G Dokumentasi       :crit, g, after e, 9d
+    H Penyerahan        :crit, h, 2026-12-20, 1d
 ```
 
 ## 7. Estimasi Biaya dan Sumber Daya
@@ -102,9 +102,9 @@ gantt
 | Komponen | Perhitungan | Biaya |
 |---|---|---|
 | Tenaga (nilai simulasi) | 6 orang × 4 minggu × 15 jam × Rp25.000 | Rp9.000.000 |
-| *Hosting*, database, dashboard | Paket gratis | Rp0 |
-| API Google Gemini | [isi: gratis atau berbayar] | [isi] |
-| Internet dan transportasi | [isi] | [isi] |
+| *Hosting*, database, dashboard | Paket gratis (Vercel, Railway, Supabase, Streamlit Cloud) | Rp0 |
+| API Google Gemini | Paket gratis (*free tier* Gemini API) | Rp0 |
+| Internet dan transportasi | Ditanggung masing-masing anggota tim | Rp0 (tidak dibebankan ke UMKM) |
 
 **Sumber daya:** 6 anggota, laptop dan HP, GitHub, Figma, Vercel, Railway, Supabase, Streamlit Cloud, serta contoh nota dari UMKM.
 
@@ -112,12 +112,12 @@ gantt
 
 ### 8.1 Risiko
 
-Skala 1 (rendah) sampai 3 (tinggi). Nilai adalah penilaian tim.
+Skala 1 (rendah) sampai 3 (tinggi). Nilai adalah penilaian tim (selaras dengan `SECURITY.md` dan `docs/IT-GOVERNANCE.md`).
 
 | Risiko | Peluang | Dampak | Skor | Penanganan |
 |---|---|---|---|---|
-| Pembacaan nota kurang akurat | 3 | 2 | 6 | Admin memeriksa; input manual |
-| Data asli terbatas | 3 | 2 | 6 | Data *dummy* yang ditandai |
+| Pembacaan nota kurang akurat / lambat | 3 | 2 | 6 | Admin memeriksa & melengkapi harga/jumlah; input manual |
+| Data asli terbatas | 3 | 2 | 6 | Data *dummy* yang ditandai pada kolom `sumber_data` |
 | Integrasi terlambat | 2 | 3 | 6 | Dahulukan alur utama |
 | Layanan AI terkena batas | 2 | 2 | 4 | Input manual |
 | *Hosting* bermasalah | 2 | 3 | 6 | *Deploy* lebih awal; demo lokal |
@@ -126,15 +126,15 @@ Skala 1 (rendah) sampai 3 (tinggi). Nilai adalah penilaian tim.
 
 ### 8.2 Kualitas
 
-Pengujian API, uji alur utama di HP dan laptop, uji keamanan dasar, dan uji coba oleh UMKM.
+Pengujian API (`backend/postman/`), uji alur utama di HP dan laptop, uji keamanan dasar (`SECURITY.md`), dan uji coba oleh UMKM.
 
 ### 8.3 Komunikasi pemangku kepentingan
 
 | Pihak | Informasi | Kanal | Frekuensi |
 |---|---|---|---|
-| Tim | Kemajuan dan kendala | Grup tim | Rutin |
-| Mentor | Kemajuan dan pertanyaan teknis | Mentoring | Mingguan (Selasa) |
-| UMKM | Kebutuhan dan demo | WhatsApp, Google Meet, kunjungan | Mingguan atau sesuai jadwal |
+| Tim | Kemajuan dan kendala | Grup tim / Discord | Rutin |
+| Mentor | Kemajuan dan pertanyaan teknis | Mentoring (Leorca Aurino) | Sesuai jadwal (1 Des 2026) |
+| UMKM | Kebutuhan dan demo | WhatsApp, Google Meet, kunjungan | Sesuai jadwal |
 
 ## 9. Pengendalian Perubahan, Pelaporan, dan Penutupan
 
@@ -142,25 +142,24 @@ Pengujian API, uji alur utama di HP dan laptop, uji keamanan dasar, dan uji coba
 
 | No | Perubahan dari use case | Alasan | Dampak |
 |---|---|---|---|
-| 1 | Klasifikasi kategori dengan model terlatih | Kategori terisi otomatis; kebutuhan *learning path* AI | Perlu data latih dan REST API |
-| 2 | Login dua peran | Membedakan hak akses | Tambahan fitur keamanan |
-| 3 | Dashboard, pencarian, ekspor PDF, akun, profil, tema | Memudahkan pemantauan | Pekerjaan web bertambah |
-
-Ketiganya sudah tercatat di Project Plan.
+| 1 | Klasifikasi kategori dengan model terlatih (`LinearSVC`) | Kategori terisi otomatis; kebutuhan *learning path* AI | Perlu data latih dan REST API |
+| 2 | Login dua peran (`Admin` dan `Owner`) | Membedakan hak akses | Tambahan fitur keamanan |
+| 3 | Dashboard Streamlit, pencarian, ekspor PDF, akun, profil, tema | Memudahkan pemantauan | Pekerjaan web bertambah |
+| 4 | Pengisian `satuan_harga` & `jumlah_barang` di form konfirmasi | Menjaga waktu OCR tetap cepat (< 90 detik) sesuai arahan mentoring | Validasi input pada form konfirmasi |
 
 **Laporan status (16 Desember 2026)**
 
 | Hasil kerja | Status |
 |---|---|
-| Aplikasi web dan REST API | Tautan produksi tercantum di README; uji akhir [isi] |
-| Project Brief, presentasi, buku panduan | Sedang dikerjakan |
-| Video | [isi] |
-| Demo dan umpan balik UMKM | [isi] |
+| Aplikasi web dan REST API | Tautan produksi tercantum di `README.md`; 56 dari 72 skenario uji sudah dieksekusi |
+| Project Brief, presentasi, buku panduan | Buku panduan selesai; Project Brief dan Deck Pitching dalam tahap finalisasi |
+| Video | Belum dimulai (target sebelum 20 Desember 2026) |
+| Demo dan umpan balik UMKM | Dijadwalkan 24–31 Desember 2026 |
 
 **Daftar penutupan**
-- [ ] Semua hasil kerja diserahkan
-- [ ] Demo dan formulir umpan balik UMKM selesai
-- [ ] Akun dan akses diserahkan, password demo diganti
+- [ ] Semua hasil kerja diserahkan (deadline 20 Desember 2026)
+- [ ] Demo dan formulir umpan balik UMKM selesai (24–31 Desember 2026)
+- [ ] Akun dan akses diserahkan, password demo diganti (`SECURITY.md` & `docs/IT-GOVERNANCE.md`)
 - [ ] Repositori dirapikan
-- [ ] Pelajaran yang didapat dicatat: [isi]
-- [ ] Keputusan kelanjutan dengan UMKM: [isi]
+- [ ] Pelajaran yang didapat dicatat: [isi setelah demo UMKM]
+- [ ] Keputusan kelanjutan dengan UMKM: [isi setelah demo UMKM]

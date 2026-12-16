@@ -1,4 +1,5 @@
 # Rancangan Tata Kelola TI | Si Lapis Labu (Lapis Labu AI Expense Tracker)
+
 ## 1. Tata Kelola TI dan Manajemen TI
 
 Tata kelola TI memastikan penggunaan TI sesuai kebutuhan usaha: mengevaluasi pilihan, memberi arahan, dan memantau hasil. Manajemen TI menjalankan arahan tersebut: merencanakan, membangun, mengoperasikan, dan memantau kegiatan sehari-hari.
@@ -13,11 +14,11 @@ Tata kelola TI memastikan penggunaan TI sesuai kebutuhan usaha: mengevaluasi pil
 
 | Pemangku kepentingan | Kepentingan | Peran |
 |---|---|---|
-| Ibu Oktifani (Pemilik) | Pengeluaran terpantau dan akurat | Pengambil keputusan, akun Owner |
+| Ibu Oktifani Puji Fitriani (Pemilik) | Pengeluaran terpantau dan akurat | Pengambil keputusan, akun Owner |
 | Mba Tina (PIC) | Operasional harian lancar | Pengawas, penghubung dengan tim |
 | Admin operasional | Pencatatan mudah dan cepat | Pengguna utama, akun Admin |
 | Staf belanja | Nota tidak hilang | Menyerahkan nota |
-| Tim A26-CS122 | Aplikasi berjalan sesuai kebutuhan | Pengembang |
+| Tim Labubu (A26-CS122) | Aplikasi berjalan sesuai kebutuhan | Pengembang |
 
 ## 3. COBIT 2019
 
@@ -54,7 +55,7 @@ COBIT dikembangkan oleh ISACA. Versi pertamanya terbit tahun 1996 sebagai acuan 
 |---|---|---|
 | Strategi usaha | Efisiensi biaya | Harga bahan baku naik, harga jual sulit dinaikkan |
 | Tujuan perusahaan | Informasi pengeluaran akurat | Lihat bagian 5 |
-| Profil risiko | Data hilang, salah catat, akses tanpa izin | Project Plan bagian E |
+| Profil risiko | Data hilang, salah catat, akses tanpa izin | Project Plan bagian E & `SECURITY.md` |
 | Masalah TI saat ini | Pencatatan manual dan terpisah | Hasil wawancara |
 | Lanskap ancaman | Normal | Usaha kecil, aplikasi dapat diakses publik |
 | Kepatuhan | Rendah sampai normal | Data usaha dan akun pengguna perlu dijaga |
@@ -77,32 +78,32 @@ Pemilihan tujuan disederhanakan oleh tim sesuai skala UMKM.
 ## 6. Analisis Tujuan Terpilih
 
 ### EDM03: Memastikan Optimasi Risiko
-- **Sudah ada:** daftar risiko dan cara penanganannya di Project Plan.
+- **Sudah ada:** daftar risiko dan cara penanganannya di Project Plan (`docs/PROJECT-CHARTER.md` bagian 8.1).
 - **Kekurangan:** Pemilik belum punya jadwal untuk meninjau risiko.
 - **Rekomendasi:** Pemilik meninjau risiko dan hak akses setiap 3 bulan.
 
 ### APO13: Mengelola Keamanan
-- **Sudah ada:** login dua peran, password di-hash (bcrypt), validasi file unggahan, kunci rahasia di server.
-- **Kekurangan:** belum ada kebijakan keamanan tertulis; password akun demo tercantum di README publik.
+- **Sudah ada:** login dua peran, password di-hash (bcrypt), validasi file unggahan, kunci rahasia di server (`SECURITY.md`).
+- **Kekurangan:** belum ada kebijakan keamanan tertulis; password akun demo tercantum di `README.md` publik.
 - **Rekomendasi:** buat kebijakan singkat dan ganti password demo sebelum memakai data asli.
 
 ### APO14: Mengelola Data
-- **Sudah ada:** kamus data, kesepakatan format data, dataset bersih.
+- **Sudah ada:** kamus data (`data-science/docs/data_dictionary.md`), kesepakatan format data, dataset bersih.
 - **Kekurangan:** data primer baru 45 dari 1.000 baris (4,5%), sisanya *dummy*. Aturan penyimpanan dan penghapusan data belum ada.
 - **Rekomendasi:** pisahkan data *dummy* sebelum dipakai nyata dan tentukan lama penyimpanan data serta foto nota.
 
 ### BAI03: Mengelola Identifikasi dan Pembangunan Solusi
-- **Sudah ada:** kebutuhan dari wawancara, desain Figma, repositori GitHub, pengujian API.
+- **Sudah ada:** kebutuhan dari wawancara, desain Figma (`DESIGN.md`), repositori GitHub, pengujian API.
 - **Kekurangan:** hasil uji coba oleh UMKM belum dicatat di dokumen ini.
 - **Rekomendasi:** lakukan uji coba dengan Admin dan Pemilik, lalu catat masukan dan perbaikannya.
 
 ### DSS04: Mengelola Kelangsungan
-- **Sudah ada:** input manual jika pembacaan nota oleh AI gagal.
+- **Sudah ada:** input manual jika pembacaan nota oleh AI gagal (`docs/SERVICE-CATALOG-SLA.md`).
 - **Kekurangan:** prosedur *backup* dan pemulihan data belum ditemukan. Input manual tidak membantu jika server atau database mati.
 - **Rekomendasi:** *backup* database mingguan, uji pemulihan, dan catat sementara di buku jika aplikasi tidak bisa diakses.
 
 ### DSS05: Mengelola Layanan Keamanan
-- **Sudah ada:** pembatasan percobaan login, *rate limit*, header keamanan, log login.
+- **Sudah ada:** pembatasan percobaan login, *rate limit*, header keamanan, log login (`SECURITY.md`).
 - **Kekurangan:** daftar token *logout* hilang saat server dimulai ulang; log belum dirotasi.
 - **Rekomendasi:** simpan daftar token di database dan atur penyimpanan log.
 
@@ -110,8 +111,8 @@ Pemilihan tujuan disederhanakan oleh tim sesuai skala UMKM.
 
 | Indikator | Target | Hasil |
 |---|---|---|
-| Waktu mencatat satu nota | Kurang dari 90 detik | [isi setelah diukur] |
-| Ketepatan baca nominal dan tanggal | Minimal 80% | [isi setelah diuji] |
+| Waktu mencatat satu nota | Kurang dari 90 detik | [isi setelah diukur — `TC-067`] |
+| Ketepatan baca nominal dan tanggal | Minimal 80% | [isi setelah diuji — `TC-009`] |
 | Penilaian UMKM | Minimal 4 dari 5 | [isi setelah uji coba] |
 
 - **Kekurangan:** belum ada jadwal pemantauan setelah capstone.

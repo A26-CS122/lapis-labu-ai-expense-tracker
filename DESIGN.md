@@ -17,7 +17,7 @@ Alih-alih menggunakan template dasbor generik berwarna biru/abu-abu korporat, Si
 
 ## 2. Colors (Token Warna & Tema)
 
-Seluruh token warna didefinisikan di `src/index.css` (`@theme`) dan mendukung **Light Mode** maupun **Dark Mode** secara konsisten:
+Seluruh token warna didefinisikan di `src/index.css` (`@theme`) dan mendukung **Light Mode** maupun **Dark Mode** secara konsisten (hasil uji kontras WCAG AA tercatat di `docs/USABILITY-AND-KPI-LOG.md` bagian 9.1):
 
 | Token | Nilai Hex | Peran & Penggunaan |
 |---|---|---|

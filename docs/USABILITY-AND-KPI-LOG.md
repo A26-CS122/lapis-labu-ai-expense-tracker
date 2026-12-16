@@ -100,7 +100,7 @@ Acuan WCAG tingkat AA: 4,5:1 untuk teks biasa, 3:1 untuk teks besar dan komponen
 | Putih di leaf | 4,09 | Tidak lulus | Lulus |
 | Putih di pumpkin | 2,45 | Tidak lulus | Tidak lulus |
 
-**Rekomendasi:** pakai teks *charcoal* pada tombol *pumpkin*.
+**Rekomendasi:** pakai teks *charcoal* pada tombol *pumpkin* (tercatat juga pada *CSI Register* di `docs/SERVICE-CATALOG-SLA.md`).
 
 ### 9.2 Uji tugas oleh pengguna
 
@@ -115,9 +115,9 @@ Acuan WCAG tingkat AA: 4,5:1 untuk teks biasa, 3:1 untuk teks besar dan komponen
 
 | KPI | Target | Hasil | Tanggal |
 |---|---|---|---|
-| Waktu satu pencatatan | Kurang dari 90 detik | [isi] | [isi] |
-| Tugas berhasil tanpa bantuan | Semua tugas | [isi] | [isi] |
-| Penilaian kemudahan oleh UMKM | Minimal 4 dari 5 | [isi] | [isi] |
+| Waktu satu pencatatan | Kurang dari 90 detik | [isi — `TC-067`] | [isi] |
+| Tugas berhasil tanpa bantuan | Semua tugas | [isi — `TC-072`] | [isi] |
+| Penilaian kemudahan oleh UMKM | Minimal 4 dari 5 | [isi — survei UMKM] | [isi] |
 
 ### 9.4 Perbaikan setelah uji
 

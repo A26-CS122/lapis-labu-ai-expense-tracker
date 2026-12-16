@@ -14,10 +14,10 @@ SPK adalah sistem yang menyediakan data dan model untuk **membantu** orang menga
 
 | Komponen | Di Si Lapis Labu |
 |---|---|
-| Data | Database PostgreSQL berisi nota, item, kategori, dan harga |
-| Model | Aturan kenaikan harga, Z-score, regresi |
-| Antarmuka | Dashboard Streamlit di Beranda Owner |
-| Pengguna | Pemilik |
+| Data | Database PostgreSQL di Supabase berisi nota, item, kategori, dan harga (`ARCHITECTURE.md` bagian 7) |
+| Model | Aturan kenaikan harga (> 10%), Z-score deteksi anomali, regresi |
+| Antarmuka | Dashboard Streamlit di Beranda Owner (`StreamlitBeranda`) |
+| Pengguna | Pemilik UMKM (Ibu Oktifani Puji Fitriani) |
 
 Alur: Admin mencatat, data tersimpan, model mengolah, dashboard menampilkan, Pemilik memutuskan.
 

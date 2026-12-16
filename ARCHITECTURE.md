@@ -1,6 +1,6 @@
 # Arsitektur | Si Lapis Labu (Lapis Labu AI Expense Tracker)
 
-Dokumen ini menjelaskan susunan sistem secara singkat: apa saja layanannya, bagaimana saling terhubung, dan ke mana data mengalir. Detail tiap bagian ada di README masing-masing folder.
+Dokumen ini menjelaskan susunan sistem secara singkat: apa saja layanannya, bagaimana saling terhubung, dan ke mana data mengalir. Detail tiap bagian ada di README masing-masing folder, [DESIGN.md](./DESIGN.md), [SECURITY.md](./SECURITY.md), dan folder `docs/`.
 
 ## 1. Gambaran Umum
 
@@ -166,7 +166,7 @@ sequenceDiagram
     AI-->>B: hasil
     B->>D: simpan foto, catat ai_logs
     B-->>A: hasil OCR
-    A->>A: periksa / koreksi
+    A->>A: periksa / koreksi (lengkapi harga satuan & jumlah)
     A->>B: POST /expenses (simpan nota)
     B->>D: simpan pengeluaran, produk, detail
 ```
@@ -183,7 +183,7 @@ Owner membuka Beranda → Front-End menampilkan dashboard Streamlit lewat embed 
 - Layanan AI dan prediksi DS bersifat opsional: jika mati, aplikasi tetap bisa dipakai lewat input manual.
 - Validasi dua lapis: validator di Front-End dan Joi di Back-End.
 - Upload: tipe file diperiksa dari isinya (JPG/PNG), ukuran dibatasi.
-- Login dibatasi (percobaan gagal per IP dan email), ada rate limit per IP dan header keamanan. Detail di `backend/docs/catatan-keamanan.md`.
+- Login dibatasi (percobaan gagal per IP dan email), ada rate limit per IP dan header keamanan. Detail di [SECURITY.md](./SECURITY.md) dan `backend/docs/catatan-keamanan.md`.
 - CORS diatur lewat `CORS_ORIGIN`.
 
 ## 10. Deployment dan Konfigurasi
@@ -210,8 +210,8 @@ Menjalankan lokal (urutan port): Back-End `3000`, Layanan AI `8000`, Dashboard `
 
 ## 12. Keterbatasan yang Diketahui
 
-- Model prediksi pengeluaran (regresi) masih lemah: `R²` negatif pada data uji, jadi dipakai sebagai perkiraan kasar saja.
+- Model prediksi pengeluaran (regresi) masih lemah: `R²` mendekati nol/negatif pada data uji (`docs/DECISION-SUPPORT.md`), jadi dipakai sebagai perkiraan kasar saja.
 - Data transaksi sebagian berupa data *dummy* (dibedakan lewat kolom `sumber_data`).
 - Endpoint `GET /expenses/insights` memanggil layanan prediksi DS (`DS_SERVICE_URL`). Jika belum dikonfigurasi, insight tetap tampil berupa rekomendasi berbasis data tanpa angka prediksi.
-- Waktu OCR bergantung pada Gemini. Back-End membatasi waktu tunggu lewat `AI_TIMEOUT_MS`; jika terlewati, Admin diminta mengisi manual.
+- Waktu OCR bergantung pada Gemini dan kestabilan sinyal internet. Back-End membatasi waktu tunggu lewat `AI_TIMEOUT_MS`; jika terlewati, Admin diminta mengisi manual.
 - Batas ukuran foto berbeda: Front-End dan Back-End menerima sampai 10 MB, sedangkan Layanan AI menolak di atas 5 MB.
