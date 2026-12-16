@@ -151,46 +151,48 @@ Variabel lingkungan yang digunakan pada `streamlit-app/dashboard.py`:
 
 ## Pengembangan Machine Learning & Analisis Pola Transaksi
 
+## Pengembangan Machine Learning & Analisis Pola Transaksi
+
 ### 1. Tujuan & Fokus Pengerjaan di Google Colab
-Tahap ini mengolah data pengeluaran operasional **UMKM Lapis Labu Samarinda** (`dataset_bersih_UMKM_Lapis_Labu.csv`, **1.000 baris** pada periode **1 Agustus – 30 November 2026**) untuk mendukung pemantauan kas, pengecekan kejanggalan transaksi, analisis tren harga bahan baku, serta eksperimen model prediksi pengeluaran[cite: 14, 17].
+Tahap ini mengolah data pengeluaran operasional **UMKM Lapis Labu Samarinda** (`dataset_bersih_UMKM_Lapis_Labu.csv`, **1.000 baris** pada periode **1 Agustus – 30 November 2026**) untuk mendukung pemantauan kas, pengecekan kejanggalan transaksi, analisis tren harga bahan baku, serta eksperimen model prediksi pengeluaran.
 
 Pada alur kerja saat ini, rujukan utama keputusan operasional sehari-hari bertumpu pada:
-- **Deteksi transaksi janggal / potensi typo atau anomali** agar pencatatan kas lebih akurat[cite: 14, 17].
-- **Analisis tren & kenaikan harga satuan (`satuan_harga`) bahan baku** agar pemilik usaha bisa mewaspadai kenaikan biaya produksi[cite: 14, 17].
-- **Eksperimen & evaluasi model regresi (`total_harga`)** sebagai baseline pemodelan *machine learning* beserta uji simpan dan muat ulang model (`.joblib`)[cite: 14, 17].
+- **Deteksi transaksi janggal / potensi typo atau anomali** agar pencatatan kas lebih akurat.
+- **Analisis tren & kenaikan harga satuan (`satuan_harga`) bahan baku** agar pemilik usaha bisa mewaspadai kenaikan biaya produksi.
+- **Eksperimen & evaluasi model regresi (`total_harga`)** sebagai baseline pemodelan *machine learning* beserta uji simpan dan muat ulang model (`.joblib`).
 
 ---
 
 ### 2. Data Preprocessing & Feature Engineering
-Sebelum pemodelan dan analisis lanjutan, data disiapkan dan diurutkan secara kronologis berdasarkan waktu transaksi agar bebas dari kebocoran data (*data leakage*)[cite: 14, 17]:
-- **Fitur waktu & kategori:** `tanggal_nota` diproses sebagai format tanggal untuk mengambil informasi waktu (seperti hari dan bulan), sedangkan `nama_kategori` dipetakan ke kode numerik (`kode_kategori`, misalnya *Bahan Baku* = `0` dan *Operasional* = `3`)[cite: 17].
-- **Fitur riwayat transaksi sebelumnya (`shift(1)`):** Fitur seperti `rata_pengeluaran_sebelumnya` dihitung dari transaksi-transaksi sebelumnya saja (menggunakan `shift(1)` dan *rolling window* hingga 7 transaksi sebelumnya), sehingga informasi transaksi saat ini tidak ikut "bocoran" ke fitur masa lalu[cite: 17].
-- **Pembagian data latih & uji:** Dataset dibagi secara berurutan waktu (**80:20** tanpa *shuffle*, yaitu **800 baris data awal** untuk *training* dan **200 baris data akhir** untuk *testing*) agar sesuai dengan skenario waktu nyata[cite: 14, 17].
+Sebelum pemodelan dan analisis lanjutan, data disiapkan dan diurutkan secara kronologis berdasarkan waktu transaksi agar bebas dari kebocoran data (*data leakage*):
+- **Fitur waktu & kategori:** `tanggal_nota` diproses sebagai format tanggal untuk mengambil informasi waktu (seperti hari dan bulan), sedangkan `nama_kategori` dipetakan ke kode numerik (`kode_kategori`, misalnya *Bahan Baku* = `0` dan *Operasional* = `3`).
+- **Fitur riwayat transaksi sebelumnya (`shift(1)`):** Fitur seperti `rata_pengeluaran_sebelumnya` dihitung dari transaksi-transaksi sebelumnya saja (menggunakan `shift(1)` dan *rolling window* hingga 7 transaksi sebelumnya), sehingga informasi transaksi saat ini tidak ikut "bocoran" ke fitur masa lalu.
+- **Pembagian data latih & uji:** Dataset dibagi secara berurutan waktu (**80:20** tanpa *shuffle*, yaitu **800 baris data awal** untuk *training* dan **200 baris data akhir** untuk *testing*) agar sesuai dengan skenario waktu nyata.
 
 ---
 
 ### 3. Deteksi Anomali & Pemantauan Tren Harga Bahan Baku
-- **Pengecekan Transaksi Janggal / Anomali:** Sistem/skrip memeriksa nilai atau perhitungan yang tidak wajar (`<= 0` atau selisih hitung `subtotal` vs `satuan_harga * jumlah_barang`), nilai ekstrem menggunakan **Z-Score** (`|z-score| > 2` pada `total_harga` per kategori maupun `satuan_harga` per barang dengan minimal 3 transaksi), serta baris transaksi yang identik/duplikat[cite: 17]. Pada pengecekan 1.000 baris data uji, sebagian besar baris tergolong wajar dan baris yang terindikasi menyimpang ditandai agar mudah diverifikasi ulang[cite: 17].
-- **Analisis Harga Satuan Bahan Baku:** Untuk kategori **Bahan Baku**, diurutkan riwayat `satuan_harga` tiap `nama_barang` secara kronologis guna melihat harga awal, harga akhir, rata-rata, nilai minimum/maksimum, persentase perubahan harga, serta kemiringan tren (*slope* harga per hari) pada barang yang rutin dibeli[cite: 17].
+- **Pengecekan Transaksi Janggal / Anomali:** Skrip memeriksa nilai atau perhitungan yang tidak wajar (`<= 0` atau selisih hitung `subtotal` vs `satuan_harga * jumlah_barang`), nilai ekstrem menggunakan **Z-Score** (`|z-score| > 2` pada `total_harga` per kategori maupun `satuan_harga` per barang dengan minimal 3 transaksi), serta baris transaksi yang identik/duplikat. Pada pengecekan 1.000 baris data uji, sebagian besar baris tergolong wajar dan baris yang terindikasi menyimpang ditandai agar mudah diverifikasi ulang.
+- **Analisis Harga Satuan Bahan Baku:** Untuk kategori **Bahan Baku**, diurutkan riwayat `satuan_harga` tiap `nama_barang` secara kronologis guna melihat harga awal, harga akhir, rata-rata, nilai minimum/maksimum, persentase perubahan harga, serta kemiringan tren (*slope* harga per hari) pada barang yang rutin dibeli.
 
 ---
 
 ### 4. Perbandingan Model Regresi & Pemilihan Model
-Untuk memprediksi `total_harga`, dilatih dan dibandingkan **dua model regresi** pada data latih dan data uji yang sama persis menggunakan metrik yang seragam (**MAE**, **RMSE**, dan **R²**)[cite: 17]:
+Untuk memprediksi `total_harga`, dilatih dan dibandingkan **dua model regresi** pada data latih dan data uji yang sama persis menggunakan metrik yang seragam (**MAE**, **RMSE**, dan **R²**):
 
 | Model | MAE (Rp) | RMSE (Rp) | R² | Keterangan |
 | :--- | :---: | :---: | :---: | :--- |
-| **Linear Regression (Baseline)** | **416.976,64** | **563.331,45** | **0,0081** | **Terpilih** — galat (MAE & RMSE) lebih rendah dan mudah dijelaskan[cite: 17] |
-| Random Forest Regressor (`n_estimators=200`) | 475.761,98 | 643.995,40 | -0,2963 | Galat lebih tinggi pada pengujian data *test* saat ini[cite: 17] |
+| **Linear Regression (Baseline)** | **416.976,64** | **563.331,45** | **0,0081** | **Terpilih** — galat (MAE & RMSE) lebih rendah dan mudah dijelaskan |
+| Random Forest Regressor (`n_estimators=200`) | 475.761,98 | 643.995,40 | -0,2963 | Galat lebih tinggi pada pengujian data *test* saat ini |
 
-- **Alasan memilih model terbaik:** **Linear Regression (Baseline)** dipilih dan disimpan ke file `model_prediksi_pengeluaran_lapis_labu.joblib` karena menghasilkan kesalahan rata-rata absolut (**MAE**) dan **RMSE** yang lebih kecil dibanding *Random Forest Regressor* pada data uji ini, serta lebih mudah dipahami dan dijelaskan[cite: 17].
-- **Uji simpan & muat ulang (`.joblib`):** Model yang tersimpan telah diuji pemuatan ulangnya menggunakan `joblib.load` dan dicoba memprediksi data uji untuk memastikan file model dapat dipakai kembali tanpa kendala[cite: 17].
+- **Alasan memilih model terbaik:** **Linear Regression (Baseline)** dipilih dan disimpan ke file `model_prediksi_pengeluaran_lapis_labu.joblib` karena menghasilkan kesalahan rata-rata absolut (**MAE**) dan **RMSE** yang lebih kecil dibanding *Random Forest Regressor* pada data uji ini, serta lebih mudah dipahami dan dijelaskan.
+- **Uji simpan & muat ulang (`.joblib`):** Model yang tersimpan telah diuji pemuatan ulangnya menggunakan `joblib.load` dan dicoba memprediksi data uji untuk memastikan file model dapat dipakai kembali tanpa kendala.
 
 ---
 
 ### 5. Keterbatasan Model & Catatan Penggunaan
 Hasil pemodelan di Google Colab ini masih memiliki beberapa keterbatasan yang perlu diperhatikan saat membaca angka prediksi:
-1. **Rentang & jumlah data historis terbatas:** Data hanya mencakup empat bulan (Agustus–November 2026) sehingga belum menangkap seluruh pola musiman atau perubahan jangka panjang usaha[cite: 14, 17].
-2. **Lonjakan transaksi ekstrem (*outliers*):** Transaksi dengan nilai jauh lebih besar dari kebiasaan (misalnya restok dalam jumlah besar) membuat *error* seperti RMSE ikut terdorong naik dan menyulitkan prediksi puncak ekstrem[cite: 17].
-3. **Campuran data primer UMKM & data dummy:** Dataset terdiri dari catatan primer UMKM dan data *dummy* terskenario, sehingga belum sepenuhnya mewakili seluruh kondisi transaksi riil di lapangan secara berkelanjutan[cite: 14, 17].
-4. **Sifat hasil prediksi:** Angka prediksi model digunakan sebagai **perkiraan/indikator awal**, bukan patokan anggaran mutlak—sementara untuk operasional harian, pemeriksaan transaksi janggal dan pantauan harga bahan baku tetap menjadi rujukan utama[cite: 14, 17].
+1. **Rentang & jumlah data historis terbatas:** Data hanya mencakup empat bulan (Agustus–November 2026) sehingga belum menangkap seluruh pola musiman atau perubahan jangka panjang usaha.
+2. **Lonjakan transaksi ekstrem (*outliers*):** Transaksi dengan nilai jauh lebih besar dari kebiasaan (misalnya restok dalam jumlah besar) membuat *error* seperti RMSE ikut terdorong naik dan menyulitkan prediksi puncak ekstrem.
+3. **Campuran data primer UMKM & data dummy:** Dataset terdiri dari catatan primer UMKM dan data *dummy* terskenario, sehingga belum sepenuhnya mewakili seluruh kondisi transaksi riil di lapangan secara berkelanjutan.
+4. **Sifat hasil prediksi:** Angka prediksi model digunakan sebagai **perkiraan/indikator awal**, bukan patokan anggaran mutlak—sementara untuk operasional harian, pemeriksaan transaksi janggal dan pantauan harga bahan baku tetap menjadi rujukan utama.
