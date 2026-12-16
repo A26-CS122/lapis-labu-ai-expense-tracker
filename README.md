@@ -149,50 +149,44 @@ Variabel lingkungan yang digunakan pada `streamlit-app/dashboard.py`:
 
 # PENGUJIAN PERBANDINGAN MODEL
 
-## Pengembangan Machine Learning & Analisis Pola Transaksi
+## Pengembangan AI & Machine Learning (Peran Klasifikasi OCR vs. Analisis & Prediksi ML)
 
-## Pengembangan Machine Learning & Analisis Pola Transaksi
-
-### 1. Tujuan & Fokus Pengerjaan di Google Colab
-Tahap ini mengolah data pengeluaran operasional **UMKM Lapis Labu Samarinda** (`dataset_bersih_UMKM_Lapis_Labu.csv`, **1.000 baris** pada periode **1 Agustus – 30 November 2026**) untuk mendukung pemantauan kas, pengecekan kejanggalan transaksi, analisis tren harga bahan baku, serta eksperimen model prediksi pengeluaran.
-
-Pada alur kerja saat ini, rujukan utama keputusan operasional sehari-hari bertumpu pada:
-- **Deteksi transaksi janggal / potensi typo atau anomali** agar pencatatan kas lebih akurat.
-- **Analisis tren & kenaikan harga satuan (`satuan_harga`) bahan baku** agar pemilik usaha bisa mewaspadai kenaikan biaya produksi.
-- **Eksperimen & evaluasi model regresi (`total_harga`)** sebagai baseline pemodelan *machine learning* beserta uji simpan dan muat ulang model (`.joblib`).
+Pada proyek **Lapis Labu Samarinda**, pemodelan dan pengolahan data cerdas dipisahkan berdasarkan perannya agar pengujian dan dokumentasinya jelas:
+1. **Model Klasifikasi Kategori Item Nota / OCR (`MultinomialNB` vs. `LinearSVC`):** Mengklasifikasikan teks nama barang (`nama_barang`) hasil pembacaan nota/OCR ke dalam 4 kategori pengeluaran (**Bahan Baku**, **Kemasan**, **Operasional**, dan **Lainnya**) serta menyimpannya ke `model_klasifikasi_pengeluaran.joblib`.
+2. **Model Regresi & Analisis Pola Transaksi ML (`Linear Regression` vs. `Random Forest Regressor` + Deteksi Anomali & Tren Harga):** Mengolah dataset transaksi historis (`dataset_bersih_UMKM_Lapis_Labu.csv`, 1.000 baris periode 1 Agustus – 30 November 2026) untuk mendeteksi transaksi janggal/anomali, memantau tren & kenaikan harga bahan baku, serta membandingkan model regresi untuk memprediksi `total_harga` (`model_prediksi_pengeluaran_lapis_labu.joblib`).
 
 ---
 
-### 2. Data Preprocessing & Feature Engineering
-Sebelum pemodelan dan analisis lanjutan, data disiapkan dan diurutkan secara kronologis berdasarkan waktu transaksi agar bebas dari kebocoran data (*data leakage*):
-- **Fitur waktu & kategori:** `tanggal_nota` diproses sebagai format tanggal untuk mengambil informasi waktu (seperti hari dan bulan), sedangkan `nama_kategori` dipetakan ke kode numerik (`kode_kategori`, misalnya *Bahan Baku* = `0` dan *Operasional* = `3`).
-- **Fitur riwayat transaksi sebelumnya (`shift(1)`):** Fitur seperti `rata_pengeluaran_sebelumnya` dihitung dari transaksi-transaksi sebelumnya saja (menggunakan `shift(1)` dan *rolling window* hingga 7 transaksi sebelumnya), sehingga informasi transaksi saat ini tidak ikut "bocoran" ke fitur masa lalu.
-- **Pembagian data latih & uji:** Dataset dibagi secara berurutan waktu (**80:20** tanpa *shuffle*, yaitu **800 baris data awal** untuk *training* dan **200 baris data akhir** untuk *testing*) agar sesuai dengan skenario waktu nyata.
+### 1. Pemisahan Peran
+- **Peran Klasifikasi Kategori Item OCR:**
+  - Menerima input teks nama item hasil ekstraksi nota/OCR, melakukan pembersihan teks (*preprocessing* seperti pemisahan *CamelCase*, pemisahan angka-huruf menempel, penghapusan satuan/kuantitas, dan normalisasi teks), lalu memprediksi kategorinya (**Bahan Baku**, **Kemasan**, **Operasional**, **Lainnya**).
+  - Menyediakan mekanisme *fallback* **Out-of-Vocabulary (OOV)** sehingga jika tidak ada token yang dikenali kosakata TF-IDF (`nnz == 0`), hasilnya diarahkan ke `'Lainnya'` agar tidak memaksa menebak `'Bahan Baku'`.
+- **Peran Machine Learning (Analisis Pola Transaksi & Prediksi Pengeluaran):**
+  - Menyusun fitur waktu dan riwayat transaksi secara kronologis dengan pergeseran (`shift(1)`) dan *rolling window* agar bebas dari kebocoran data (*data leakage*).
+  - Menjalankan deteksi transaksi janggal/anomali (nilai/perhitungan tidak wajar, `|z-score| > 2`, dan baris identik), menganalisis tren & kenaikan harga satuan (`satuan_harga`) bahan baku, serta mengevaluasi model regresi untuk memprediksi `total_harga`.
 
 ---
 
-### 3. Deteksi Anomali & Pemantauan Tren Harga Bahan Baku
-- **Pengecekan Transaksi Janggal / Anomali:** Skrip memeriksa nilai atau perhitungan yang tidak wajar (`<= 0` atau selisih hitung `subtotal` vs `satuan_harga * jumlah_barang`), nilai ekstrem menggunakan **Z-Score** (`|z-score| > 2` pada `total_harga` per kategori maupun `satuan_harga` per barang dengan minimal 3 transaksi), serta baris transaksi yang identik/duplikat. Pada pengecekan 1.000 baris data uji, sebagian besar baris tergolong wajar dan baris yang terindikasi menyimpang ditandai agar mudah diverifikasi ulang.
-- **Analisis Harga Satuan Bahan Baku:** Untuk kategori **Bahan Baku**, diurutkan riwayat `satuan_harga` tiap `nama_barang` secara kronologis guna melihat harga awal, harga akhir, rata-rata, nilai minimum/maksimum, persentase perubahan harga, serta kemiringan tren (*slope* harga per hari) pada barang yang rutin dibeli.
+### 2. Pengujian & Perbandingan Model Klasifikasi Kategori Item OCR
+Evaluasi dilakukan menggunakan fitur **TF-IDF (`ngram_range=(1, 2)`)** di dalam *pipeline* pada dataset `dataset_bersih_UMKM_Lapis_Labu.csv` ditambah **31 sampel augmentasi** (`augmentasi_ai`, total **1.031 baris**) dengan pembagian **Stratified Train-Test Split 80:20** (**824 baris latih** dan **207 baris uji**) serta **5-Fold Stratified Cross-Validation**:
+
+| Model | Test Accuracy | Test F1-Score (Macro) | Test F1-Score (Weighted) | CV 5-Fold Acc (Mean ± Std) | CV 5-Fold F1-Macro (Mean ± Std) | Keterangan |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| Multinomial Naive Bayes (`alpha=0.5`) | 0,9903 | 0,9801 | 0,9903 | 0,9879 ± 0,0115 | 0,9782 ± 0,0206 | Model pembanding generatif berbasis TF-IDF |
+| **LinearSVC (`class_weight='balanced'`, `C=1.0`)** | **0,9903** | **0,9791** | **0,9903** | **0,9891 ± 0,0118** | **0,9793 ± 0,0208** | **Terpilih** — rata-rata CV 5-Fold F1-Macro lebih tinggi & konsisten, serta Recall 1,00 pada kelas *Kemasan* |
+
+- **Alasan pemilihan model:** **LinearSVC (Balanced)** dipilih sebagai model produksi (`model_klasifikasi_pengeluaran.joblib`, di-*refit* pada 100% data = 1.031 baris dengan 336 kosakata TF-IDF) karena memiliki skor rata-rata **5-Fold CV F1-Macro** yang lebih tinggi dan konsisten (`0,9793 ± 0,0208`), mencapai **Recall 1,00 pada kelas Kemasan**, serta menggunakan `class_weight='balanced'` untuk menangani ketidakseimbangan kelas.
+- **Catatan & keterbatasan:** Pada pengujian *hold-out test set* (207 sampel), masing-masing model masih memiliki 2 kasus salah prediksi (seperti *Konsumsi Rapat Tim* atau *Biaya Servis Kulkas* sebelum di-*refit* ke seluruh data), sehingga tetap dilengkapi *OOV fallback* ke `'Lainnya'` dan dapat dikoreksi manual oleh pengguna bila diperlukan.
 
 ---
 
-### 4. Perbandingan Model Regresi & Pemilihan Model
-Untuk memprediksi `total_harga`, dilatih dan dibandingkan **dua model regresi** pada data latih dan data uji yang sama persis menggunakan metrik yang seragam (**MAE**, **RMSE**, dan **R²**):
+### 3. Pengujian & Perbandingan Model Regresi Machine Learning (`total_harga`)
+Evaluasi dilakukan pada dataset transaksi (`dataset_bersih_UMKM_Lapis_Labu.csv`, 1.000 baris periode 1 Agustus – 30 November 2026) yang dibagi secara **kronologis 80:20 tanpa *shuffle*** (800 baris awal untuk *training* dan 200 baris akhir untuk *testing*) menggunakan fitur waktu, `kode_kategori`, dan riwayat `rata_pengeluaran_sebelumnya` (`shift(1)`):
 
 | Model | MAE (Rp) | RMSE (Rp) | R² | Keterangan |
 | :--- | :---: | :---: | :---: | :--- |
-| **Linear Regression (Baseline)** | **416.976,64** | **563.331,45** | **0,0081** | **Terpilih** — galat (MAE & RMSE) lebih rendah dan mudah dijelaskan |
-| Random Forest Regressor (`n_estimators=200`) | 475.761,98 | 643.995,40 | -0,2963 | Galat lebih tinggi pada pengujian data *test* saat ini |
+| **Linear Regression (Baseline)** | **416.976,64** | **563.331,45** | **0,0081** | **Terpilih** — galat (MAE & RMSE) lebih rendah pada data uji saat ini serta mudah dijelaskan |
+| Random Forest Regressor (`n_estimators=200`) | 475.761,98 | 643.995,40 | -0,2963 | Galat lebih tinggi pada data uji saat ini |
 
-- **Alasan memilih model terbaik:** **Linear Regression (Baseline)** dipilih dan disimpan ke file `model_prediksi_pengeluaran_lapis_labu.joblib` karena menghasilkan kesalahan rata-rata absolut (**MAE**) dan **RMSE** yang lebih kecil dibanding *Random Forest Regressor* pada data uji ini, serta lebih mudah dipahami dan dijelaskan.
-- **Uji simpan & muat ulang (`.joblib`):** Model yang tersimpan telah diuji pemuatan ulangnya menggunakan `joblib.load` dan dicoba memprediksi data uji untuk memastikan file model dapat dipakai kembali tanpa kendala.
-
----
-
-### 5. Keterbatasan Model & Catatan Penggunaan
-Hasil pemodelan di Google Colab ini masih memiliki beberapa keterbatasan yang perlu diperhatikan saat membaca angka prediksi:
-1. **Rentang & jumlah data historis terbatas:** Data hanya mencakup empat bulan (Agustus–November 2026) sehingga belum menangkap seluruh pola musiman atau perubahan jangka panjang usaha.
-2. **Lonjakan transaksi ekstrem (*outliers*):** Transaksi dengan nilai jauh lebih besar dari kebiasaan (misalnya restok dalam jumlah besar) membuat *error* seperti RMSE ikut terdorong naik dan menyulitkan prediksi puncak ekstrem.
-3. **Campuran data primer UMKM & data dummy:** Dataset terdiri dari catatan primer UMKM dan data *dummy* terskenario, sehingga belum sepenuhnya mewakili seluruh kondisi transaksi riil di lapangan secara berkelanjutan.
-4. **Sifat hasil prediksi:** Angka prediksi model digunakan sebagai **perkiraan/indikator awal**, bukan patokan anggaran mutlak—sementara untuk operasional harian, pemeriksaan transaksi janggal dan pantauan harga bahan baku tetap menjadi rujukan utama.
+- **Alasan pemilihan model:** **Linear Regression (Baseline)** dipilih dan disimpan ke `model_prediksi_pengeluaran_lapis_labu.joblib` (serta diuji pemuatan ulangnya dengan `joblib.load`) karena menghasilkan nilai **MAE** dan **RMSE** yang lebih kecil dibanding *Random Forest Regressor* pada eksperimen data uji ini.
+- **Keterbatasan & rujukan operasional:** Rentang data masih terbatas pada 4 bulan (Agustus–November 2026) dengan gabungan data primer UMKM dan data *dummy* terskenario, serta terdapat lonjakan transaksi ekstrem (*outliers*) yang memengaruhi *error* seperti RMSE. Oleh karena itu, hasil prediksi regresi dipakai sebagai indikator awal, sedangkan **deteksi transaksi janggal/anomali** dan **analisis tren/kenaikan harga satuan bahan baku** menjadi rujukan utama pemantauan operasional harian.
