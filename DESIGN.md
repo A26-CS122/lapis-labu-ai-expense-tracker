@@ -1,4 +1,4 @@
-# Keputusan Desain UI/UX (`frontend/docs/desain.md`)
+# Keputusan Desain | Si Lapis Labu (Lapis Labu AI Expense Tracker)
 
 ## Ringkasan
 
