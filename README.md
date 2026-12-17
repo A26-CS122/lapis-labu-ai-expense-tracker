@@ -77,7 +77,7 @@ lapis-labu-ai-expense-tracker/
 ├── README.md
 ├── ARCHITECTURE.md  # Susunan layanan, diagram alur data, dan keputusan teknis sistem
 ├── DESIGN.md        # Sistem desain Warm Artisanal Ledger dan keputusan UI/UX responsif
-├── docs/            # Dokumentasi tata kelola TI, keamanan, SLA, manajemen proyek, SPK, dan log KPI
+├── docs/            # Dokumentasi analisis untuk keperluan konversi SKS mata kuliah 
 ├── frontend/        # Aplikasi web React + Vite + Tailwind CSS
 ├── backend/         # REST API Express.js (/api/v1) + validasi Joi + integrasi AI & Supabase
 ├── genai/           # Layanan REST API FastAPI (Gemini OCR + model klasifikasi TF-IDF LinearSVC)
