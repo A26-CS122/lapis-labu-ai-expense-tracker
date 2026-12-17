@@ -145,6 +145,7 @@ Variabel lingkungan yang digunakan pada `streamlit-app/dashboard.py`:
 | [Business Problem](./docs/business_problem.md) | Latar belakang masalah, pertanyaan bisnis, dan metrik analitik |
 | [Data Dictionary](./docs/data_dictionary.md) | Skema 5 tabel database dan definisi 24 kolom dataset bersih |
 | [Kesepakatan Data](./docs/kesepakatan_data.md) | Standar format nilai, aturan validasi, keterbatasan data dummy, dan integrasi antar-divisi |
+| [Training Klasifikasi Pengeluaran OCR (AI)](training_klasifikasi_pengeluaran) | *Preprocessing* teks, pelatihan & perbandingan model klasifikasi (`LinearSVC` vs. *Naive Bayes*), serta ekspor `.joblib` |
 
 
 # PENGUJIAN PERBANDINGAN MODEL
