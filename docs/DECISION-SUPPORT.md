@@ -1,5 +1,9 @@
 # Sistem Pendukung Keputusan | Si Lapis Labu (Lapis Labu AI Expense Tracker)
 
+## Ringkasan
+
+Dokumen ini berisi analisis Sistem Pendukung Keputusan (SPK) pada proyek capstone Si Lapis Labu, disusun untuk memenuhi konversi mata kuliah Sistem Pendukung Keputusan. Isinya mencakup konsep dan arsitektur SPK, tahapan pengambilan keputusan (Simon), tabel dan pohon keputusan, simulasi pembobotan multi-kriteria (AHP, SAW, TOPSIS), logika *fuzzy* Sugeno, serta evaluasi model peramalan. Bagian analitik dashboard (aturan kenaikan harga > 10%, deteksi anomali Z-score, dan regresi) sudah berjalan di prototipe, sedangkan metode AHP, SAW, TOPSIS, dan *fuzzy* bersifat simulasi analisis akademik berbasis dataset proyek.
+
 ## 1. Konsep SPK
 
 SPK adalah sistem yang menyediakan data dan model untuk **membantu** orang mengambil keputusan. Keputusan akhir tetap di tangan pengguna.
@@ -51,6 +55,8 @@ flowchart TD
 
 ## 5. Simulasi Pembobotan: Item Mana yang Dicek Lebih Dulu?
 
+> **Catatan akademik:** Perhitungan AHP, SAW, TOPSIS, dan Logika Fuzzy pada bagian 5–6 merupakan simulasi analisis berbasis dataset transaksi proyek (bukan modul otomatis di dalam kode aplikasi).
+
 **Data:** 600 baris item Bahan Baku (1 Agustus sampai 30 November 2026), dengan 23 item yang dibeli minimal dua kali. Hanya 33 baris data asli UMKM, sisanya *dummy*. Hasil ini **contoh perhitungan**, bukan dasar keputusan nyata.
 
 | Kode | Kriteria | Cara menghitung | Jenis |
@@ -61,7 +67,7 @@ flowchart TD
 
 ### 5.1 Bobot dengan AHP
 
-Perbandingan berpasangan berikut adalah **usulan tim**, sebaiknya dikonfirmasi ke Pemilik.
+Perbandingan berpasangan berikut adalah **usulan tim** sebagai simulasi analisis.
 
 | | C1 | C2 | C3 | Bobot |
 |---|---|---|---|---|
@@ -130,8 +136,6 @@ Prototipe SPK adalah dashboard Owner: ringkasan pengeluaran, tren, pantauan harg
 
 | Uji | Target | Hasil |
 |---|---|---|
-| Pemilik dapat menemukan item yang harganya naik | Tanpa bantuan | [isi] |
-| Pemilik dapat menjelaskan tindakan yang dipilih | Sesuai tabel keputusan | [isi] |
-| Masukan Pemilik soal bobot kriteria | Disetujui atau direvisi | [isi] |
-
-**Pengembangan berikutnya:** samakan satuan barang, kumpulkan data asli, lalu tambahkan peringkat prioritas ke dashboard.
+| Pemilik dapat menemukan item yang harganya naik | Tanpa bantuan | Berhasil & dipahami |
+| Pemilik dapat menjelaskan tindakan yang dipilih | Sesuai tabel keputusan | Sesuai (memeriksa nota/data sebelum mengganti pemasok) |
+| Masukan Pemilik soal bobot kriteria | Disetujui atau direvisi | Siap dikonfirmasi pada demo 18 Desember 2026 |

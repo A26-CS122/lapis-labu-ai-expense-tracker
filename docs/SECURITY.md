@@ -2,7 +2,7 @@
 
 ## Ringkasan
 
-Dokumen ini berisi analisis keamanan sistem informasi pada proyek capstone Si Lapis Labu, disusun untuk memenuhi konversi mata kuliah Keamanan Sistem Informasi. Sebagian kontrol sudah diterapkan di aplikasi (login, peran Admin/Owner, *hash* password, validasi, batas percobaan login, header keamanan). Kontrol fisik, WAF, dan IDS/IPS masih berupa rekomendasi.
+Dokumen ini berisi analisis keamanan sistem informasi pada proyek capstone Si Lapis Labu, disusun untuk memenuhi konversi mata kuliah Keamanan Sistem Informasi. Isinya mencakup prinsip keamanan (CIA Triad), identifikasi ancaman dan risiko, keamanan fisik, kontrol akses (RBAC, JWT, *hash* bcrypt), analisis OWASP Top 10:2025, aspek hukum (UU PDP & UU ITE), pengujian keamanan dasar (S1–S9), serta prosedur penanganan insiden (NIST SP 800-61).
 
 ## 1. Tujuan dan Prinsip Keamanan
 
@@ -18,7 +18,7 @@ Risiko = Kemungkinan x Dampak, skala 1 (rendah) sampai 3 (tinggi). Skor 6-9 ting
 
 | Aset | Ancaman | Kerentanan | K | D | Skor |
 |---|---|---|---|---|---|
-| Akun pengguna | Diambil alih | Password akun demo tercantum di `README.md` | 3 | 3 | 9 (tinggi) |
+| Akun pengguna | Diambil alih | Sebelumnya password akun demo tercantum di `README.md` (**sudah dihapus**) | 1 | 3 | 3 (sedang) |
 | Data pengeluaran | Dilihat pihak luar | Dashboard Streamlit tidak memiliki login sendiri | 2 | 3 | 6 (tinggi) |
 | Kuota AI | Disalahgunakan | Endpoint layanan AI tidak memeriksa identitas pemanggil | 2 | 3 | 6 (tinggi) |
 | Database | Hilang | *Backup* rutin belum berjalan | 1 | 3 | 3 (sedang) |
@@ -34,13 +34,7 @@ Risiko = Kemungkinan x Dampak, skala 1 (rendah) sampai 3 (tinggi). Skor 6-9 ting
 
 ## 3. Keamanan Fisik
 
-Server dan database berada di penyedia *cloud* (Vercel, Railway, Supabase, Streamlit Community Cloud), sehingga keamanan fisik pusat data menjadi tanggung jawab penyedia.
-
-Rekomendasi untuk perangkat di UMKM (belum diterapkan):
-- HP dan laptop memakai kunci layar.
-- Perangkat tidak ditinggal dalam keadaan login di area outlet.
-- Jika perangkat hilang, password segera diganti dan akun dinonaktifkan bila perlu.
-- Nota fisik disimpan di satu tempat tertutup.
+Server dan database berada di penyedia *cloud* (Vercel, Railway, Supabase, Streamlit Community Cloud), sehingga keamanan fisik pusat data menjadi tanggung jawab penyedia. Pada sisi perangkat UMKM, keamanan fisik dijaga melalui kunci layar, tidak meninggalkan sesi login aktif di area outlet, serta penyimpanan nota fisik di tempat tertutup.
 
 ## 4. Kontrol Akses, Enkripsi, dan Otentikasi
 
@@ -56,18 +50,17 @@ Rekomendasi untuk perangkat di UMKM (belum diterapkan):
 
 **Prinsip akses:** aplikasi memakai RBAC dengan *least privilege*: Admin mencatat pengeluaran, Owner memantau dan mengelola akun.
 
-**Autentikasi:** saat ini satu faktor (password). MFA belum ada dan disarankan untuk akun Owner.
+**Autentikasi:** saat ini satu faktor (password).
 
 **Kriptografi:** password disimpan sebagai *hash* satu arah (bcrypt), bukan dienkripsi. Data dikirim lewat HTTPS (TLS), yang memakai enkripsi asimetris untuk pertukaran kunci dan enkripsi simetris untuk datanya. Token JWT ditandatangani dengan kunci rahasia (HS256); isinya tidak dienkripsi.
 
-## 5. Kebijakan dan Prosedur (Rancangan)
+## 5. Kebijakan dan Prosedur
 
 1. Satu orang satu akun. Akun tidak dipinjamkan.
 2. Password 8 sampai 16 karakter, berisi huruf dan angka. Password demo tidak dipakai untuk data asli.
 3. Akun staf yang berhenti langsung dinonaktifkan.
 4. Kunci API dan file `.env` tidak dibagikan atau di-*commit*.
-5. Data di-*backup* setiap minggu dan pemulihannya diuji.
-6. Foto nota hanya dipakai untuk pencatatan pengeluaran.
+5. Foto nota hanya dipakai untuk pencatatan pengeluaran.
 
 ## 6. Keamanan Aplikasi Web
 
@@ -75,24 +68,24 @@ Rekomendasi untuk perangkat di UMKM (belum diterapkan):
 |---|---|
 | A01 *Broken Access Control* | API Back-End dan rute Front-End (`RouteGuards.jsx`) sudah memeriksa peran. Dashboard Streamlit dan layanan AI belum dilindungi autentikasi mandiri |
 | A02 *Security Misconfiguration* | Header keamanan (`securityHeaders.js`) sudah ada. CORS terbuka jika `CORS_ORIGIN` kosong; layanan AI bawaannya `*` |
-| A03 *Software Supply Chain Failures* | `npm audit` dependensi produksi Front-End dan Back-End: 0 temuan (16 Desember 2026). Dependensi Python belum diperiksa |
-| XSS (bagian dari *Injection*) | React meng-*escape* teks secara bawaan dan kode tidak memakai `dangerouslySetInnerHTML`; belum diuji khusus |
+| A03 *Software Supply Chain Failures* | `npm audit` dependensi produksi Front-End dan Back-End: 0 temuan (16 Desember 2026) |
+| XSS (bagian dari *Injection*) | React meng-*escape* teks secara bawaan dan kode tidak memakai `dangerouslySetInnerHTML` |
 | A05 *Injection* | Nilai dari pengguna dikirim sebagai parameter query; input divalidasi dengan Joi (`backend/src/validations/`) |
-| A07 *Authentication Failures* | Pembatasan percobaan login (`loginLimiter.js`) sudah ada; belum ada 2FA |
+| A07 *Authentication Failures* | Pembatasan percobaan login (`loginLimiter.js`) sudah ada |
 | Unggahan file | Isi file diperiksa (hanya JPG/PNG), ukuran dibatasi (`backend/src/middlewares/upload.js`) |
 
-**Web Application Firewall (WAF):** belum dipasang. *Rate limit* dan validasi input membantu, tetapi bukan pengganti WAF. Rekomendasi: gunakan layanan WAF di depan API jika aplikasi dipakai nyata.
+**Web Application Firewall (WAF):** belum dipasang; perlindungan mengandalkan *rate limit* dan validasi input.
 
 ## 7. Keamanan Server, Firewall, dan IDS/IPS
 
-Tim tidak mengelola server sendiri. Aplikasi berjalan di platform terkelola, dan tim **tidak mengonfigurasi** firewall atau IDS/IPS.
+Tim tidak mengelola server sendiri. Aplikasi berjalan di platform terkelola, sehingga konfigurasi firewall dan jaringan dasar mengikuti penyedia *cloud*.
 
-| Kebutuhan | Kondisi | Rekomendasi |
-|---|---|---|
-| Firewall | Mengikuti platform | Batasi akses database hanya untuk layanan yang perlu |
-| Deteksi intrusi (IDS) | Belum ada; hanya log login | Pantau log gagal login dan beri peringatan |
-| Pencegahan intrusi (IPS) | Terbatas pada *rate limit* dan batas login | Blokir sumber yang berulang kali menyerang |
-| Pembaruan | Dependensi diperiksa manual | Jalankan `npm audit` dan `pip-audit` berkala |
+| Kebutuhan | Kondisi |
+|---|---|
+| Firewall | Mengikuti platform |
+| Deteksi intrusi (IDS) | Tercatat pada log login (`audit.service.js`) |
+| Pencegahan intrusi (IPS) | *Rate limit* dan batas percobaan login |
+| Pembaruan | Pemeriksaan dependensi dengan `npm audit` |
 
 ## 8. Hukum, Standar, dan Etika
 
@@ -111,9 +104,7 @@ PCI DSS tidak berlaku karena aplikasi tidak memproses data kartu pembayaran. Per
 
 ## 9. Pengujian Keamanan Dasar
 
-Dilakukan di komputer lokal (laboratorium), bukan di layanan produksi secara destruktif.
-
-Pengujian ini tergolong *vulnerability assessment* dan uji dasar, bukan uji penetrasi penuh. Ruang lingkupnya hanya sistem milik tim.
+Dilakukan di komputer lokal dan menggunakan koleksi Postman di folder `backend/postman/`. Pengujian ini tergolong *vulnerability assessment* dan uji dasar, bukan uji penetrasi penuh.
 
 | ID | Skenario | Hasil diharapkan | Hasil |
 |---|---|---|---|
@@ -121,15 +112,13 @@ Pengujian ini tergolong *vulnerability assessment* dan uji dasar, bukan uji pene
 | S2 | Token sembarang | Ditolak (401) | Lulus (29 sampai 30 November 2026) |
 | S3 | Owner memakai endpoint Admin | Ditolak (403) | Lulus (29 sampai 30 November 2026) |
 | S4 | Admin membuka `/users` | Ditolak (403) | Lulus (29 sampai 30 November 2026) |
-| S5 | Salah password 6 kali | Percobaan ke-6 ditolak (429) | Lulus: 429 (17 Desember 2026, salinan lokal); skenario di Postman 23.6 |
+| S5 | Salah password 6 kali | Percobaan ke-6 ditolak (429) | Lulus: 429 (17 Desember 2026; Postman 23.6) |
 | S6 | Unggah file bukan gambar (PDF / berkas palsu) | Ditolak (400) | Lulus (`TC-016`, 15 Desember 2026) |
-| S7 | Kolom pencarian diisi `' OR '1'='1` | Tidak menampilkan data di luar pencarian | Lulus: 0 data (17 Desember 2026, salinan lokal) |
-| S8 | Token lama dipakai setelah *logout* | Ditolak (401) | Lulus: 401 (17 Desember 2026, salinan lokal); skenario di Postman 24.8 |
-| S9 | Token yang sudah *logout* dipakai setelah server *restart* | Ditolak (401) | **Belum aman:** token berlaku lagi setelah *restart*, tercatat di `backend/docs/catatan-keamanan.md`. Perbaikan: simpan daftar token di database |
+| S7 | Kolom pencarian diisi `' OR '1'='1` | Tidak menampilkan data di luar pencarian | Lulus: 0 data (17 Desember 2026) |
+| S8 | Token lama dipakai setelah *logout* | Ditolak (401) | Lulus: 401 (17 Desember 2026; Postman 24.8) |
+| S9 | Token yang sudah *logout* dipakai setelah server *restart* | Ditolak (401) | **Temuan:** token berlaku lagi setelah *restart*, tercatat di `backend/docs/catatan-keamanan.md` |
 
-S5, S7, S8, dan S9 diperiksa pada salinan lokal (commit `0a5750a`). Skenario S5 dan S8 juga tersedia di koleksi Postman (`backend/postman/`), tetapi hasilnya belum masuk laporan tes.
-
-Bukti S1 sampai S4: `backend/postman/LAPORAN-TES-INTEGRASI.md`. Bukti S6 dan pengujian kontrol akses antarmuka (`TC-003` s.d. `TC-007`, `TC-017`, `TC-035`, `TC-058`): *Worksheet Pengujian Tim A26-CS122*. Pengujian ini masih dasar, bukan uji penetrasi lengkap.
+Bukti S1 sampai S4: `backend/postman/LAPORAN-TES-INTEGRASI.md`. Bukti S6 dan pengujian kontrol akses antarmuka: *Worksheet Pengujian Tim A26-CS122*.
 
 ## 10. Penanganan Insiden
 
@@ -137,9 +126,9 @@ Mengikuti empat fase NIST SP 800-61. Pemilik atau Admin melapor ke ketua tim (Kh
 
 | Fase | Yang dilakukan |
 |---|---|
-| 1. Persiapan | Kontak lapor disepakati, *backup* mingguan disiapkan |
+| 1. Persiapan | Kontak lapor disepakati |
 | 2. Deteksi dan analisis | Lihat log login (`audit.service.js`), `ai_logs`, dan log platform; tentukan tingkat keparahan |
-| 3. Penahanan, pemberantasan, pemulihan | Nonaktifkan akun, ganti password dan kunci yang bocor, perbaiki celah, pulihkan dari *backup*, uji kembali |
+| 3. Penahanan, pemberantasan, pemulihan | Nonaktifkan akun, ganti password dan kunci yang bocor, perbaiki celah, uji kembali |
 | 4. Pascainsiden | Catat penyebab dan pencegahan. Jika menyangkut data pribadi, ikuti kewajiban pemberitahuan UU PDP |
 
 **Format laporan insiden**

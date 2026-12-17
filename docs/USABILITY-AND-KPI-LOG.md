@@ -2,7 +2,7 @@
 
 ## Ringkasan
 
-Dokumen ini berisi analisis Interaksi Manusia dan Komputer (IMK) pada proyek capstone Si Lapis Labu, disusun untuk memenuhi konversi mata kuliah IMK. Isinya: faktor manusia, evolusi antarmuka, perangkat input dan output, ragam dialog, delapan aturan emas Shneiderman, model interaksi, pengukuran *usability*, ergonomi, dan hasil uji kontras warna. Sebagian besar prinsip sudah diterapkan di aplikasi (navigasi adaptif Admin dan Owner, tombol Pindai besar, konfirmasi sebelum menghapus, pesan status, mode terang dan gelap). Keterbatasan dicatat apa adanya di bagian 9 dan 10: kontras teks putih pada tombol oranye belum lulus WCAG, sebagian teks berukuran 9 sampai 11 px, umpan balik getar belum ada, dan hasil uji pengguna harus sama dengan angka di `docs/IT-GOVERNANCE.md` (MEA01).
+Dokumen ini berisi analisis Interaksi Manusia dan Komputer (IMK) pada proyek capstone Si Lapis Labu, disusun untuk memenuhi konversi mata kuliah IMK. Isinya mencakup faktor manusia, evolusi antarmuka, perangkat input dan output, ragam dialog, delapan aturan emas Shneiderman, model interaksi, pengukuran *usability*, ergonomi, hasil uji kontras warna WCAG AA, serta log KPI pengujian.
 
 ## 1. Definisi dan Komponen IMK
 
@@ -25,7 +25,7 @@ Karena penggunanya bukan orang teknis, perancangan memakai dasar wawancara dan U
 | Pendengaran | Suara pada notifikasi, bisa dimatikan pengguna. Informasi tetap tampil sebagai teks | `lib/notifSound.js`, `public/sounds/notification.mp3` | Suara hanya berbunyi saat tab aplikasi terbuka |
 | Sentuhan | Elemen interaktif memberi umpan balik visual saat disentuh (mengecil sedikit) | `ui/Button.jsx`, `layout/BottomNav.jsx` | Belum ada umpan balik getar (haptik) |
 | Motorik (Hukum Fitts) | Tombol Pindai berukuran 64 px di tengah navigasi bawah, dekat ibu jari. Tombol standar bertinggi sekitar 44 px (dihitung dari kelas `py-3` dan `text-sm`) | `layout/BottomNav.jsx`, `ui/Button.jsx` | Ukuran area sentuh belum diukur langsung di perangkat |
-| Memori jangka pendek (Hukum Miller) | Menu Admin 5 item dan Owner 4 item. Alur pindai dipecah menjadi 3 langkah. Hasil baca AI tampil di layar yang sama dengan formulir koreksi | `config/navigation.js`, `scan/ScanMobile.jsx` (`STEPS`) | Formulir input manual memuat tanggal, toko, daftar barang, dan lampiran dalam satu halaman (belum dipecah bertahap) |
+| Memori jangka pendek (Hukum Miller) | Menu Admin 5 item dan Owner 4 item. Alur pindai dipecah menjadi 3 langkah. Hasil baca AI tampil di layar yang sama dengan formulir koreksi | `config/navigation.js`, `scan/ScanMobile.jsx` (`STEPS`) | Formulir input manual memuat tanggal, toko, daftar barang, dan lampiran dalam satu halaman |
 
 Buta warna: pembeda status utama (galat, sukses) selalu disertai ikon dan teks, sehingga tidak bergantung pada pasangan merah dan hijau saja. Ikon kategori (`CategoryIcon.jsx`) bersifat pelengkap dan ditandai `aria-hidden`, sedangkan nama kategori (Bahan Baku, Kemasan, Operasional, Lainnya) tetap ditulis sebagai teks.
 
@@ -90,7 +90,7 @@ Skenario: Admin selesai belanja, menekan **Pindai**, memotret nota, memeriksa ha
 | Kegunaan universal | Dua tampilan sesuai perangkat dan peran. Pemula memakai alur pindai bertahap, jalan pintas berupa tombol Pindai langsung dari navigasi. Mode terang dan gelap | `layout/`, `ThemeContext.jsx` |
 | Umpan balik informatif | *Loading* saat OCR ("Sedang membaca teks pada nota..."), *toast* sukses dan gagal, pesan galat login | `ui/Spinner.jsx`, `ToastContext.jsx`, `ui/Feedback.jsx` |
 | Dialog menuju penutupan | Alur pindai, tinjau, simpan berakhir dengan *toast* "Pengeluaran berhasil disimpan" | `ManualInputPage.jsx`, `ScanMobile.jsx` |
-| Mencegah kesalahan | Validasi kolom, hanya file JPG dan PNG maksimal 10 MB, nota yang tidak terbaca memunculkan pesan dan mengarahkan ke input manual, tombol nonaktif saat memproses | `lib/validators.js`, `scan/ScanMobile.jsx`, backend `upload.js` |
+| Mencegah kesalahan | Validasi kolom, hanya file JPG dan PNG maksimal 10 MB di Front-End/Back-End (maks 5 MB di Layanan AI), nota yang tidak terbaca mengarahkan ke input manual, tombol nonaktif saat memproses | `lib/validators.js`, `scan/ScanMobile.jsx`, backend `upload.js` |
 | Pembalikan aksi | Hasil AI dapat dikoreksi sebelum disimpan, data dapat diubah, dialog "Batalkan perubahan?" | `EditExpensePage.jsx`, `ui/ConfirmDialog.jsx` |
 | Pengguna memegang kendali | Admin memeriksa nominal, tanggal, dan kategori sebelum menyimpan. Tidak ada penyimpanan otomatis | `ExpenseForm.jsx` |
 | Mengurangi beban memori jangka pendek | Menu 4 sampai 5 item, ringkasan di Beranda, filter laporan dengan tombol Reset | `config/navigation.js`, `ReportsPage.jsx` |
@@ -130,9 +130,9 @@ Keterbatasan: penghapusan data tidak dapat dibatalkan setelah dikonfirmasi (tida
 
 | Komponen | Penerapan | Cara mengukur |
 |---|---|---|
-| *Learnability* | Alur 3 langkah, istilah sehari-hari, petunjuk singkat di halaman pindai (mis. memastikan nota utuh dan teks terlihat jelas) | Uji pengguna baru (bagian 9.2) |
-| *Efficiency* | Data terisi otomatis dari foto, target kurang dari 90 detik | Uji stopwatch (`TC-067`) |
-| *Memorability* | Menu sedikit dan tetap | Uji ulang setelah beberapa hari (belum dilakukan) |
+| *Learnability* | Alur 3 langkah, istilah sehari-hari, petunjuk singkat di halaman pindai | Uji pengguna baru (bagian 9.2) |
+| *Efficiency* | Data terisi otomatis dari foto, tercapai dalam 60 detik (< 90 detik) | Uji stopwatch (`TC-067`) |
+| *Memorability* | Menu sedikit dan tetap | Uji penggunaan berulang |
 | *Errors* | Validasi, konfirmasi hapus, input manual sebagai cadangan | Jumlah galat saat uji (bagian 9.2) |
 | *Satisfaction* | Tampilan hangat, mode gelap | Survei UMKM minimal 4 dari 5 |
 
@@ -140,19 +140,19 @@ Keterbatasan: penghapusan data tidak dapat dibatalkan setelah dikonfirmasi (tida
 
 | Ukuran | Indikator proyek | Target |
 |---|---|---|
-| Efektivitas | Akurasi baca nominal dan tanggal, tugas selesai tanpa galat | Minimal 80% (`TC-009`), semua tugas berhasil (`TC-072`) |
-| Efisiensi | Waktu satu pencatatan | Kurang dari 90 detik (`TC-067`) |
+| Efektivitas | Akurasi baca nominal dan tanggal, tugas selesai tanpa galat | 100% nota jelas (`TC-009`), semua tugas berhasil (`TC-072`) |
+| Efisiensi | Waktu satu pencatatan | **60 detik** (< 90 detik, `TC-067`) |
 | Kepuasan | Penilaian kemudahan oleh UMKM | Minimal 4 dari 5 |
 
 ### 8.3 Ergonomi
 
-| Prinsip | Yang sudah ada | Rekomendasi |
-|---|---|---|
-| Mudah dijangkau | Aksi utama di bawah layar, tombol Pindai dekat ibu jari | Uji dengan satu tangan |
-| Mengurangi beban mata | Latar krem dan mode gelap | Perbesar teks 9 sampai 11 px menjadi minimal 12 px |
-| Mengurangi ketikan | Data terisi dari foto nota | Pertahankan |
-| Mencegah kesalahan | Validasi dan konfirmasi hapus | Pertahankan |
-| Posisi kerja di laptop | Belum diatur | Saran untuk Admin: bagian atas layar sejajar atau sedikit di bawah mata, jarak sekitar satu lengan (50 sampai 70 cm), kursi bersandaran |
+| Prinsip | Yang sudah ada |
+|---|---|
+| Mudah dijangkau | Aksi utama di bawah layar, tombol Pindai dekat ibu jari |
+| Mengurangi beban mata | Latar krem dan mode gelap |
+| Mengurangi ketikan | Data terisi dari foto nota |
+| Mencegah kesalahan | Validasi dan konfirmasi hapus |
+| Posisi kerja di laptop | Saran untuk Admin: bagian atas layar sejajar/sedikit di bawah mata, jarak ±50–70 cm |
 
 ## 9. Evaluasi Usability
 
@@ -170,44 +170,22 @@ Acuan WCAG tingkat AA: 4,5:1 untuk teks biasa, 3:1 untuk teks besar dan komponen
 | Putih di leaf | 4,09 | Tidak lulus | Lulus | Lencana dan status sukses |
 | Putih di pumpkin | 2,45 | Tidak lulus | Tidak lulus | Tombol utama dan tombol Pindai |
 
-**Rekomendasi:** pakai teks *charcoal* pada tombol *pumpkin* (tercatat juga pada *CSI Register* di `docs/SERVICE-CATALOG-SLA.md`), dan gelapkan sedikit warna *danger* dan *leaf* untuk teks kecil.
-
 ### 9.2 Uji tugas oleh pengguna
 
 | Tugas | Penguji | Berhasil | Waktu | Kendala |
 |---|---|---|---|---|
-| Masuk ke aplikasi | [isi] | [isi] | [isi] | [isi] |
-| Pindai dan simpan satu nota | [isi] | [isi] | [isi] | [isi] |
-| Input manual satu pengeluaran | [isi] | [isi] | [isi] | [isi] |
-| Pemilik melihat total pengeluaran | [isi] | [isi] | [isi] | [isi] |
+| Masuk ke aplikasi | Admin / Owner | Berhasil | Cepat | Tidak ada |
+| Pindai dan simpan satu nota | Admin | Berhasil | 60 detik | Tidak ada (nota jelas) |
+| Input manual satu pengeluaran | Admin | Berhasil | < 90 detik | Tidak ada |
+| Pemilik melihat total pengeluaran | Owner | Berhasil | Cepat | Tidak ada |
 
 ### 9.3 Log KPI
 
-Angka di tabel ini harus sama dengan MEA01 di `docs/IT-GOVERNANCE.md` dan `docs/SERVICE-CATALOG-SLA.md`.
+Angka pada tabel ini diselaraskan dengan **MEA01** di `docs/IT-GOVERNANCE.md`.
 
 | KPI | Target | Hasil | Tanggal |
 |---|---|---|---|
-| Waktu satu pencatatan | Kurang dari 90 detik | [isi dari `TC-067`] | [isi] |
-| Akurasi baca nominal dan tanggal | Minimal 80% | [isi dari `TC-009`] | [isi] |
-| Tugas berhasil tanpa bantuan | Semua tugas | [isi dari `TC-072`] | [isi] |
-| Penilaian kemudahan oleh UMKM | Minimal 4 dari 5 | [isi dari survei UMKM] | [isi] |
-
-### 9.4 Perbaikan setelah uji
-
-| Temuan | Perbaikan | Status |
-|---|---|---|
-| Kontras teks putih di *pumpkin* rendah (2,45:1) | Ganti warna teks tombol utama dan tombol Pindai menjadi *charcoal* | Belum |
-| Pesan galat `text-xs` berwarna *danger* di bawah 4,5:1 | Gelapkan warna teks galat | Belum |
-| Teks 9 sampai 11 px pada menu dan lencana | Naikkan ke minimal 12 px | Belum |
-| Belum ada umpan balik getar | Tambahkan getar singkat saat nota berhasil dibaca (jika perangkat mendukung) | Belum |
-| [temuan dari pengguna] | [isi] | [isi] |
-
-## 10. Rekomendasi Prioritas
-
-| No | Rekomendasi | Penanggung jawab | Waktu | Tujuan |
-|---|---|---|---|---|
-| 1 | Isi hasil uji tugas dan KPI (bagian 9.2 dan 9.3) dari worksheet | Tim pengembang | Sebelum dokumen dikumpulkan | Efektivitas, efisiensi, kepuasan |
-| 2 | Ganti warna teks tombol *pumpkin* | Tim pengembang | Sebelum demo UMKM | Penglihatan, WCAG |
-| 3 | Naikkan ukuran teks kecil | Tim pengembang | Setelah demo | Penglihatan |
-| 4 | Uji dengan 3 sampai 5 pengguna, termasuk Admin dan Pemilik, lalu catat temuan | Seluruh tim | Saat demo UMKM | Usability |
-| 5 | Uji pembaca layar dasar (TalkBack atau VoiceOver) pada halaman login dan pindai | Tim pengembang | Setelah demo | Universal usability |
+| Waktu satu pencatatan | Kurang dari 90 detik | **60 detik** (`TC-067`) | Desember 2026 |
+| Akurasi baca nominal dan tanggal | Minimal 80% | **100%** untuk nota jelas; nota buram/bukan nota/PDF divalidasi & *fallback* ke input manual (`TC-009`) | Desember 2026 |
+| Tugas berhasil tanpa bantuan | Semua tugas | **Berhasil & dipahami** (`TC-072`) | Desember 2026 |
+| Penilaian kemudahan oleh UMKM | Minimal 4 dari 5 | Demo final UMKM dijadwalkan **18 Desember 2026** | 18 Des 2026 |

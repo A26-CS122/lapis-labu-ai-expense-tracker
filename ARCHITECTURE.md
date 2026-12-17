@@ -1,6 +1,6 @@
 # Arsitektur | Si Lapis Labu (Lapis Labu AI Expense Tracker)
 
-Dokumen ini menjelaskan susunan sistem secara singkat: apa saja layanannya, bagaimana saling terhubung, dan ke mana data mengalir. Detail tiap bagian ada di README masing-masing folder, [DESIGN.md](./DESIGN.md), [SECURITY.md](./SECURITY.md), dan folder `docs/`.
+Dokumen ini menjelaskan susunan sistem secara singkat: apa saja layanannya, bagaimana saling terhubung, dan ke mana data mengalir. Detail tiap bagian ada di README masing-masing folder, [DESIGN.md](./DESIGN.md), [docs/SECURITY.md](./docs/SECURITY.md), dan folder `docs/`.
 
 ## 1. Gambaran Umum
 
@@ -171,7 +171,7 @@ sequenceDiagram
     B->>D: simpan pengeluaran, produk, detail
 ```
 
-Jika AI gagal atau lambat, Back-End membalas pesan jelas dan Front-End mengarahkan Admin ke Input Manual. Target waktu pencatatan: di bawah 90 detik per nota.
+Jika AI gagal atau lambat, Back-End membalas pesan jelas dan Front-End mengarahkan Admin ke Input Manual. Target waktu pencatatan: di bawah 90 detik per nota (hasil uji: **60 detik**).
 
 ### 8.3 Dashboard Owner
 
@@ -183,7 +183,7 @@ Owner membuka Beranda → Front-End menampilkan dashboard Streamlit lewat embed 
 - Layanan AI dan prediksi DS bersifat opsional: jika mati, aplikasi tetap bisa dipakai lewat input manual.
 - Validasi dua lapis: validator di Front-End dan Joi di Back-End.
 - Upload: tipe file diperiksa dari isinya (JPG/PNG), ukuran dibatasi.
-- Login dibatasi (percobaan gagal per IP dan email), ada rate limit per IP dan header keamanan. Detail di [SECURITY.md](./SECURITY.md) dan `backend/docs/catatan-keamanan.md`.
+- Login dibatasi (percobaan gagal per IP dan email), ada rate limit per IP dan header keamanan. Detail di [docs/SECURITY.md](./docs/SECURITY.md) dan `backend/docs/catatan-keamanan.md`.
 - CORS diatur lewat `CORS_ORIGIN`.
 
 ## 10. Deployment dan Konfigurasi

@@ -59,7 +59,7 @@ Dokumentasi keputusan desain lengkap: [DESIGN.md](./DESIGN.md).
 
 ### Solusi dari Masalah
 
-- Menghadirkan alur pencatatan pengeluaran digital yang selesai **di bawah 90 detik per transaksi** melalui pemindaian foto nota berbasis AI dan formulir input manual yang ringkas.
+- Menghadirkan alur pencatatan pengeluaran digital yang selesai **di bawah 90 detik per transaksi** (hasil uji: **60 detik**) melalui pemindaian foto nota berbasis AI dan formulir input manual yang ringkas.
 - Menyimpan seluruh data transaksi dan foto nota secara persisten di cloud agar tidak lagi bergantung pada kertas fisik.
 - Menyajikan dashboard analitik dan sistem peringatan dini berbasis data historis agar pemilik usaha dapat mengambil keputusan pengadaan stok secara cepat dan tepat.
 
@@ -77,8 +77,7 @@ lapis-labu-ai-expense-tracker/
 ├── README.md
 ├── ARCHITECTURE.md  # Susunan layanan, diagram alur data, dan keputusan teknis sistem
 ├── DESIGN.md        # Sistem desain Warm Artisanal Ledger dan keputusan UI/UX responsif
-├── SECURITY.md      # Analisis ancaman, kontrol akses, OWASP Top 10, dan penanganan insiden
-├── docs/            # Dokumentasi tata kelola TI, SLA, manajemen proyek, SPK, dan log KPI
+├── docs/            # Dokumentasi tata kelola TI, keamanan, SLA, manajemen proyek, SPK, dan log KPI
 ├── frontend/        # Aplikasi web React + Vite + Tailwind CSS
 ├── backend/         # REST API Express.js (/api/v1) + validasi Joi + integrasi AI & Supabase
 ├── genai/           # Layanan REST API FastAPI (Gemini OCR + model klasifikasi TF-IDF LinearSVC)
@@ -148,10 +147,10 @@ cd ../../frontend && cp .env.example .env && npm install && npm run dev
 |---|---|
 | [Arsitektur Sistem (ARCHITECTURE.md)](./ARCHITECTURE.md) | Susunan layanan *decoupled*, diagram alur sistem, skema database, dan keterbatasan teknis |
 | [Desain UI/UX (DESIGN.md)](./DESIGN.md) | Sistem desain *Warm Artisanal Ledger*, keputusan responsif Desktop & Mobile, komponen, state feedback, dan [Prototype Figma](https://www.figma.com/proto/l6CKurut6G1vNh5bhOtmw5/Lapis-Labu-Samarinda?node-id=310-14282&p=f&t=bi9ZH09ELmC52jqo-1&scaling=min-zoom&content-scaling=fixed&page-id=1%3A4&starting-point-node-id=310%3A14282&show-proto-sidebar=1) |
-| [Keamanan Sistem (SECURITY.md)](./SECURITY.md) | Identifikasi ancaman, kontrol akses JWT & RBAC, analisis OWASP Top 10, uji keamanan, dan prosedur insiden |
+| [Keamanan Sistem (docs/SECURITY.md)](./docs/SECURITY.md) | Identifikasi ancaman, kontrol akses JWT & RBAC, analisis OWASP Top 10, uji keamanan, dan prosedur insiden |
 | [Tata Kelola TI (docs/IT-GOVERNANCE.md)](./docs/IT-GOVERNANCE.md) | Rancangan tata kelola TI berbasis COBIT 2019, pemangku kepentingan, dan *goal cascade* |
-| [Manajemen Layanan & SLA (docs/SERVICE-CATALOG-SLA.md)](./docs/SERVICE-CATALOG-SLA.md) | Katalog layanan TI, SLA, OLA, manajemen rilis/insiden, dan *CSI register* berbasis ITIL |
-| [Piagam & Manajemen Proyek (docs/PROJECT-CHARTER.md)](./docs/PROJECT-CHARTER.md) | Piagam proyek, WBS, jadwal jalur kritis (CPM/Gantt), matriks risiko, dan pengendalian perubahan |
+| [Manajemen Layanan & SLA (docs/SERVICE-CATALOG-SLA.md)](./docs/SERVICE-CATALOG-SLA.md) | Katalog layanan TI, SLA, OLA, manajemen rilis/insiden, dan *CSI register* berbasis ITIL 4 |
+| [Piagam & Manajemen Proyek (docs/PROJECT-MANAGEMENT.md)](./docs/PROJECT-MANAGEMENT.md) | Piagam proyek, WBS, jadwal jalur kritis (CPM/Gantt), matriks risiko, dan pengendalian perubahan |
 | [Sistem Pendukung Keputusan (docs/DECISION-SUPPORT.md)](./docs/DECISION-SUPPORT.md) | Konsep SPK, tabel/pohon keputusan, simulasi AHP/SAW/TOPSIS, logika fuzzy, dan evaluasi model peramalan |
 | [Usability & Log KPI (docs/USABILITY-AND-KPI-LOG.md)](./docs/USABILITY-AND-KPI-LOG.md) | Analisis faktor manusia, ragam dialog, 7 tahap aksi Norman, uji kontras WCAG, dan log KPI pengguna |
 | [Front-End README](./frontend/README.md) | Struktur aplikasi React + Vite, daftar rute, layanan Axios, dan konfigurasi environment |

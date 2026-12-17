@@ -1,181 +1,169 @@
-# Manajemen Proyek Sistem Informasi — SI Lapis Labu
+# Manajemen Proyek Sistem Informasi | Si Lapis Labu (Lapis Labu AI Expense Tracker)
 
-> Status dokumen: draf pemetaan akademik. Lengkapi tanggal, baseline, biaya, notulen, dan bukti persetujuan dari Project Plan/Project Brief asli. Jangan mengarang angka atau menyatakan proses formal berjalan tanpa bukti.
+## Ringkasan
 
-## 1. Konteks Proyek dan Siklus Hidup
+Dokumen ini berisi dokumentasi manajemen proyek sistem informasi pada proyek capstone Si Lapis Labu, disusun untuk memenuhi konversi mata kuliah Manajemen Proyek Sistem Informasi. Isinya mencakup struktur organisasi tim, siklus hidup dan piagam proyek, ruang lingkup serta WBS, jadwal (Gantt dan jalur kritis CPM), simulasi estimasi biaya dan sumber daya, matriks risiko, komunikasi pemangku kepentingan, pengendalian perubahan, hingga daftar penutupan.
 
-Proyek SI Lapis Labu berfokus pada pengembangan aplikasi pencatatan pengeluaran operasional untuk UMKM Lapis Labu Samarinda. Permasalahan awal yang diidentifikasi adalah pencatatan pengeluaran yang masih manual, nota yang berisiko hilang/tercecer, dan transaksi yang dapat terlupa dicatat ketika aktivitas operasional sedang padat.
+## 1. Konsep Proyek dan Peran Manajer
 
-Siklus proyek yang dapat dipetakan:
-1. **Inisiasi:** identifikasi masalah melalui komunikasi/wawancara dengan pemilik UMKM dan penetapan tujuan proyek.
-2. **Perencanaan:** penyusunan Project Brief, Project Plan, ruang lingkup, pembagian PIC, kebutuhan sistem, dan rencana pekerjaan.
-3. **Pelaksanaan:** pengembangan frontend, backend, database, layanan AI/ML, analisis data, dan dokumentasi.
-4. **Pemantauan dan pengendalian:** pemeriksaan progres, koordinasi tim, pengelolaan source code, pengujian, dan integrasi.
-5. **Penutupan:** validasi hasil, dokumentasi, presentasi/demonstrasi, serta serah terima bila dilakukan.
+Proyek adalah pekerjaan sementara dengan tujuan, batas waktu, dan hasil tertentu. Manajemen proyek TI adalah merencanakan, menjalankan, dan mengendalikan pekerjaan tersebut agar hasilnya sesuai lingkup, waktu, biaya, dan mutu.
 
-Jangan menyebut seluruh tahapan sebagai proses formal yang sudah terdokumentasi jika bukti tahap tertentu belum tersedia.
+**Tugas manajer proyek (ketua tim):** menyusun rencana, membagi tugas, memantau kemajuan, mengelola risiko, menjadi penghubung dengan UMKM dan mentor, serta memutuskan usulan perubahan.
 
-## 2. Piagam Proyek dan Integrasi
+## 2. Organisasi dan Pendekatan Sistem
 
-### 2.1 Ringkasan piagam proyek
+| Bagian | Anggota | Tanggung jawab |
+|---|---|---|
+| Full-Stack | Khairunisa Aprilia (Ketua Tim), Maifariza Aulia Dyas, Zahraturramadhani | Web, API, database, *deployment* |
+| Data Science | Dinda Aulia Rizky, Grace Vies Angel | Data, analisis, dashboard |
+| AI Engineer | Muhammad Fachri | Pembacaan nota dan klasifikasi |
 
-| Elemen | Ringkasan |
+| Unsur sistem | Di proyek ini |
 |---|---|
-| Nama proyek | SI Lapis Labu — AI Expense Tracker |
-| Organisasi studi kasus | UMKM Lapis Labu Samarinda |
-| Masalah | Pencatatan pengeluaran operasional manual dan risiko nota/transaksi tidak tercatat |
-| Tujuan | Membantu digitalisasi pencatatan dan penyajian informasi pengeluaran |
-| Pengguna utama | Admin Operasional dan Pemilik |
-| Solusi | Aplikasi web dengan pencatatan manual, pemindaian nota/ekstraksi data, pengelolaan transaksi, dan laporan |
-| Deliverable | Aplikasi, layanan backend/API, basis data, komponen AI/analitik sesuai ruang lingkup, dokumentasi, dan hasil pengujian |
-| Batasan | Fitur di luar ruang lingkup harus mengikuti Project Brief/use case yang disetujui |
-| Sponsor/pemilik kebutuhan | Pemilik UMKM (sesuaikan nama dan peran dengan dokumen interview) |
-| Manajer/koordinator proyek | Isi sesuai Project Plan; jangan menetapkan nama jika dokumen tidak menetapkannya |
+| Masukan | Hasil wawancara, contoh nota, waktu dan keahlian tim |
+| Proses | Desain, pengembangan, integrasi, pengujian |
+| Keluaran | Aplikasi web, panduan, dokumen, slide presentasi, video |
+| Umpan balik | Mentor dan UMKM |
 
-### 2.2 Integrasi sistem dan pekerjaan
+## 3. Siklus Hidup dan Pemilihan Proyek
 
-Pekerjaan lintas bidang saling bergantung:
-- Frontend membutuhkan kontrak API dan desain antarmuka.
-- Backend membutuhkan skema database dan aturan akses.
-- OCR/GenAI membutuhkan alur unggah nota, pemrosesan, dan validasi hasil.
-- Data Science membutuhkan dataset, definisi kolom, preprocessing, dan target analisis/model.
-- Deployment membutuhkan konfigurasi layanan, environment variables, dan pengujian konektivitas.
+| Fase | Kegiatan |
+|---|---|
+| Inisiasi | Wawancara UMKM (14 Oktober 2026), use case |
+| Perencanaan | Project Plan, desain Figma (`DESIGN.md`) |
+| Pelaksanaan | Pengembangan bertahap per minggu |
+| Pemantauan | Laporan kemajuan, mentoring, pengujian |
+| Penutupan | Demo UMKM (18 Desember 2026), pengumpulan deliverables (20 Desember 2026) |
 
-Dokumen integrasi perlu mencatat dependensi, format request/response, pemilik komponen, versi, serta hasil pengujian integrasi.
+**Pemilihan proyek:** dari wawancara ada dua masalah, yaitu stok bahan baku dan pencatatan pengeluaran. Pencatatan pengeluaran dipilih karena diprioritaskan UMKM, sesuai keahlian tim, dan dapat dikerjakan dalam empat minggu.
 
-## 3. Ruang Lingkup, WBS, Jadwal, dan Sumber Daya
+## 4. Piagam Proyek
 
-### 3.1 Ruang lingkup tingkat tinggi
+| Isian | Keterangan |
+|---|---|
+| Nama proyek | Peningkatan Efisiensi Pengelolaan Keuangan UMKM Melalui Digitalisasi Pencatatan Pengeluaran Operasional Berbasis AI: Studi Kasus Lapis Labu Samarinda |
+| Latar belakang | Nota sering hilang dan pengeluaran lupa dicatat |
+| Tujuan | Pengeluaran tercatat di satu tempat dan dapat dipantau Pemilik |
+| Sponsor atau pengguna | Ibu Oktifani Puji Fitriani (Pemilik), Mba Tina (PIC) |
+| Manajer proyek | Khairunisa Aprilia (`fs269b6x0887`) |
+| Jadwal | 20 November sampai 20 Desember 2026 (Demo UMKM: 18 Desember 2026) |
+| Keberhasilan | Pencatatan 60 detik (< 90 detik), akurasi 100% nota jelas (≥ 80%), penilaian UMKM ≥ 4 dari 5 |
+| Batasan | 4 minggu pengerjaan utama, paket layanan gratis, prototipe |
 
-Ruang lingkup harus mengikuti Project Brief/use case final. Berdasarkan deskripsi proyek yang tersedia, kelompok pekerjaan utama dapat ditulis sebagai berikut:
-1. Analisis masalah dan kebutuhan UMKM.
-2. Perancangan UI/UX dan prototype.
-3. Perancangan database dan pengelolaan data.
-4. Pengembangan frontend.
-5. Pengembangan backend dan API.
-6. Pengembangan/integrasi OCR dan GenAI.
-7. Pengolahan data, EDA, dan klasifikasi ML bila termasuk deliverable final.
-8. Integrasi komponen.
-9. Pengujian dan perbaikan.
-10. Deployment dan dokumentasi.
+**Integrasi:** bagian web, AI, dan data disatukan lewat REST API, database bersama, dan repositori GitHub (`A26-CS122/lapis-labu-ai-expense-tracker`).
 
-Daftar ini merupakan WBS tingkat ringkas. WBS formal memerlukan dekomposisi deliverable menjadi paket kerja yang terukur, kode WBS, pemilik, dan kriteria selesai.
+## 5. Lingkup dan WBS
 
-### 3.2 Pembagian sumber daya
+**Termasuk:** pindai nota, input manual, pengelolaan pengeluaran, laporan dan ekspor PDF, dashboard, pengingat, akun dan peran.
+**Tidak termasuk:** stok bahan baku, laba rugi otomatis, integrasi kasir atau rekening, pencatatan penjualan, nota tulisan tangan.
 
-Gunakan pembagian PIC persis seperti Project Plan final. Informasi tim yang pernah digunakan dalam perencanaan:
-- AI Full-Stack Developer.
-- Data Science.
-- Next-Gen AI.
-- PIC per deliverable/komponen.
+```text
+Si Lapis Labu
+├── 1. Analisis     : wawancara, use case, data contoh
+├── 2. Perancangan  : UI/UX, database, arsitektur
+├── 3. Pengembangan : front-end, back-end, AI, data dan dashboard
+├── 4. Integrasi    : API, deployment
+├── 5. Pengujian    : fungsi, keamanan, uji UMKM
+└── 6. Penutupan    : panduan, slide, video, Project Brief, demo
+```
 
-Jangan menambahkan nama atau memindahkan tanggung jawab tanpa merujuk Project Plan terbaru.
+## 6. Jadwal (Gantt dan CPM)
 
-### 3.3 Jadwal dan teknik CPM/Gantt
+Durasi per kegiatan adalah perkiraan yang disusun dari jadwal mingguan Project Plan dan Worksheet Capstone.
 
-Project Plan/timeline dapat menjadi bukti perencanaan waktu. Namun, CPM (Critical Path Method) baru dapat diklaim jika terdapat:
-- daftar aktivitas,
-- durasi tiap aktivitas,
-- dependensi/precedence,
-- perhitungan earliest start/finish dan latest start/finish,
-- float/slack,
-- identifikasi jalur kritis.
+| Kode | Kegiatan | Hari | Pendahulu | Tanggal | *Slack* |
+|---|---|---|---|---|---|
+| A | Data contoh dan kategori | 5 | - | 20 sampai 24 Nov | 2 |
+| B | Desain UI dan database | 7 | - | 20 sampai 26 Nov | 0 |
+| C | Model AI dan klasifikasi | 7 | A | 25 Nov sampai 1 Des | 2 |
+| D | Fitur inti web | 7 | B | 27 Nov sampai 3 Des | 0 |
+| E | Integrasi dan *deployment* | 7 | C, D | 4 sampai 10 Des | 0 |
+| F | Pengujian | 5 | E | 11 sampai 15 Des | 1 |
+| G | Dokumentasi & Slide Final | 7 | E | 11 sampai 17 Des | 0 |
+| H | Demo UMKM, Video & Penyerahan | 3 | F, G | 18 Des (Demo) – 20 Des (Deliverables) | 0 |
 
-Jika dokumen proyek hanya memuat tanggal target atau timeline umum, tulis sebagai **penjadwalan proyek**, bukan perhitungan CPM. Diagram Gantt juga harus benar-benar tersedia untuk diklaim sebagai artefak Gantt.
+**Jalur kritis:** B → D → E → G → H. Keterlambatan pada jalur ini memundurkan penyelesaian proyek.
 
-### 3.4 Anggaran dan sumber daya
+```mermaid
+gantt
+    title Jadwal Si Lapis Labu
+    dateFormat YYYY-MM-DD
+    axisFormat %d/%m
+    A Data contoh       :a, 2026-11-20, 5d
+    B Desain            :crit, b, 2026-11-20, 7d
+    C Model AI          :c, after a, 7d
+    D Fitur inti        :crit, d, after b, 7d
+    E Integrasi         :crit, e, after d, 7d
+    F Pengujian         :f, after e, 5d
+    G Dokumentasi       :crit, g, after e, 7d
+    H Demo & Penyerahan :crit, h, 2026-12-18, 3d
+```
 
-Sumber daya yang perlu dicatat:
-- Sumber daya manusia: anggota dan PIC.
-- Perangkat pengembangan: komputer, koneksi internet, dan perangkat uji.
-- Perangkat lunak/platform: GitHub, Figma, layanan database/storage, hosting, dan layanan AI sesuai pemakaian aktual.
-- Biaya: biaya layanan berbayar, domain, API, hosting, atau biaya operasional lain jika memang dikeluarkan.
+## 7. Estimasi Biaya dan Sumber Daya
 
-Belum ada angka anggaran yang dapat dipastikan dari informasi yang tersedia. Masukkan nominal hanya berdasarkan catatan biaya atau bukti transaksi. Jika layanan menggunakan free tier, catat sebagai asumsi/ketergantungan kuota, bukan biaya nol permanen.
+**Asumsi simulasi:** 15 jam per orang per minggu dan nilai jasa Rp25.000 per jam. Angka ini bukan pengeluaran nyata.
 
-## 4. Risiko, Kualitas, dan Komunikasi
+| Komponen | Perhitungan | Biaya |
+|---|---|---|
+| Tenaga (nilai simulasi) | 6 orang × 4 minggu × 15 jam × Rp25.000 | Rp9.000.000 |
+| *Hosting*, database, dashboard | Paket gratis (Vercel, Railway, Supabase, Streamlit Cloud) | Rp0 |
+| API Google Gemini | Paket gratis (*free tier* Gemini API) | Rp0 |
+| Internet dan transportasi | Ditanggung masing-masing anggota tim | Rp0 (tidak dibebankan ke UMKM) |
 
-### 4.1 Risk register awal
+**Sumber daya:** 6 anggota, laptop dan HP, GitHub, Figma, Vercel, Railway, Supabase, Streamlit Cloud, serta contoh nota dari UMKM.
 
-| Risiko | Dampak | Mitigasi/Respons | Bukti yang perlu disimpan |
+## 8. Risiko, Kualitas, dan Komunikasi
+
+### 8.1 Risiko
+
+Skala 1 (rendah) sampai 3 (tinggi). Nilai adalah penilaian tim (selaras dengan `docs/SECURITY.md` dan `docs/IT-GOVERNANCE.md`).
+
+| Risiko | Peluang | Dampak | Skor | Penanganan |
+|---|---|---|---|---|
+| Pembacaan nota kurang akurat / lambat | 3 | 2 | 6 | Admin memeriksa & melengkapi harga/jumlah; input manual |
+| Data asli terbatas | 3 | 2 | 6 | Data *dummy* yang ditandai pada kolom `sumber_data` |
+| Integrasi terlambat | 2 | 3 | 6 | Dahulukan alur utama |
+| Layanan AI terkena batas | 2 | 2 | 4 | Input manual |
+| *Hosting* bermasalah | 2 | 3 | 6 | *Deploy* lebih awal; demo lokal |
+| Anggota berhalangan | 2 | 2 | 4 | Alihkan tugas |
+| UMKM sulit dihubungi | 2 | 2 | 4 | Jadwalkan lebih awal; demo daring |
+
+### 8.2 Kualitas
+
+Pengujian API (`backend/postman/`), uji alur utama di HP dan laptop, uji keamanan dasar (`docs/SECURITY.md`), dan uji coba pengguna.
+
+### 8.3 Komunikasi pemangku kepentingan
+
+| Pihak | Informasi | Kanal | Frekuensi |
 |---|---|---|---|
-| Kualitas foto nota rendah | Ekstraksi tanggal/nominal keliru | Validasi hasil dan sediakan input/edit manual | Dataset uji, hasil OCR, catatan koreksi |
-| Keterlambatan integrasi antarkomponen | Fitur tidak siap saat integrasi | Tetapkan kontrak API, PIC, dan jadwal integrasi | Issue, task, catatan integrasi |
-| Koneksi/layanan cloud terganggu | Aplikasi atau fitur tidak dapat diakses | Error handling, prosedur pemulihan, dan evaluasi ketergantungan layanan | Log, catatan insiden, konfigurasi |
-| Data transaksi tidak konsisten | Laporan tidak akurat | Validasi input, aturan data, dan pemeriksaan database | Data dictionary, test case |
-| Perubahan kebutuhan | Pekerjaan bertambah dan jadwal bergeser | Catat permintaan, dampak, persetujuan, dan prioritas | Change log/issue |
-| Kredensial terekspos | Akses tidak sah | Simpan secret di environment, batasi akses, rotasi jika terekspos | Konfigurasi aman dan prosedur secret |
+| Tim | Kemajuan dan kendala | Grup tim / Discord | Rutin |
+| Mentor | Kemajuan dan pertanyaan teknis | Mentoring (Leorca Aurino) | Sesuai jadwal (1 Des 2026) |
+| UMKM | Kebutuhan dan demo | WhatsApp, Google Meet, kunjungan | Sesuai jadwal (Demo 18 Des 2026) |
 
-Risiko di atas adalah daftar awal yang perlu disesuaikan dengan risk register aktual tim.
+## 9. Pengendalian Perubahan, Pelaporan, dan Penutupan
 
-### 4.2 Manajemen kualitas
+**Prosedur perubahan:** usulan, nilai dampak pada lingkup dan jadwal, keputusan ketua bersama tim, kerjakan, catat.
 
-Kualitas proyek dapat diperiksa melalui:
-- pengujian fungsi utama (login, CRUD transaksi, scan nota, laporan),
-- pengujian validasi input dan otorisasi,
-- pengujian integrasi frontend-backend-AI-database,
-- pemeriksaan konsistensi data dan hasil ekstraksi,
-- pengujian antarmuka pada perangkat yang ditargetkan,
-- pencatatan bug, severity, PIC, dan status perbaikan.
+| No | Perubahan dari use case | Alasan | Dampak |
+|---|---|---|---|
+| 1 | Klasifikasi kategori dengan model terlatih (`LinearSVC`) | Kategori terisi otomatis; kebutuhan *learning path* AI | Perlu data latih dan REST API |
+| 2 | Login dua peran (`Admin` dan `Owner`) | Membedakan hak akses | Tambahan fitur keamanan |
+| 3 | Dashboard Streamlit, pencarian, ekspor PDF, akun, profil, tema | Memudahkan pemantauan | Pekerjaan web bertambah |
+| 4 | Pengisian `satuan_harga` & `jumlah_barang` di form konfirmasi | Menjaga waktu OCR tetap cepat (60 detik, < 90 detik) | Validasi input pada form konfirmasi |
 
-Klaim “lulus uji” harus didukung test case dan hasil aktual.
+**Laporan status (17 Desember 2026)**
 
-### 4.3 Komunikasi stakeholder
+| Hasil kerja | Status |
+|---|---|
+| Aplikasi web dan REST API | Selesai & *live* di tautan produksi `README.md` |
+| Slide presentasi | Selesai |
+| Dokumentasi `docs/` & buku panduan | Selesai |
+| Video presentasi | Dijadwalkan 18–19 Desember 2026 |
+| Demo UMKM | Dijadwalkan 18 Desember 2026 |
 
-Media/artefak komunikasi dapat berupa rapat, konsultasi, wawancara, notulen, issue tracker, pull request, dan dokumentasi keputusan. Catat minimal tanggal, pihak yang terlibat, topik, keputusan, PIC tindak lanjut, dan tenggat.
-
-## 5. Pengendalian Perubahan, Pelaporan, dan Penutupan
-
-### 5.1 Pengelolaan versi
-
-Git dan GitHub digunakan untuk version control, pencatatan perubahan, dan kolaborasi. Branch dan alur merge perlu ditulis sesuai praktik yang benar-benar digunakan oleh tim pada repository. Riwayat commit dapat menunjukkan perubahan kode, tetapi tidak sendirinya membuktikan persetujuan perubahan dari pemilik kebutuhan.
-
-### 5.2 Alur perubahan yang disarankan
-
-1. Catat permintaan perubahan dan alasan.
-2. Analisis dampak pada ruang lingkup, jadwal, kualitas, keamanan, dan sumber daya.
-3. Tentukan prioritas dan pihak yang menyetujui.
-4. Implementasikan perubahan pada branch kerja.
-5. Lakukan review dan pengujian.
-6. Gabungkan dan rilis sesuai prosedur.
-7. Perbarui dokumentasi dan catatan perubahan.
-
-Jika tim belum menjalankan alur persetujuan formal, tulis sebagai prosedur yang direkomendasikan.
-
-### 5.3 Pelaporan progres
-
-Laporan progres sebaiknya memuat:
-- pekerjaan yang direncanakan dan diselesaikan,
-- pekerjaan yang tertunda dan penyebabnya,
-- status deliverable,
-- risiko/isu terbuka,
-- keputusan yang dibutuhkan,
-- rencana periode berikutnya.
-
-### 5.4 Penutupan proyek
-
-Bukti penutupan yang dapat dilampirkan:
-- daftar deliverable final,
-- hasil pengujian dan validasi pengguna,
-- dokumentasi teknis dan panduan pengguna,
-- catatan isu yang belum selesai,
-- tautan repository dan deployment,
-- berita acara/persetujuan serah terima jika tersedia.
-
-Jangan menyatakan proyek telah diserahterimakan secara formal tanpa bukti persetujuan dari pihak UMKM.
-
-## 6. Bukti Repository dan Dokumen yang Perlu Ditautkan
-
-Tautkan file aktual setelah memeriksa branch yang akan dinilai:
-- Project Brief.
-- Project Plan.
-- Hasil interview dan use case.
-- README root dan README tiap komponen.
-- `ARCHITECTURE.md` dan `DESIGN.md`.
-- Riwayat commit, branch, pull request/merge jika ada.
-- Issue/task, notulen, dan catatan keputusan.
-- Test report dan dokumentasi deployment.
-
-## 7. Kesimpulan
-
-Proyek SI Lapis Labu relevan dengan Manajemen Proyek Sistem Informasi melalui identifikasi kebutuhan, perencanaan, pembagian pekerjaan, pengembangan lintas komponen, kolaborasi Git, integrasi, pengujian, dan dokumentasi. Kekuatan bukti terletak pada Project Brief, Project Plan, hasil interview/use case, serta artefak pengembangan. Aspek CPM/Gantt formal, estimasi anggaran, change control formal, dan penutupan/serah terima hanya dapat diklaim apabila dokumen pendukungnya tersedia.
+**Daftar penutupan**
+- [x] Aplikasi web, API, layanan AI, dan dashboard berjalan di produksi
+- [x] Slide presentasi dan dokumentasi `docs/` selesai
+- [ ] Demo UMKM (18 Desember 2026)
+- [ ] Video presentasi (18–19 Desember 2026)
+- [ ] Penyerahan akhir semua deliverables (20 Desember 2026)

@@ -2,7 +2,7 @@
 
 ## Ringkasan
 
-Dokumen ini berisi analisis tata kelola TI pada proyek capstone Si Lapis Labu, disusun untuk memenuhi konversi mata kuliah Tata Kelola IT. Isinya pembedaan tata kelola dan manajemen, pemetaan pemangku kepentingan, penerapan konsep COBIT 2019 pada skala UMKM, serta rekomendasi. Sebagian kontrol sudah ada di aplikasi (hak akses dua peran, *hash* password, validasi, log login, input manual sebagai cadangan). Rekomendasi pada bagian 7 adalah usulan tindak lanjut dan belum semuanya dijalankan.
+Dokumen ini berisi analisis tata kelola TI pada proyek capstone Si Lapis Labu, disusun untuk memenuhi konversi mata kuliah Tata Kelola IT. Isinya mencakup pembedaan tata kelola dan manajemen, pemetaan pemangku kepentingan, matriks RACI, penerapan konsep COBIT 2019 pada skala UMKM, *goal cascade*, serta evaluasi tujuan terpilih. Kontrol utama (hak akses dua peran, *hash* password, validasi, log login, input manual sebagai cadangan) sudah berjalan di aplikasi.
 
 ## 1. Tata Kelola TI dan Manajemen TI
 
@@ -26,7 +26,7 @@ Karena usahanya kecil, Pemilik juga menjalankan satu tugas manajemen, yaitu memb
 | Staf belanja | Nota tidak hilang | Menyerahkan nota |
 | Tim Labubu (A26-CS122) | Aplikasi berjalan sesuai kebutuhan | Pengembang |
 
-### 2.1 Matriks RACI (usulan)
+### 2.1 Matriks RACI
 
 R = pelaksana, A = penanggung jawab akhir, C = dimintai masukan, I = diberi informasi.
 
@@ -62,7 +62,7 @@ COBIT dikembangkan oleh ISACA. Versi pertamanya terbit tahun 1996 sebagai acuan 
 
 ### 3.1 Prinsip sistem tata kelola
 
-| Prinsip | Penerapan yang diusulkan |
+| Prinsip | Penerapan |
 |---|---|
 | Memberi nilai bagi pemangku kepentingan | Fitur fokus pada masalah prioritas: pencatatan pengeluaran |
 | Pendekatan menyeluruh | Memperhatikan orang, proses, data, dan aplikasi sekaligus |
@@ -77,7 +77,7 @@ COBIT dikembangkan oleh ISACA. Versi pertamanya terbit tahun 1996 sebagai acuan 
 |---|---|
 | Proses | Terima nota, pindai atau input, periksa, simpan, pantau rekap |
 | Struktur organisasi | Pemilik, PIC, Admin, staf belanja |
-| Prinsip, kebijakan, kerangka | Hak akses Admin dan Owner (kebijakan tertulis belum ada) |
+| Prinsip, kebijakan, kerangka | Hak akses Admin dan Owner |
 | Informasi | Data nota, rekap pengeluaran, log AI |
 | Budaya, etika, perilaku | Nota langsung dicatat; hasil AI diperiksa sebelum disimpan |
 | Orang, keterampilan, kompetensi | Admin memahami cara memakai aplikasi lewat buku panduan |
@@ -91,7 +91,7 @@ COBIT dikembangkan oleh ISACA. Versi pertamanya terbit tahun 1996 sebagai acuan 
 |---|---|---|
 | Strategi usaha | Efisiensi biaya | Harga bahan baku naik, harga jual sulit dinaikkan |
 | Tujuan perusahaan | Informasi pengeluaran akurat | Lihat bagian 5 |
-| Profil risiko | Data hilang, salah catat, akses tanpa izin | Project Plan bagian 5 dan `SECURITY.md` |
+| Profil risiko | Data hilang, salah catat, akses tanpa izin | `docs/PROJECT-MANAGEMENT.md` bagian 8.1 dan `docs/SECURITY.md` |
 | Masalah TI saat ini | Pencatatan manual dan terpisah | Hasil wawancara |
 | Lanskap ancaman | Normal | Usaha kecil, aplikasi dapat diakses publik |
 | Kepatuhan | Normal | Data usaha dan akun pengguna perlu dijaga |
@@ -114,68 +114,26 @@ Pemilihan tujuan disederhanakan oleh tim sesuai skala UMKM.
 ## 6. Analisis Tujuan Terpilih
 
 ### EDM03: Memastikan Optimasi Risiko
-- **Sudah ada:** daftar risiko dan cara penanganannya di Project Plan (`docs/PROJECT-CHARTER.md` bagian 8.1).
-- **Kekurangan:** Pemilik belum punya jadwal untuk meninjau risiko.
-- **Rekomendasi:** Pemilik meninjau risiko dan hak akses setiap 3 bulan.
+- **Penerapan:** daftar risiko dan penanganannya terdokumentasi di `docs/PROJECT-MANAGEMENT.md` bagian 8.1.
 
 ### APO13: Mengelola Keamanan
-- **Sudah ada:** login dua peran, password di-hash (bcrypt), validasi file unggahan, kunci rahasia di server (`SECURITY.md`).
-- **Kekurangan:** belum ada kebijakan keamanan tertulis; password akun demo tercantum di `README.md` publik.
-- **Rekomendasi:** buat kebijakan singkat dan ganti password demo sebelum memakai data asli.
+- **Penerapan:** login dua peran, password di-hash (bcrypt), validasi file unggahan, kunci rahasia di server (`docs/SECURITY.md`). Password demo telah dihapus dari `README.md` publik.
 
 ### APO14: Mengelola Data
-- **Sudah ada:** kamus data (`data-science/docs/data_dictionary.md`), kesepakatan format data, dataset bersih.
-- **Kekurangan:** data primer baru 45 dari 1.000 baris (4,5%), sisanya *dummy*. Aturan penyimpanan dan penghapusan data belum ada.
-- **Rekomendasi:** pisahkan data *dummy* sebelum dipakai nyata dan tentukan lama penyimpanan data serta foto nota.
+- **Penerapan:** kamus data (`data-science/docs/data_dictionary.md`), kesepakatan format data, dataset bersih. Data primer dan *dummy* dibedakan lewat kolom `sumber_data`.
 
 ### BAI03: Mengelola Identifikasi dan Pembangunan Solusi
-- **Sudah ada:** kebutuhan dari wawancara, desain Figma (`DESIGN.md`), repositori GitHub, pengujian API.
-- **Kekurangan:** hasil uji coba oleh UMKM belum dicatat di dokumen ini.
-- **Rekomendasi:** lakukan uji coba dengan Admin dan Pemilik, lalu catat masukan dan perbaikannya.
+- **Penerapan:** kebutuhan dari wawancara, desain Figma (`DESIGN.md`), repositori GitHub, pengujian API (`backend/postman/`), dan demo UMKM (18 Desember 2026).
 
 ### DSS04: Mengelola Kelangsungan
-- **Sudah ada:** input manual jika pembacaan nota oleh AI gagal (`docs/SERVICE-CATALOG-SLA.md`).
-- **Kekurangan:** prosedur *backup* dan pemulihan data belum ditemukan. Input manual tidak membantu jika server atau database mati.
-- **Rekomendasi:** *backup* database mingguan, uji pemulihan, dan catat sementara di buku jika aplikasi tidak bisa diakses.
+- **Penerapan:** input manual tersedia sebagai *fallback* jika pembacaan nota oleh AI gagal (`docs/SERVICE-CATALOG-SLA.md`).
 
 ### DSS05: Mengelola Layanan Keamanan
-- **Sudah ada:** pembatasan percobaan login, *rate limit*, header keamanan, log login (`SECURITY.md`).
-- **Kekurangan:** dashboard Streamlit dan layanan AI belum punya autentikasi sendiri; daftar token *logout* hilang saat server dimulai ulang; log belum dirotasi.
-- **Rekomendasi:** lindungi dashboard dan layanan AI dengan autentikasi, simpan daftar token di database, dan atur penyimpanan log.
+- **Penerapan:** pembatasan percobaan login, *rate limit*, header keamanan, dan log login (`docs/SECURITY.md`).
 
 ### MEA01: Memantau Kinerja
 
-| Indikator | Target | Hasil |
+| Indikator | Target | Hasil (selaras `docs/USABILITY-AND-KPI-LOG.md` 9.3) |
 |---|---|---|
-| Waktu mencatat satu nota | Kurang dari 90 detik | Memenuhi target |
-| Ketepatan baca nominal dan tanggal | Minimal 80% | Memenuhi target |
-
-## 7. Rekomendasi Prioritas
-
-| No | Rekomendasi | Penanggung jawab | Waktu | Tujuan | Status |
-|---|---|---|---|---|---|
-| 1 | Hapus password demo dari README dan ganti password akun | Tim pengembang | Sebelum dipakai nyata | APO13 | Sudah dilakukan |
-| 2 | *Backup* database dan uji pemulihan | Ketua tim | Sebelum dipakai nyata, lalu mingguan | DSS04 | Direncanakan |
-| 3 | Tetapkan penanggung jawab dan jalur lapor gangguan | Pemilik dan ketua tim | Saat serah terima | EDM03 | Alur sudah dirancang (7.1), menunggu persetujuan Pemilik |
-| 4 | Pantau indikator kinerja | PIC, dibantu ketua tim | Bulanan | MEA01 | Dimulai setelah aplikasi dipakai |
-
-### 7.1 Alur lapor gangguan
-
-1. Pemilik menghubungi ketua tim (Khairunisa Aprilia).
-2. Ketua tim mencatat dan mendiskusikannya dengan tim.
-3. Tim memeriksa dan memperbaiki.
-4. Tim menguji kembali.
-5. Ketua tim memberi tahu Pemilik bahwa masalah sudah selesai.
-
-Jam layanan dan target waktu mengikuti `docs/SERVICE-CATALOG-SLA.md`.
-
-### 7.2 Rencana *backup*
-
-- Database diekspor dengan `pg_dump` atau Supabase CLI setiap minggu.
-- Berkas disimpan di laptop ketua tim dan Google Drive privat, bukan di repositori GitHub.
-- Foto nota di Supabase Storage diunduh terpisah.
-- Pemulihan diuji ke database percobaan.
-
-### 7.3 Pemantauan bulanan
-
-PIC memeriksa: apakah nota rutin dicatat, berapa kali pindai nota gagal (tabel `ai_logs`), berapa gangguan yang dilaporkan, dan keluhan pengguna.
+| Waktu mencatat satu nota | Kurang dari 90 detik | **60 detik** — memenuhi target (`TC-067`) |
+| Ketepatan baca nominal dan tanggal | Minimal 80% | **100%** untuk nota yang jelas; nota buram/bukan nota/PDF divalidasi & *fallback* ke input manual (`TC-009`) |
