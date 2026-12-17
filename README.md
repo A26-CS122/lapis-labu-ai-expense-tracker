@@ -108,12 +108,7 @@ lapis-labu-ai-expense-tracker/
 
 ### 2. Akun Dummy (Demo & Pengujian)
 
-Gunakan akun berikut untuk mencoba aplikasi di [lapis-labu-ai-expense-tracker.vercel.app](https://lapis-labu-ai-expense-tracker.vercel.app/):
-
-| Peran | Email | Password |
-|---|---|---|
-| **Owner** | `owner@lapislabu.test` | `owner123` |
-| **Admin** | `admin@lapislabu.test` | `admin123` |
+Akun Dummy akan di berikan secara terpisah pada dokumen lain, untuk demo dan pengujian hanya di berikan kepada yang memiliki akses dan kepentingan tertentu saja.
 
 ### 3. Menjalankan Secara Lokal
 

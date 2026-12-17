@@ -1,5 +1,9 @@
 # Keamanan Sistem Informasi | Si Lapis Labu (Lapis Labu AI Expense Tracker)
 
+## Ringkasan
+
+Dokumen ini berisi analisis keamanan sistem informasi pada proyek capstone Si Lapis Labu, disusun untuk memenuhi konversi mata kuliah Keamanan Sistem Informasi. Sebagian kontrol sudah diterapkan di aplikasi (login, peran Admin/Owner, *hash* password, validasi, batas percobaan login, header keamanan). Kontrol fisik, WAF, dan IDS/IPS masih berupa rekomendasi.
+
 ## 1. Tujuan dan Prinsip Keamanan
 
 | Prinsip | Arti | Contoh di Si Lapis Labu |
@@ -10,15 +14,23 @@
 
 ## 2. Ancaman, Kerentanan, dan Risiko
 
-Tingkat risiko adalah penilaian tim (selaras dengan `docs/PROJECT-CHARTER.md` bagian 8.1 dan `docs/IT-GOVERNANCE.md` bagian 6).
+Risiko = Kemungkinan x Dampak, skala 1 (rendah) sampai 3 (tinggi). Skor 6-9 tinggi, 3-4 sedang, 1-2 rendah. Nilai adalah penilaian tim.
 
-| Aset | Ancaman | Kerentanan | Risiko |
-|---|---|---|---|
-| Akun pengguna | Diambil alih | Password akun demo tercantum di `README.md` | Tinggi |
-| Data pengeluaran | Dilihat pihak luar | Dashboard Streamlit tidak memiliki login sendiri | Tinggi |
-| Kuota AI | Disalahgunakan | Endpoint layanan AI tidak memeriksa identitas pemanggil | Tinggi |
-| Database | Hilang | Prosedur *backup* belum didokumentasikan (`DSS04`) | Sedang |
-| Sesi login | Token dipakai pihak lain | Token disimpan di `localStorage`; daftar *logout* hilang saat server restart | Sedang |
+| Aset | Ancaman | Kerentanan | K | D | Skor |
+|---|---|---|---|---|---|
+| Akun pengguna | Diambil alih | Password akun demo tercantum di `README.md` | 3 | 3 | 9 (tinggi) |
+| Data pengeluaran | Dilihat pihak luar | Dashboard Streamlit tidak memiliki login sendiri | 2 | 3 | 6 (tinggi) |
+| Kuota AI | Disalahgunakan | Endpoint layanan AI tidak memeriksa identitas pemanggil | 2 | 3 | 6 (tinggi) |
+| Database | Hilang | *Backup* rutin belum berjalan | 1 | 3 | 3 (sedang) |
+| Sesi login | Token dipakai pihak lain | Token di `localStorage`; daftar *logout* hilang saat server *restart* | 1 | 3 | 3 (sedang) |
+
+**Ancaman yang relevan**
+
+| Ancaman | Contoh di Lapis Labu | Pencegahan |
+|---|---|---|
+| *Social engineering* / *phishing* | Pesan palsu meminta password Admin | Password tidak dibagikan; periksa alamat situs sebelum login |
+| *Ransomware* | Perangkat Admin terinfeksi | Perangkat diperbarui; data di-*backup* |
+| DDoS | API dibanjiri permintaan | *Rate limit* (terbatas; tidak menahan DDoS besar) |
 
 ## 3. Keamanan Fisik
 
@@ -42,6 +54,12 @@ Rekomendasi untuk perangkat di UMKM (belum diterapkan):
 | Enkripsi saat dikirim | HTTPS dari platform *hosting* | Tautan produksi di `README.md` |
 | Kunci rahasia | Disimpan di *environment variable* | `.env.example` di tiap layanan |
 
+**Prinsip akses:** aplikasi memakai RBAC dengan *least privilege*: Admin mencatat pengeluaran, Owner memantau dan mengelola akun.
+
+**Autentikasi:** saat ini satu faktor (password). MFA belum ada dan disarankan untuk akun Owner.
+
+**Kriptografi:** password disimpan sebagai *hash* satu arah (bcrypt), bukan dienkripsi. Data dikirim lewat HTTPS (TLS), yang memakai enkripsi asimetris untuk pertukaran kunci dan enkripsi simetris untuk datanya. Token JWT ditandatangani dengan kunci rahasia (HS256); isinya tidak dienkripsi.
+
 ## 5. Kebijakan dan Prosedur (Rancangan)
 
 1. Satu orang satu akun. Akun tidak dipinjamkan.
@@ -58,6 +76,7 @@ Rekomendasi untuk perangkat di UMKM (belum diterapkan):
 | A01 *Broken Access Control* | API Back-End dan rute Front-End (`RouteGuards.jsx`) sudah memeriksa peran. Dashboard Streamlit dan layanan AI belum dilindungi autentikasi mandiri |
 | A02 *Security Misconfiguration* | Header keamanan (`securityHeaders.js`) sudah ada. CORS terbuka jika `CORS_ORIGIN` kosong; layanan AI bawaannya `*` |
 | A03 *Software Supply Chain Failures* | `npm audit` dependensi produksi Front-End dan Back-End: 0 temuan (16 Desember 2026). Dependensi Python belum diperiksa |
+| XSS (bagian dari *Injection*) | React meng-*escape* teks secara bawaan dan kode tidak memakai `dangerouslySetInnerHTML`; belum diuji khusus |
 | A05 *Injection* | Nilai dari pengguna dikirim sebagai parameter query; input divalidasi dengan Joi (`backend/src/validations/`) |
 | A07 *Authentication Failures* | Pembatasan percobaan login (`loginLimiter.js`) sudah ada; belum ada 2FA |
 | Unggahan file | Isi file diperiksa (hanya JPG/PNG), ukuran dibatasi (`backend/src/middlewares/upload.js`) |
@@ -84,11 +103,17 @@ Tim tidak mengelola server sendiri. Aplikasi berjalan di platform terkelola, dan
 | ISO/IEC 27001 | Acuan pengelolaan keamanan informasi. Aplikasi **tidak** tersertifikasi |
 | OWASP Top 10 | Acuan pemeriksaan keamanan aplikasi web |
 
+PCI DSS tidak berlaku karena aplikasi tidak memproses data kartu pembayaran. Perubahan kedua UU ITE adalah UU No. 19 Tahun 2016.
+
+**Responsible disclosure:** celah yang ditemukan dilaporkan secara tertutup ke ketua tim, diperbaiki dulu, dan tidak disebarkan.
+
 **Etika:** data nota dari UMKM hanya dipakai untuk capstone, tidak disebarluaskan, dan informasi sensitif pihak ketiga disamarkan. Pengujian hanya dilakukan pada sistem milik sendiri dengan izin.
 
 ## 9. Pengujian Keamanan Dasar
 
 Dilakukan di komputer lokal (laboratorium), bukan di layanan produksi secara destruktif.
+
+Pengujian ini tergolong *vulnerability assessment* dan uji dasar, bukan uji penetrasi penuh. Ruang lingkupnya hanya sistem milik tim.
 
 | ID | Skenario | Hasil diharapkan | Hasil |
 |---|---|---|---|
@@ -96,22 +121,26 @@ Dilakukan di komputer lokal (laboratorium), bukan di layanan produksi secara des
 | S2 | Token sembarang | Ditolak (401) | Lulus (29 sampai 30 November 2026) |
 | S3 | Owner memakai endpoint Admin | Ditolak (403) | Lulus (29 sampai 30 November 2026) |
 | S4 | Admin membuka `/users` | Ditolak (403) | Lulus (29 sampai 30 November 2026) |
-| S5 | Salah password 6 kali | Percobaan ke-6 ditolak (429) | [isi — belum tercatat di worksheet] |
+| S5 | Salah password 6 kali | Percobaan ke-6 ditolak (429) | Lulus: 429 (17 Desember 2026, salinan lokal); skenario di Postman 23.6 |
 | S6 | Unggah file bukan gambar (PDF / berkas palsu) | Ditolak (400) | Lulus (`TC-016`, 15 Desember 2026) |
-| S7 | Kolom pencarian diisi `' OR '1'='1` | Tidak menampilkan data di luar pencarian | [isi — belum tercatat di worksheet] |
-| S8 | Token lama dipakai setelah *logout* | Ditolak (401) | [isi — belum tercatat di worksheet] |
+| S7 | Kolom pencarian diisi `' OR '1'='1` | Tidak menampilkan data di luar pencarian | Lulus: 0 data (17 Desember 2026, salinan lokal) |
+| S8 | Token lama dipakai setelah *logout* | Ditolak (401) | Lulus: 401 (17 Desember 2026, salinan lokal); skenario di Postman 24.8 |
+| S9 | Token yang sudah *logout* dipakai setelah server *restart* | Ditolak (401) | **Belum aman:** token berlaku lagi setelah *restart*, tercatat di `backend/docs/catatan-keamanan.md`. Perbaikan: simpan daftar token di database |
+
+S5, S7, S8, dan S9 diperiksa pada salinan lokal (commit `0a5750a`). Skenario S5 dan S8 juga tersedia di koleksi Postman (`backend/postman/`), tetapi hasilnya belum masuk laporan tes.
 
 Bukti S1 sampai S4: `backend/postman/LAPORAN-TES-INTEGRASI.md`. Bukti S6 dan pengujian kontrol akses antarmuka (`TC-003` s.d. `TC-007`, `TC-017`, `TC-035`, `TC-058`): *Worksheet Pengujian Tim A26-CS122*. Pengujian ini masih dasar, bukan uji penetrasi lengkap.
 
 ## 10. Penanganan Insiden
 
-| Langkah | Yang dilakukan |
+Mengikuti empat fase NIST SP 800-61. Pemilik atau Admin melapor ke ketua tim (Khairunisa Aprilia), lalu tim menangani dan memberi tahu Pemilik setelah selesai.
+
+| Fase | Yang dilakukan |
 |---|---|
-| 1. Lapor | Admin atau Owner menghubungi ketua tim (Khairunisa Aprilia) selaku *service desk* |
-| 2. Tahan | Nonaktifkan akun, ganti password dan kunci yang bocor, matikan layanan bila perlu |
-| 3. Periksa | Lihat log login (`audit.service.js`), `ai_logs`, dan log platform |
-| 4. Pulihkan | Perbaiki celah, pulihkan data dari *backup* |
-| 5. Evaluasi | Catat penyebab dan pencegahannya (termasuk ke log insiden di `docs/SERVICE-CATALOG-SLA.md`). Jika menyangkut data pribadi, ikuti kewajiban pemberitahuan dalam UU PDP |
+| 1. Persiapan | Kontak lapor disepakati, *backup* mingguan disiapkan |
+| 2. Deteksi dan analisis | Lihat log login (`audit.service.js`), `ai_logs`, dan log platform; tentukan tingkat keparahan |
+| 3. Penahanan, pemberantasan, pemulihan | Nonaktifkan akun, ganti password dan kunci yang bocor, perbaiki celah, pulihkan dari *backup*, uji kembali |
+| 4. Pascainsiden | Catat penyebab dan pencegahan. Jika menyangkut data pribadi, ikuti kewajiban pemberitahuan UU PDP |
 
 **Format laporan insiden**
 

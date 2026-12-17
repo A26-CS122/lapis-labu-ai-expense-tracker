@@ -7,7 +7,7 @@ VALUES (
     'admin@lapislabu.test',
     'Aktif',
     crypt('admin123', gen_salt('bf')),
-    'Owner'
+    'Admin'
 );
 
 INSERT INTO "user" (id, nama, email, status, password, role)
