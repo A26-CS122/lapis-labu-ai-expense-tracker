@@ -2344,14 +2344,12 @@ for row in tren_items[:4]:
         for i in range(1, n_pt):
             path_d += f" L {xs[i]:.1f},{ys[i]:.1f}"
 
-        arah_s = "naik" if pct_val > 0 else "turun"
         svg_s = (
             f'<div style="padding:0.15rem 1.15rem 0.65rem 1.15rem;">'
             f'<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:44px;display:block;">'
             f'<path d="{path_d}" fill="none" stroke="{col_s}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />'
             f'<circle cx="{xs[0]:.1f}" cy="{ys[0]:.1f}" r="1.9" fill="none" stroke="{col_s}" stroke-width="1.5" vector-effect="non-scaling-stroke" />'
             f'<circle cx="{xs[-1]:.1f}" cy="{ys[-1]:.1f}" r="2.4" fill="{col_s}" />'
-            f'<text x="100" y="38" text-anchor="end" font-size="7" fill="{col_s}" font-weight="700">{arah_s} {abs(pct_val):.1f}%</text>'
             f"</svg></div>"
         )
     elif arr.size >= 2:

@@ -4,7 +4,7 @@ Dokumen ini merinci struktur tabel database, aturan validasi data, serta kolom t
 
 ## 1. Skema Tabel Utama
 
-Berdasarkan Data Dictionary Tim A26-CS122, struktur data terdiri dari lima tabel relasional berikut:
+Berdasarkan Data Dictionary Tim A26-CS122, terdapat lima tabel relasional utama berikut. Tabel tambahan `ai_logs` mencatat riwayat layanan AI, sehingga skema aplikasi memiliki enam tabel. Lihat [Deployment](../../deploy/README.md) untuk rinciannya.
 
 ### A. Tabel `kategori_barang`
 
@@ -26,7 +26,7 @@ Menyimpan master rincian barang atau jasa yang dibeli pada transaksi.
 | `nama_barang` | `VARCHAR(150)` | - | Ya | Nama barang/jasa (contoh: `Tepung Terigu Segitiga Biru 1kg`). |
 | `satuan_harga` | `INTEGER` | - | Ya | Harga satuan per unit (`>= 0`). |
 | `jumlah_barang` | `NUMERIC(10,2)` | - | Ya | Kuantitas pembelian (`> 0`, mendukung desimal). |
-| `subtotal` | `BIGINT` | - | Ya | Hasil perkalian `satuan_harga` × `jumlah_barang` (`>= 0`). |
+| `subtotal` | `BIGINT` | - | Ya | Hasil perkalian `satuan_harga` × `jumlah_barang` (`>= 0`). Dua pengecualian historis dicatat di [Pemeriksaan Ketepatan Data](./ketepatan_data.md). |
 
 ### C. Tabel `pengeluaran`
 
