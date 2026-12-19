@@ -127,7 +127,7 @@ node postman/fixtures/make-fixtures.js
 npx --yes newman@6 run postman/Lapis-Labu-API-Tes-Minggu-2.postman_collection.json \
   -e postman/Lapis-Labu-Tes-Minggu-2.postman_environment.json --working-dir postman
 ```
-(Untuk Postman desktop: Import file collection di atas, lalu pindahkan isi folder `Tes Minggu 2` ke collection `Lapis Labu API`. Request lama tidak disentuh karena saya tidak menulis ke Postman desktop.)
+(Untuk Postman desktop: Import file collection di atas, lalu pindahkan isi folder `Tes Minggu 2` ke collection `Lapis Labu API`. Koleksi lama di Postman desktop tidak diubah.)
 
 ## 5. Yang perlu Anda lakukan manual (pgAdmin)
 
