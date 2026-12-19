@@ -15,6 +15,8 @@ Koleksi: `postman/Lapis-Labu-API-Tes-Minggu-2.postman_collection.json` · Enviro
 | Data uji bersih | **ya** — `user` 2, `pengeluaran` 6, `produk` 10, `detail_pengeluaran` 10, `ai_logs` 0, `uploads/` 0 file, `ZZ-TEST%` 0 baris |
 | Akun uji | `admin@lapislabu.test` / `admin123` (Admin), `owner@lapislabu.test` / `owner123` (Owner) — password tidak diubah |
 
+Koleksi Postman berisi 229 entri request, sesuai angka pada Project Brief. Ringkasan ini mencatat 213 request dan 460 assertion lulus dari eksekusi yang dilaporkan. CSV hasil memuat 211 baris. Hasil mentah Newman diperlukan untuk menjelaskan selisih tersebut.
+
 Perintah:
 
 ```
@@ -134,7 +136,7 @@ Semua dijalankan lewat newman (folder `19`, 25 request).
 
 ## 3c. Tugas C — verifikasi nama field FE
 
-Sumber: `deploy/frontend/src` (paket Khai, salinan `feature/frontend`). Path folder frontend Zahra **tidak diberikan** di prompt (masih `[ISI: ...]`), jadi verifikasi memakai salinan ini — **bukan** checkout milik Zahra. Bila kode Zahra berbeda, kolom `file:baris` perlu dicek ulang.
+Sumber verifikasi: `deploy/frontend/src` (salinan `feature/frontend`). Referensi `file:baris` berlaku untuk salinan ini.
 
 | Nama FE | Status | Bukti |
 |---|---|---|
@@ -315,8 +317,6 @@ Tidak ada commit. Tidak ada dependency baru.
    Harapan: semua `0`.
 
    Hasil nyata saat audit: `user` 2, `pengeluaran` 6, `produk` 10, `detail_pengeluaran` 10, `ai_logs` 0, sisa `ZZ-TEST` 0 pada ketiga tabel, `uploads/` 0 file.
-5. **Pesan commit yang disarankan** (jangan dieksekusi):
-   ```
    feat(backend): sesuaikan API dengan skema baru dan frontend
 
    - login pakai email, status akun, role dari database
@@ -337,13 +337,12 @@ Tidak ada commit. Tidak ada dependency baru.
 **Risiko / keterbatasan**
 - `hapusLampiranJikaYatim` menambah 1 query `SELECT` per `DELETE`/`PUT` yang punya lampiran. Bila dua request menghapus nota terakhir secara bersamaan, keduanya bisa melihat "masih dipakai" dan file tidak terhapus — hasilnya file yatim, bukan data rusak (aman, hanya menumpuk).
 - Pemeriksaan "dipakai nota lain" memakai nama file, bukan pemilik. Dua nota yang menunjuk satu file diperlakukan benar, tetapi file yang namanya kebetulan sama di dua nota berbeda juga ikut dipertahankan (konservatif, aman).
-- Verifikasi Tugas C memakai salinan frontend dari paket Khai, **bukan** checkout Zahra. Path folder frontend Zahra belum diisi di prompt.
+- Referensi `file:baris` pada Tugas C perlu diperiksa kembali jika versi frontend yang digunakan berubah.
 - `ai_logs` masih kosong; kolom `id_user` NOT NULL + FK RESTRICT sudah diperhitungkan pada pesan 409 hapus pengguna.
 - Status notifikasi (`read`, `reminderEnabled`) disimpan di memori proses: hilang saat server restart, dan tidak dibagi antar instance kalau nanti dijalankan lebih dari satu proses.
-- ID `ai_logs` dihitung dalam satu statement `INSERT..SELECT`; dua pindai yang benar-benar bersamaan bisa menabrak PRIMARY KEY. Naikkan ke advisory lock kalau volume naik (sudah ditandai `ponytail:` di kode).
+- ID `ai_logs` dihitung dalam satu statement `INSERT..SELECT`; dua pindai yang benar-benar bersamaan bisa menabrak PRIMARY KEY. Naikkan ke advisory lock kalau volume naik.
 - Integrasi AI bergantung pada FastAPI yang harus jalan terpisah (`AI_SERVICE_URL`). Kalau mati, pindai tetap jalan tapi tanpa OCR.
 
 **Pertanyaan terbuka**
-1. Folder frontend Zahra di komputer ini di mana? Verifikasi `file:baris` perlu diulang di checkout aslinya.
-2. Apakah `items` akan dikumpulkan di `ExpenseForm`, atau Back-End membuat 1 item otomatis dari `amount` + `category`?
-3. Apakah file hasil `/upload` yang tidak pernah dipakai perlu endpoint pembersih (mis. job berkala)?
+1. Apakah `items` akan dikumpulkan di `ExpenseForm`, atau Back-End membuat 1 item otomatis dari `amount` + `category`?
+2. Apakah file hasil `/upload` yang tidak pernah dipakai perlu endpoint pembersih (mis. job berkala)?

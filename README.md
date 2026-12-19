@@ -10,7 +10,7 @@ Aplikasi web pencatatan dan pemantauan pengeluaran operasional berbasis kecerdas
 
 ### Fitur Utama
 
-- **Pindai Nota AI (OCR & Klasifikasi Otomatis):** Unggah foto struk atau ambil langsung dari kamera perangkat (`JPG`/`PNG`, maks 10 MB di Front-End/Back-End dan maks 5 MB di Layanan AI). Layanan AI mengekstrak nama toko, tanggal, daftar item, dan nominal via Google Gemini API lalu mengelompokkan kategori item (`Bahan Baku`, `Kemasan`, `Operasional`, `Lainnya`) menggunakan model *Machine Learning* terlatih.
+- **Pindai Nota AI (OCR & Klasifikasi Otomatis):** Unggah foto struk atau ambil langsung dari kamera perangkat (`JPG`/`PNG`, maks 10 MB di Front-End/Back-End dan maks 5 MB di Layanan AI). Foto di atas 5 MB hingga 10 MB dapat diterima backend, tetapi OCR gagal dan Admin perlu melanjutkan dengan input manual. Layanan AI mengekstrak nama toko, tanggal, daftar item, dan nominal via Google Gemini API lalu mengelompokkan kategori item (`Bahan Baku`, `Kemasan`, `Operasional`, `Lainnya`) menggunakan model *Machine Learning* terlatih.
 - **Input Manual Tervalidasi & Saran Kategori:** Pencatatan nota secara manual dengan perhitungan subtotal otomatis, validasi input ketat, dan dukungan klasifikasi kategori teks.
 - **Dashboard Analitik Owner (Real-Time):** Visualisasi KPI pengeluaran (hari ini, minggu ini, bulan ini), kategori tertinggi, grafik tren mingguan & rata-rata harian, pantauan kenaikan harga bahan baku rutin (>10%), serta sistem peringatan dini (deteksi anomali nominal ekstrem).
 - **Laporan, Filter Gabungan & Ekspor PDF:** Pencarian nama pengeluaran, filter periode (harian, mingguan, bulanan) dan kategori, reset filter, detail nota beserta lampiran foto, serta cetak/ekspor laporan PDF berformat A4.
@@ -59,7 +59,7 @@ Dokumentasi keputusan desain lengkap: [DESIGN.md](./DESIGN.md).
 
 ### Solusi dari Masalah
 
-- Menghadirkan alur pencatatan pengeluaran digital yang selesai **di bawah 90 detik per transaksi** (hasil uji: **60 detik**) melalui pemindaian foto nota berbasis AI dan formulir input manual yang ringkas.
+- Menghadirkan alur pencatatan pengeluaran digital yang selesai **di bawah 90 detik per transaksi** (hasil uji internal TC-067: **15–30 detik**, sesuai Worksheet Capstone) melalui pemindaian foto nota berbasis AI dan formulir input manual yang ringkas.
 - Menyimpan seluruh data transaksi dan foto nota secara persisten di cloud agar tidak lagi bergantung pada kertas fisik.
 - Menyajikan dashboard analitik dan sistem peringatan dini berbasis data historis agar pemilik usaha dapat mengambil keputusan pengadaan stok secara cepat dan tepat.
 
@@ -139,6 +139,10 @@ cd ../../frontend && cp .env.example .env && npm install && npm run dev
 | 4 | Dinda Aulia Rizky | `ds269b6x0464` | Data Science Specialist |
 | 5 | Grace Vies Angel | `ds269b6x0684` | Data Science Specialist |
 | 6 | Muhammad Fachri | `ae269b6y1130` | Next-Gen AI Engineer |
+
+## Catatan Bukti Pengujian
+
+Koleksi Postman berisi 229 request. Laporan integrasi mencatat 213 request dan 460 assertion lulus. CSV hasil memuat 211 baris. Jumlah koleksi dan hasil eksekusi dicatat terpisah karena hasil mentah Newman belum tersedia untuk rekonsiliasi. TC-067 mencatat rentang 15–30 detik dalam uji internal. Dampak pada operasional harian UMKM belum diukur langsung.
 
 ## Dokumentasi Lain
 

@@ -20,7 +20,7 @@ Proyek ini berfokus pada pengolahan, pembersihan, dan analisis eksploratif data 
 
 ### Insight Utama Hasil Analisis
 
-- **Dominasi Bahan Baku:** `Bahan Baku` menjadi pos terbesar dengan total **Rp 227.067.770 (67%)** dari 600 transaksi, diikuti `Kemasan` **Rp 62.196.500 (18%)**, `Operasional` **Rp 32.696.000 (10%)**, dan `Lainnya` **Rp 18.260.000 (5%)**.
+- **Dominasi Bahan Baku:** `Bahan Baku` menjadi pos terbesar dengan total **Rp 227.067.770 (67%)** dari 600 baris item, diikuti `Kemasan` **Rp 62.196.500 (18%)**, `Operasional` **Rp 32.696.000 (10%)**, dan `Lainnya` **Rp 18.260.000 (5%)**.
 - **Fluktuasi Mingguan:** Puncak pengeluaran terjadi pada Minggu ke-47 sebesar **Rp 30.653.070** (+37% dari minggu sebelumnya), dengan lonjakan persentase tertinggi pada Minggu ke-40 (+149%).
 - **Hari Pengeluaran Tertinggi:** Hari **Jumat** mencatat rata-rata pengeluaran tertinggi sebesar **Rp 443.696** per item transaksi, disusul **Sabtu** (Rp 375.261) dan **Kamis** (Rp 349.294).
 - **Karakteristik Distribusi & Korelasi:** Sebaran nominal bersifat miring ke kanan (*right-skewed*) akibat transaksi grosir berskala besar, dengan lonjakan biaya lebih dipengaruhi oleh harga satuan ($r = 0.55$) dibanding kuantitas barang ($r = 0.03$).

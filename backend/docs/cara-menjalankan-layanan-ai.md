@@ -8,8 +8,10 @@ Butuh Python **3.12** (`py -3.12`); Python 3.14 belum punya wheel `scikit-learn=
 
 ## 1. Layanan Gen AI (OCR nota + klasifikasi kategori) — port 8000
 
+Jalankan dari root repositori.
+
 ```bash
-cd ai-service
+cd genai
 py -3.12 -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
@@ -17,13 +19,13 @@ copy .env.example .env      # lalu isi GEMINI_API_KEY asli dari Google AI Studio
 uvicorn app.main:app --port 8000
 ```
 
-Struktur `ai-service/` mengikuti branch `feature/genai` terbaru: kode di `app/main.py`, model di
-`models/`, dokumen di `docs/`. `MODEL_PATH` di `app/main.py` sudah menunjuk `models/` lewat
-`__file__`, jadi jalankan selalu dari folder `ai-service/` (bukan dari `app/`).
+Layanan berada di `genai/` pada repositori ini. Jalankan dari folder tersebut agar jalur model sesuai. Kode berada di `app/main.py` dan model di `models/`.
 
 Uji tanpa key: `POST /api/klasifikasi` tetap jalan (model lokal). `/api/scan-nota` butuh key asli.
 
 ## 2. Layanan prediksi DS — port 8001
+
+Langkah berikut berlaku jika tim telah menyediakan direktori layanan prediksi terpisah. Direktori ini tidak tersedia dalam repositori.
 
 ```bash
 cd ds-service
@@ -52,9 +54,7 @@ Restart `npm run dev` setelah mengubah `.env`. Lalu uji:
 
 ## Catatan
 
-- `ai-service/` dan `ds-service/` **tidak ikut di repo ini**; keduanya salinan branch tim
-  (`feature/genai`, `feature/machine-learning`) yang ditaruh di samping `backend/` untuk uji
-  lokal. Kalau tim memperbarui branch-nya, salin ulang berkasnya.
+- `genai/` tersedia di repositori ini. `ds-service/` adalah layanan prediksi opsional yang perlu disediakan terpisah. Jika tidak tersedia, biarkan `DS_SERVICE_URL` kosong.
 - Model klasifikasi memakai `LinearSVC`; kata di luar kosakata latih dipetakan ke `Lainnya`.
 - Model prediksi dilatih per transaksi (bukan per bulan), jadi `prediksi_total` adalah
   penjumlahan prediksi harian sisa periode. `metrik` bersifat in-sample.

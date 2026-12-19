@@ -8,9 +8,9 @@ Seluruh layanan dijalankan secara terpisah (*decoupled*) menggunakan platform *f
 
 | Layanan | Platform | URL Produksi | Keterangan |
 |---|---|---|---|
-| **Front-End (React + Vite)** | Vercel | [lapis-labu-ai-expense-tracker.vercel.app](https://www.google.com/search?q=https%3A%2F%2Flapis-labu-ai-expense-tracker.vercel.app%2F) | Memanggil Back-End API (`/api/v1`) dan menyematkan Dashboard Streamlit |
-| **Back-End (Express REST API)** | Railway | [lapislabu-backend-production.up.railway.app](https://www.google.com/search?q=https%3A%2F%2Flapislabu-backend-production.up.railway.app%2F) | Menangani autentikasi, CRUD, validasi Joi, akses ke Layanan AI, dan Database/Storage Supabase |
-| **Layanan AI (FastAPI + Gemini)** | Railway | [fastapi-ai-production-lapislabu.up.railway.app](https://fastapi-ai-production-lapislabu.up.railway.app/) | OCR foto nota & klasifikasi kategori, dipanggil khusus lewat Back-End ([Swagger UI](https://www.google.com/search?q=https%3A%2F%2Ffastapi-ai-production-lapislabu.up.railway.app%2Fdocs)) |
+| **Front-End (React + Vite)** | Vercel | [lapis-labu-ai-expense-tracker.vercel.app](https://lapis-labu-ai-expense-tracker.vercel.app/) | Memanggil Back-End API (`/api/v1`) dan menyematkan Dashboard Streamlit |
+| **Back-End (Express REST API)** | Railway | [lapislabu-backend-production.up.railway.app](https://lapislabu-backend-production.up.railway.app/) | Menangani autentikasi, CRUD, validasi Joi, akses ke Layanan AI, dan Database/Storage Supabase |
+| **Layanan AI (FastAPI + Gemini)** | Railway | [fastapi-ai-production-lapislabu.up.railway.app](https://fastapi-ai-production-lapislabu.up.railway.app/) | OCR foto nota & klasifikasi kategori, dipanggil khusus lewat Back-End ([Swagger UI](https://fastapi-ai-production-lapislabu.up.railway.app/docs)) |
 | **Dashboard Analitik (Streamlit)** | Streamlit Community Cloud | [dashboard-lapislabu.streamlit.app](https://dashboard-lapislabu.streamlit.app/) | Terhubung langsung ke Database Supabase (`DATABASE_URL`) dan disematkan di Front-End Vercel |
 | **Database & Storage** | Supabase | Rahasia (via `DATABASE_URL` & Service Key) | PostgreSQL (6 tabel utama) dan Supabase Storage bucket `gambar_nota` |
 
@@ -35,7 +35,7 @@ deploy/
 │   └── gambar_nota/
 │       └── (20 foto nota .jpg)
 └── sql/
-    ├── 001_ lapis_labu_schema.sql
+    ├── 001_lapis_labu_schema.sql
     ├── 002_seed_user.sql
     └── 003_seed_pengeluaran.sql
 ```
@@ -47,7 +47,7 @@ deploy/
 | `dataset/` | Dataset mentah (`18` kolom) dan dataset bersih (`24` kolom) yang dipakai sebagai basis *seeding* database produksi. |
 | `erd/` | Diagram ERD `ERD_lapis_labu_v1.png` beserta berkas sumber pgAdmin ERD `erd_lapis_labu_v1.pgerd`. |
 | `seed_assets/` | Notebook `Proyek_Seed_Data_UMKM_Lapis_Labu_Samarinda.ipynb` (generator SQL seed) dan folder `gambar_nota/` berisi 20 foto nota riil untuk bucket Supabase Storage `gambar_nota`. |
-| `sql/` | Skrip SQL berurutan untuk inisialisasi skema (`001_ lapis_labu_schema.sql`), seed pengguna dengan *bcrypt* `pgcrypto` (`002_seed_user.sql`), dan seed transaksi pengeluaran (`003_seed_pengeluaran.sql`). |
+| `sql/` | Skrip SQL berurutan untuk inisialisasi skema (`001_lapis_labu_schema.sql`), seed pengguna dengan *bcrypt* `pgcrypto` (`002_seed_user.sql`), dan seed transaksi pengeluaran (`003_seed_pengeluaran.sql`). |
 
 ## Database & Storage (Supabase)
 
@@ -66,7 +66,7 @@ deploy/
 | `produk` | `PRD-` | `PRD-133` |
 | `kategori_barang` | `KAT-` | `KAT-001` |
 
-### Ringkasan 6 Tabel Database (`001_ lapis_labu_schema.sql`)
+### Ringkasan 6 Tabel Database (`001_lapis_labu_schema.sql`)
 
 | Tabel | Kolom Utama | Fungsi |
 |---|---|---|
@@ -79,14 +79,14 @@ deploy/
 
 ### Urutan Menjalankan Skrip SQL di Supabase
 
-1. Jalankan `sql/001_ lapis_labu_schema.sql` untuk membuat 6 tabel, relasi *foreign key*, constraint `CHECK`, 7 indeks, dan 4 kategori awal (`KAT-001` s/d `KAT-004`).
+1. Jalankan `sql/001_lapis_labu_schema.sql` untuk membuat 6 tabel, relasi *foreign key*, constraint `CHECK`, 7 indeks, dan 4 kategori awal (`KAT-001` s/d `KAT-004`).
 2. Jalankan `sql/002_seed_user.sql` untuk mengaktifkan ekstensi `pgcrypto` dan mengisi akun awal (`USR-001`, `USR-002`).
 3. Jalankan `sql/003_seed_pengeluaran.sql` untuk mengisi data awal `produk`, `pengeluaran`, dan `detail_pengeluaran`.
 4. Unggah seluruh berkas di `seed_assets/gambar_nota/` ke bucket **`gambar_nota`** di Supabase Storage.
 
 ## Akun Dummy (Demo & Pengujian)
 
-Gunakan akun berikut untuk menguji aplikasi di [lapis-labu-ai-expense-tracker.vercel.app](https://www.google.com/search?q=https%3A%2F%2Flapis-labu-ai-expense-tracker.vercel.app%2F):
+Gunakan akun berikut untuk menguji aplikasi di [lapis-labu-ai-expense-tracker.vercel.app](https://lapis-labu-ai-expense-tracker.vercel.app/):
 
 | Peran | Email | Password | Akses Utama |
 |---|---|---|---|
@@ -99,18 +99,18 @@ Gunakan akun berikut untuk menguji aplikasi di [lapis-labu-ai-expense-tracker.ve
 
 | # | Item | Status | Bukti & Tautan |
 |---|---|---|---|
-| 1 | Menyelesaikan satu masalah UMKM yang jelas untuk pengguna spesifik | ✅ | Pencatatan & pemantauan pengeluaran operasional **Lapis Labu Samarinda** untuk **Admin** & **Owner** ([Aplikasi Live](https://www.google.com/search?q=https%3A%2F%2Flapis-labu-ai-expense-tracker.vercel.app%2F)) |
+| 1 | Menyelesaikan satu masalah UMKM yang jelas untuk pengguna spesifik | ✅ | Pencatatan & pemantauan pengeluaran operasional **Lapis Labu Samarinda** untuk **Admin** & **Owner** ([Aplikasi Live](https://lapis-labu-ai-expense-tracker.vercel.app/)) |
 | 2 | Memiliki minimal 2 fitur utama yang menjawab masalah tersebut | ✅ | Pindai Nota AI (OCR + klasifikasi otomatis), Input Manual, Laporan & Filter + Ekspor PDF, Dashboard Analitik Owner, dan Manajemen Pengguna ([Front-End README](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FA26-CS122%2Flapis-labu-ai-expense-tracker%2Fblob%2Fmain%2Ffrontend%2FREADME.md)) |
 | 3 | Memberikan hasil yang sesuai dengan aksi atau input pengguna | ✅ | Formulir tervalidasi (Joi di Back-End & validator di Front-End), sinkronisasi CRUD langsung ke database Supabase |
 | 4 | Memberi tanda yang jelas saat aksi berhasil, gagal, atau sedang diproses | ✅ | *Loading spinner*/overlay, *toast* sukses/error spesifik, serta pesan error jelas saat foto buram atau layanan AI gangguan |
 | 5 | Mudah digunakan pelaku UMKM dengan panduan yang jelas | ✅ | Antarmuka berbahasa Indonesia, alur catat nota < 90 detik, panduan pratinjau/foto struk, serta dokumentasi pengguna |
-| 6 | Dapat diakses publik secara online melalui browser, termasuk di ponsel | ✅ | Dideploy di [Vercel](https://www.google.com/search?q=https%3A%2F%2Flapis-labu-ai-expense-tracker.vercel.app%2F) dengan tata letak responsif desktop (*Sidebar*) dan ponsel (*BottomNav*) |
+| 6 | Dapat diakses publik secara online melalui browser, termasuk di ponsel | ✅ | Dideploy di [Vercel](https://lapis-labu-ai-expense-tracker.vercel.app/) dengan tata letak responsif desktop (*Sidebar*) dan ponsel (*BottomNav*) |
 
 ### 2. Arsitektur, Integrasi & Keandalan Full-Stack (11/11 ✅)
 
 | # | Item | Status | Bukti & Tautan |
 |---|---|---|---|
-| 7 | Front-end dan Back-end dibangun terpisah (*decoupled*) dan terhubung lewat *networking call* | ✅ | Front-End di [Vercel](https://www.google.com/search?q=https%3A%2F%2Flapis-labu-ai-expense-tracker.vercel.app%2F) berkomunikasi lewat HTTP dengan Back-End di [Railway](https://www.google.com/search?q=https%3A%2F%2Flapislabu-backend-production.up.railway.app%2F) (`CORS_ORIGIN` dikonfigurasi) |
+| 7 | Front-end dan Back-end dibangun terpisah (*decoupled*) dan terhubung lewat *networking call* | ✅ | Front-End di [Vercel](https://lapis-labu-ai-expense-tracker.vercel.app/) berkomunikasi lewat HTTP dengan Back-End di [Railway](https://lapislabu-backend-production.up.railway.app/) (`CORS_ORIGIN` dikonfigurasi) |
 | 8 | Front-end dibangun dengan *module bundler* | ✅ | Menggunakan **Vite 8** (`frontend/vite.config.js`, `frontend/package.json`) |
 | 9 | Back-end dibangun dengan Express dan URL API sesuai konvensi | ✅ | **Express 5** dengan seluruh endpoint di bawah `/api/v1/...` ([Back-End README](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FA26-CS122%2Flapis-labu-ai-expense-tracker%2Fblob%2Fmain%2Fbackend%2FREADME.md)) |
 | 10 | Antarmuka menggunakan CSS framework dan komponen UI modern | ✅ | **Tailwind CSS 4** (`@tailwindcss/vite`), Lucide React, dan komponen UI pakai ulang di `frontend/src/components/ui/` |
@@ -198,4 +198,4 @@ Gunakan akun berikut untuk menguji aplikasi di [lapis-labu-ai-expense-tracker.ve
 - GET https://fastapi-ai-production-lapislabu.up.railway.app/
 - POST https://fastapi-ai-production-lapislabu.up.railway.app/api/klasifikasi
 - POST https://fastapi-ai-production-lapislabu.up.railway.app/api/scan-nota
-- GET https://fastapi-ai-production-lapislabu.up.railway.app/docs (bawaan FastAPI, belum aku pastikan aktif)
+- GET https://fastapi-ai-production-lapislabu.up.railway.app/docs (dokumentasi bawaan FastAPI)
