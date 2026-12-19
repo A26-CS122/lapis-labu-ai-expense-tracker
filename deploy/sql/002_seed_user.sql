@@ -6,7 +6,7 @@ VALUES (
     'Norma Ufiati',
     'admin@lapislabu.test',
     'Aktif',
-    crypt('admin123', gen_salt('bf')),
+    crypt('', gen_salt('bf')),
     'Admin'
 );
 
@@ -16,6 +16,6 @@ VALUES (
     'Fani',
     'owner@lapislabu.test',
     'Aktif',
-    crypt('owner123', gen_salt('bf')),
+    crypt('', gen_salt('bf')),
     'Owner'
 );
