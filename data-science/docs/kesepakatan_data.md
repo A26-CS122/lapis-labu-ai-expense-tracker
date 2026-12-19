@@ -61,7 +61,7 @@ Menyimpan hak akses pengguna sistem (pemilik dan staf pencatat).
 
 1. **Prioritas Data Primer:** Data primer yang diperoleh langsung dari catatan transaksi dan nota pembelian riil UMKM Lapis Labu Samarinda diprioritaskan sebagai acuan utama struktur barang, rentang harga, dan pola belanja.
 2. **Penggunaan Data Dummy:** Karena jumlah catatan historis primer belum mencukupi untuk eksplorasi tren multi-bulan dan pelatihan model, ditambahkan data pelengkap (*dummy*) terstruktur yang disusun mengikuti karakteristik data asli.
-3. **Pelabelan Wajib (`sumber_data`):** Setiap baris pada dataset wajib memiliki label `sumber_data` (`UMKM_Primer` untuk data riil UMKM atau `dummy` untuk data pelengkap) agar tim dapat memfilter atau mengaudit sumber data kapan saja.
+3. **Pelabelan Wajib (`sumber_data`):** Setiap baris pada dataset wajib memiliki label `sumber_data` (`primer umkm` untuk data riil UMKM atau `dummy` untuk data pelengkap) agar tim dapat memfilter atau mengaudit sumber data kapan saja.
 4. **Keterbatasan Penggunaan:** Pola fluktuasi dan nilai evaluasi model pada periode awal masih dipengaruhi oleh porsi data *dummy* serta keberadaan *outlier* ekstrem. Seiring bertambahnya pencatatan transaksi riil di database produksi, kalibrasi ambang batas anomali dan pelatihan ulang model perlu dilakukan menggunakan data riil UMKM.
 
 ## 3. Kesepakatan Format Data & Aturan Validasi
@@ -72,9 +72,11 @@ Seluruh alur pertukaran data (ekspor CSV, input manual, hasil pindai OCR Gen AI,
 |---|---|---|---|
 | **Format Tanggal** | ISO 8601 (`YYYY-MM-DD`) | `2026-11-13` | `13/11/26`, `13 Nov 2026` |
 | **Format Nominal** | Numerik murni (`Integer`/`Float`), tanpa simbol mata uang atau pemisah ribuan | `32000` | `Rp 32.000`, `32,000.00` |
-| **Validasi Nilai** | `satuan_harga >= 0`, `jumlah_barang > 0`, dan `subtotal == satuan_harga * jumlah_barang` | `32000 * 2 = 64000` | `-5000`, `0`, atau selisih perkalian |
+| **Validasi Nilai** | `satuan_harga >= 0`, `jumlah_barang > 0`, dan `subtotal == satuan_harga * jumlah_barang` untuk data baru tanpa diskon | `32000 * 2 = 64000` | `-5000`, jumlah barang `0`, atau selisih perkalian tanpa keterangan |
 | **Penamaan Barang** | *Title Case* konsisten tanpa singkatan ambigu agar mudah dilacak tren inflasinya | `Telur Ayam`, `Tepung Terigu` | `tlr ayam`, `TEPUNG`, `telur` |
-| **Label Sumber Dataset** | Wajib mencantumkan kolom `sumber_data` pada dataset analisis | `UMKM_Primer` atau `dummy` | Kosong / `NULL` |
+| **Label Sumber Dataset** | Wajib mencantumkan kolom `sumber_data` pada dataset analisis | `primer umkm` atau `dummy` | Kosong / `NULL` |
+
+> Dataset historis memiliki dua pengecualian subtotal yang dicatat di [Pemeriksaan Ketepatan Data](./ketepatan_data.md). Pertahankan nominal nota asli dan catat alasan selisih bila diketahui.
 
 ## 4. Kesepakatan Integrasi Antar-Divisi
 

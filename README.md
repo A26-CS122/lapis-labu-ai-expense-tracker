@@ -7,7 +7,7 @@ Direktori `data-science/` berisi seluruh alur kerja analitik data, pemodelan *Ma
 Yang dikerjakan tim Data Science:
 
 - **Analisis data eksploratif (EDA) & pembersihan data:** merumuskan masalah UMKM dan pertanyaan bisnis, mengolah 1.000 baris transaksi periode Agustus – November 2026 menjadi dataset bersih tervalidasi (`1.000` baris × `24` kolom) tanpa *missing values* maupun duplikat.
-- **Rekayasa fitur waktu & kesepakatan data:** menyusun *data dictionary* dan kesepakatan skema lintas tim (termasuk pelabelan `sumber_data` untuk data primer `UMKM_Primer` dan `dummy`), serta membentuk 6 kolom turunan waktu (`bulan`, `minggu_ke`, `nama_hari`, `minggu_ke_bulan_ini`, `label_bulan`, `label_mingguan`).
+- **Rekayasa fitur waktu & kesepakatan data:** menyusun *data dictionary* dan kesepakatan skema lintas tim (termasuk pelabelan `sumber_data` untuk data primer `primer umkm` dan `dummy`), serta membentuk 6 kolom turunan waktu (`bulan`, `minggu_ke`, `nama_hari`, `minggu_ke_bulan_ini`, `label_bulan`, `label_mingguan`).
 - **Deteksi anomali & pantauan stabilitas harga:** merancang sistem peringatan dini berbasis *Z-Score* ($\text{Mean} + 2 \times \text{SD}$) untuk transaksi bernominal ekstrem serta pemantauan kenaikan harga >10% pada 25 item rutin.
 - **Pemodelan prediksi pengeluaran:** menyiapkan pembagian data *train/test* tanpa kebocoran data, melatih dan membandingkan `Linear Regression` (baseline) vs `Random Forest Regressor` dengan metrik `MAE`, `RMSE`, dan `R²`, serta menyimpan model terpilih ke `.joblib`.
 - **Dashboard interaktif Streamlit:** membangun `dashboard.py` yang terhubung langsung ke database PostgreSQL Supabase via `DATABASE_URL` (`psycopg2-binary`) dengan *auto-refresh* setiap 5 detik, KPI pengeluaran, grafik tren mingguan & harian, pantauan harga bahan baku utama, panel deteksi anomali, serta integrasi penuh ke Front-End React.
@@ -109,9 +109,9 @@ Variabel lingkungan yang digunakan pada `streamlit-app/dashboard.py`:
 
 | # | Item | Status | Bukti |
 |---|---|---|---|
-| 8 | Menyepakati kebutuhan dan format data bersama tim Gen AI, serta melabeli data dummy beserta sumber dan keterbatasannya | ✅ | `docs/kesepakatan_data.md` menetapkan format ISO tanggal, nominal murni, penamaan barang *Title Case*, dan label `sumber_data` (`UMKM_Primer` vs `dummy`) beserta keterbatasannya |
+| 8 | Menyepakati kebutuhan dan format data bersama tim Gen AI, serta melabeli data dummy beserta sumber dan keterbatasannya | ✅ | `docs/kesepakatan_data.md` menetapkan format ISO tanggal, nominal murni, penamaan barang *Title Case*, dan label `sumber_data` (`primer umkm` vs `dummy`) beserta keterbatasannya |
 | 9 | Melakukan pelabelan, transformasi, atau *feature engineering* sesuai kebutuhan model | ✅ | Penambahan 6 kolom fitur waktu (`bulan`, `minggu_ke`, `nama_hari`, `minggu_ke_bulan_ini`, `label_bulan`, `label_mingguan`) dan agregasi harian |
-| 10 | Menyusun kamus data (*data dictionary*) agar dataset mudah digunakan | ✅ | `docs/data_dictionary.md` mendokumentasikan 5 tabel database dan seluruh 24 kolom dataset bersih |
+| 10 | Menyusun kamus data (*data dictionary*) agar dataset mudah digunakan | ✅ | `docs/data_dictionary.md` mendokumentasikan 5 tabel utama, tabel tambahan `ai_logs`, dan seluruh 24 kolom dataset bersih |
 | 11 | Menyiapkan pembagian data yang sesuai untuk *training* dan *testing* serta mencegah kebocoran data | ✅ | Pemisahan *train/test split* pada notebook ML serta eliminasi fitur kolinear (`minggu_ke` dipisah dari `bulan`, $r = 0.97$) |
 
 ### 3. Machine Learning — 5/5 ✅
@@ -121,7 +121,7 @@ Variabel lingkungan yang digunakan pada `streamlit-app/dashboard.py`:
 | 12 | Mengembangkan model *regression*, deteksi anomali, dan pemantauan tren sesuai kebutuhan fitur | ✅ | Model regresi pengeluaran (`Linear Regression` & `Random Forest Regressor`), deteksi anomali *Z-Score* ($\text{Mean} + 2 \times \text{SD}$), dan pantauan kenaikan harga >10% |
 | 13 | Melakukan *feature engineering* dan mengevaluasi pengaruhnya terhadap kinerja model | ✅ | Transformasi fitur waktu & agregasi subtotal item pada `Proyek_Machine_Learning_UMKM_Lapis_Labu_Samarinda.ipynb` |
 | 14 | Menguji model pada data uji dengan pembagian data dan metrik evaluasi yang sesuai | ✅ | Evaluasi data uji menggunakan metrik `MAE`, `RMSE`, dan `R²` |
-| 15 | Membandingkan hasil model dan menjelaskan keterbatasannya | ✅ | `Linear Regression` (`MAE` Rp 455.058,93; `RMSE` Rp 693.260,83; `R²` -0,1463) mengungguli `Random Forest Regressor` (`MAE` Rp 510.497,75; `RMSE` Rp 824.908,14; `R²` -0,6230) dan disimpan ke `.joblib`, disertai catatan keterbatasan data historis & *outlier* |
+| 15 | Membandingkan hasil model dan menjelaskan keterbatasannya | ✅ | `Linear Regression` (`MAE` Rp 416.977; `RMSE` Rp 563.331; `R²` 0,0081) mengungguli `Random Forest Regressor` (`MAE` Rp 479.981; `RMSE` Rp 648.144; `R²` -0,3130) dan disimpan ke `.joblib`, disertai catatan keterbatasan data historis & *outlier* |
 | 16 | Mengintegrasikan hasil prediksi/analitik ke aplikasi web bersama tim Full-stack | ✅ | Logika deteksi anomali dan pantauan stabilitas harga berjalan di `streamlit-app/dashboard.py` dan terintegrasi ke Front-End React (`StreamlitBeranda.jsx`) |
 
 ### 4. Streamlit Dashboard — 5/5 ✅
@@ -143,7 +143,7 @@ Variabel lingkungan yang digunakan pada `streamlit-app/dashboard.py`:
 | [Machine Learning README](./machine-learning/README.md) | Fokus analitik, perbandingan model, deteksi anomali, dan pantauan harga |
 | [Streamlit App README](./streamlit-app/README.md) | Fitur dashboard, konfigurasi `DATABASE_URL`, dan panduan *deployment* |
 | [Business Problem](./docs/business_problem.md) | Latar belakang masalah, pertanyaan bisnis, dan metrik analitik |
-| [Data Dictionary](./docs/data_dictionary.md) | Skema 5 tabel database dan definisi 24 kolom dataset bersih |
+| [Data Dictionary](./docs/data_dictionary.md) | Skema 5 tabel utama, tabel tambahan `ai_logs`, dan definisi 24 kolom dataset bersih |
 | [Kesepakatan Data](./docs/kesepakatan_data.md) | Standar format nilai, aturan validasi, keterbatasan data dummy, dan integrasi antar-divisi |
 | [Training Klasifikasi Pengeluaran OCR (AI)](training_klasifikasi_pengeluaran) | *Preprocessing* teks, pelatihan & perbandingan model klasifikasi (`LinearSVC` vs. *Naive Bayes*), serta ekspor `.joblib` |
 

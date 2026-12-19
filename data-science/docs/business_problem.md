@@ -6,6 +6,18 @@ Dokumen ini merumuskan latar belakang permasalahan bisnis, pertanyaan analitik u
 
 UMKM Lapis Labu Samarinda belum memiliki sistem pencatatan dan pemantauan pengeluaran operasional yang terstruktur. Pencatatan belanja yang masih tersebar menyulitkan pemilik usaha dalam mengetahui porsi pengeluaran terbesar, memantau kenaikan harga bahan baku rutin, serta mendeteksi transaksi dengan nominal tidak wajar secara cepat.
 
+## Peran Data dalam Solusi
+
+Solusi tim adalah aplikasi web pencatatan pengeluaran UMKM Lapis Labu. Data transaksi dari aplikasi menjadi bahan utama agar pemilik usaha tidak lagi mengambil keputusan hanya dari perkiraan. Peran data pada solusi ini:
+
+1. **Mengubah catatan belanja menjadi informasi yang mudah dibaca.** Data nota dibersihkan dan dirangkum (per kategori, per minggu, per hari) sehingga pemilik langsung tahu uang paling banyak keluar ke mana.
+2. **Membantu pemilik memantau kondisi usaha.** Hasil analisis ditampilkan di dashboard Streamlit pada halaman Beranda Owner, berupa kartu ringkasan pengeluaran, grafik tren, dan filter periode serta kategori.
+3. **Memberi peringatan dini.** Data historis dipakai untuk menandai kenaikan harga bahan baku rutin (lebih dari 10%) dan transaksi bernominal sangat tinggi (Z-Score), agar pemilik bisa memeriksa kemungkinan salah input atau pembelian yang tidak wajar.
+4. **Mendukung perencanaan pengeluaran.** Pola belanja mingguan dan harian, serta model prediksi pengeluaran sederhana (Linear Regression), menjadi dasar awal untuk merencanakan kas dan stok.
+5. **Menjadi dasar kerja tim lain.** Dataset bersih, kamus data, dan kesepakatan format data dipakai tim Full-Stack (tampilan dan database) serta tim Gen AI (pembacaan nota dan rekomendasi).
+
+> Catatan: sebagian data masih berupa data *dummy* (berlabel pada kolom `sumber_data`), sehingga hasil analisis dan prediksi perlu dikalibrasi ulang saat data riil UMKM sudah lebih banyak.
+
 ## Pertanyaan Bisnis Utama
 
 1. **Dominasi Kategori Pengeluaran:** Kategori pengeluaran operasional mana (`Bahan Baku`, `Kemasan`, `Operasional`, atau `Lainnya`) yang menyerap persentase dan total nominal rupiah tertinggi selama periode Agustus – November 2026?
