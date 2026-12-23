@@ -43,6 +43,13 @@ Cakupan dokumen: **hanya endpoint yang benar-benar ada di kode sekarang**. Fitur
 | Integrasi DS | `src/services/ds.service.js` memanggil `POST {DS_SERVICE_URL}/api/prediksi`. Prediksi gagal/lambat **tidak** menggagalkan endpoint: `prediksi.status` = `success`/`failed`/`timeout`/`tidak_dikonfigurasi`/`tidak_ada_data`, dan `rekomendasi` tetap dihitung dari data sendiri. |
 | Env | `DS_SERVICE_URL` (kosong = prediksi tidak dipakai), `DS_TIMEOUT_MS` (bawaan 15000). |
 
+## Perubahan dari v0.5
+
+| Bagian | Perubahan |
+|---|---|
+| `POST /expenses` | Menolak nota yang sama dicatat dua kali dengan **`409`**. Nota dikenali dari **foto notanya**: nama berkas lampiran kini diturunkan dari sidik SHA-256 isi foto (`nota-<16 hex>.jpg`), bukan acak. Foto yang sama → nama sama → ditolak. Toko, tanggal, atau barang yang sama **tetap boleh** karena itu nota berbeda. Pesan: `Foto nota ini sudah pernah disimpan sebagai pengeluaran LLP-xxx pada 8 November 2026 di <toko>. Satu foto nota hanya boleh dicatat sekali; periksa daftar pengeluaran atau pakai foto nota yang berbeda.` |
+| `PUT /expenses/:id` | Menolak `409` bila lampiran diganti menjadi foto yang sudah dipakai pengeluaran lain. Memakai foto sendiri tetap boleh. |
+
 ---
 
 ## 1. Konvensi Umum
@@ -326,6 +333,39 @@ Response `200`:
 
 Error: `401`, `403`, `500`.
 
+### `GET /expenses/yearly`
+Role: **Admin, Owner**. Rekap satu tahun penuh (Januari–Desember).
+
+| Query | Tipe | Wajib | Ketentuan |
+|---|---|---|---|
+| `year` | integer | tidak | 2000–2100, bawaan **tahun berjalan (WITA)** |
+| `kategori_id` | string | tidak | Hanya nota yang mengandung kategori ini |
+
+Response `200`:
+```json
+{
+  "status": "success",
+  "message": "Rekap tahunan berhasil diambil",
+  "data": {
+    "periode": { "year": 2026, "dari": "2026-01-01", "sampai": "2026-12-31" },
+    "total": 4850000,
+    "jumlah_transaksi": 42,
+    "rata_rata_per_bulan": 404167,
+    "bulanan": [ { "bulan": 1, "total": 0, "jumlah_transaksi": 0 } ],
+    "rekap_kategori": [ { "kategori_id": "KAT-001", "kategori": "Bahan Baku", "total": 3100000, "persen": 63.9 } ],
+    "pembanding": { "tahun_lalu": 4200000, "selisih": 650000 }
+  }
+}
+```
+
+- `bulanan` = tepat 12 elemen (bulan 1–12); bulan tanpa data tetap muncul dengan `total: 0` dan `jumlah_transaksi: 0`. Jaminan: `total` = Σ `bulanan[].total`.
+- `rekap_kategori` memakai alokasi proporsional item seperti `GET /expenses` (Σ bisa sedikit berbeda dari `total` karena pembulatan); `persen` dihitung dari Σ kategori.
+- `pembanding.tahun_lalu` = Σ `total_harga` rentang yang sama setahun sebelumnya; `selisih` = `total - tahun_lalu`.
+- Tahun tanpa data sama sekali → `200` dengan semua nilai `0`, bukan error.
+- Bila `kategori_id` dipakai, nota yang cocok dihitung **penuh** (semua itemnya), konsisten dengan `GET /expenses`.
+
+Error: `400 Validasi gagal` + `errors` (`year` bukan bilangan bulat 2000–2100), `401`, `403`, `500`.
+
 ### `GET /expenses/insights`
 Role: **Admin, Owner**. Insight satu bulan + prediksi (dipakai widget "Insight" di FE). Bahan untuk menjawab dua pertanyaan bisnis proyek: kategori terbesar dan hari tersibuk.
 
@@ -428,7 +468,6 @@ Error:
 | 401 | `Akun tidak valid, silakan login ulang` | Akun pembuat token sudah dihapus (dicek di middleware `authenticate`) |
 | 401 | `Akun Anda nonaktif, silakan hubungi Owner` | Status akun `Nonaktif` |
 | 403 | `Anda tidak memiliki akses ke fitur ini` | Role Owner |
-| 409 | `Foto nota ini sudah pernah disimpan sebagai pengeluaran LLP-xxx pada …` | Satu foto nota hanya boleh dicatat sekali. Nama berkas lampiran diturunkan dari sidik SHA-256 isi foto (`nota-<16 hex>.jpg`), jadi foto yang sama selalu menghasilkan nama yang sama. Toko, tanggal, atau barang yang sama **tetap boleh** karena itu nota berbeda. |
 | 500 | `Terjadi kesalahan pada server` | — |
 
 Field yang tidak dikenal **dibuang diam-diam** (`stripUnknown`), tidak menghasilkan error. Perhitungan `subtotal` dan `total` dilakukan server: `subtotal = round(harga_satuan × jumlah)`, `total = Σ subtotal`. Klien **tidak boleh** mengirim `subtotal`/`total`.

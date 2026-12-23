@@ -139,6 +139,15 @@ const insightQuerySchema = Joi.object({
             'string.pattern.base': 'Format bulan harus YYYY-MM',
         }),
 });
+const rekapTahunanQuerySchema = Joi.object({
+    year: Joi.number().integer().min(2000).max(2100).messages({
+        'number.base': 'Tahun harus berupa angka',
+        'number.integer': 'Tahun harus bilangan bulat',
+        'number.min': 'Tahun tidak valid',
+        'number.max': 'Tahun tidak valid',
+    }),
+    kategori_id: Joi.string().trim().max(50),
+});
 const eksporQuerySchema = listExpenseQuerySchema.keys({
     format: Joi.string().valid('csv', 'pdf').default('csv').messages({
         'any.only': 'Format harus csv atau pdf',
@@ -149,5 +158,6 @@ module.exports = {
     listExpenseQuerySchema,
     klasifikasiSchema,
     insightQuerySchema,
+    rekapTahunanQuerySchema,
     eksporQuerySchema,
 };

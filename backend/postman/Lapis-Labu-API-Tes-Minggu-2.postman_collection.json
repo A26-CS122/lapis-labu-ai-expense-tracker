@@ -10005,6 +10005,360 @@
           ]
         }
       ]
+    },
+    {
+      "name": "25. Rekap Tahunan",
+      "item": [
+        {
+          "name": "25.1 Rekap tahunan tahun berjalan (200 + konsisten)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/yearly",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "yearly"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json().data;",
+                  "pm.test('12 bulan selalu ada',()=>pm.expect(d.bulanan.length).to.eql(12));",
+                  "pm.test('total == jumlah 12 bulanan',()=>pm.expect(d.total).to.eql(d.bulanan.reduce((n,b)=>n+b.total,0)));",
+                  "pm.test('konsisten dengan GET /expenses?tahun',(done)=>{",
+                  " const th=String(d.periode.year);",
+                  " pm.sendRequest({url:pm.variables.get('baseUrl')+'/expenses?tahun='+th+'&limit=1',method:'GET',header:{Authorization:'Bearer '+pm.environment.get('adminToken')}},(e,r)=>{",
+                  "  pm.expect(r.json().ringkasan.total).to.eql(d.total); done();});",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25.2 Default tanpa parameter year",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/yearly",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "yearly"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200',()=>pm.response.to.have.status(200));",
+                  "pm.test('year = tahun berjalan WITA',()=>{",
+                  " const th=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Makassar'}).slice(0,4);",
+                  " pm.expect(String(pm.response.json().data.periode.year)).to.eql(th);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25.3 Tahun tanpa data tetap 200 bernilai 0",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/yearly?year=2001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "yearly"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2001"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200',()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json().data;",
+                  "pm.test('total 0 dan jumlah_transaksi 0',()=>{pm.expect(d.total).to.eql(0);pm.expect(d.jumlah_transaksi).to.eql(0);});",
+                  "pm.test('12 bulan semuanya 0',()=>pm.expect(d.bulanan.every(b=>b.total===0)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25.4 year huruf ditolak",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/yearly?year=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "yearly"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400',()=>pm.response.to.have.status(400));",
+                  "pm.test('pesan validasi',()=>pm.expect(pm.response.json().message).to.eql('Validasi gagal'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25.5 year negatif ditolak",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/yearly?year=-5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "yearly"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "-5"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400',()=>pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25.6 year di luar rentang ditolak",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/yearly?year=1999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "yearly"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "1999"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400',()=>pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25.7 Tanpa token ditolak",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/yearly",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "yearly"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401',()=>pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25.8 Owner tetap diizinkan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ownerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/yearly",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "yearly"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25.9 Filter kategori_id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/expenses/yearly?kategori_id=KAT-001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "expenses",
+                "yearly"
+              ],
+              "query": [
+                {
+                  "key": "kategori_id",
+                  "value": "KAT-001"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200',()=>pm.response.to.have.status(200));",
+                  "pm.test('rekap_kategori mengandung KAT-001 (nota multi-kategori tetap dialokasikan)',()=>{",
+                  " const k=pm.response.json().data.rekap_kategori;",
+                  " pm.expect(k.some(x=>x.kategori_id==='KAT-001')).to.be.true;});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [

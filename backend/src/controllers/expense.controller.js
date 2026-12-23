@@ -34,6 +34,16 @@ const uploadExpense = async (req, res) => {
         return error(res, 'Terjadi kesalahan pada server', 500);
     }
 };
+// Nota dianggap benar-benar terbaca hanya jika ada barang atau nominal yang terisi.
+// Layanan AI tetap membalas 'success' walau fotonya bukan nota, jadi hasil kosong
+// harus diperlakukan sebagai gagal baca supaya pengguna diminta foto ulang atau isi manual.
+const notaKosong = (hasil) => {
+    if (!hasil) return true;
+    const items = Array.isArray(hasil.daftar_barang) ? hasil.daftar_barang : [];
+    if (items.length > 0) return false;
+    if (Number(hasil.total_nominal) > 0) return false;
+    return true;
+};
 const scanExpense = async (req, res) => {
     try {
         const foto = await simpanFoto(req);
@@ -43,6 +53,10 @@ const scanExpense = async (req, res) => {
         let pesan = null;
         try {
             hasil = await ai.scanNota(req.file.buffer, req.detected.tipe);
+            if (notaKosong(hasil)) {
+                status = 'failed';
+                pesan = 'Gagal dibaca: gambar sepertinya bukan nota. Silakan ambil ulang atau isi manual.';
+            }
         } catch (err) {
             status = err.status === 'timeout' ? 'timeout' : 'failed';
             pesan = err.message;
@@ -113,6 +127,98 @@ const unduhLampiran = async (req, res) => {
         if (!awan) return error(res, 'Lampiran tidak ditemukan', 404);
         res.setHeader('Content-Length', awan.length);
         return res.end(awan);
+    } catch (err) {
+        console.error(err);
+        return error(res, 'Terjadi kesalahan pada server', 500);
+    }
+};
+const rekapTahunanExpense = async (req, res) => {
+    try {
+        const { year, kategori_id } = req.validatedQuery;
+        const tahun = year || Number(waktu.hariIni().slice(0, 4));
+        const dari = `${tahun}-01-01`;
+        const sampai = `${tahun}-12-31`;
+        const params = [dari, sampai];
+        let filterKategori = '';
+        if (kategori_id) {
+            params.push(kategori_id);
+            filterKategori = ` AND EXISTS (
+                SELECT 1 FROM detail_pengeluaran d
+                JOIN produk pr ON pr.id = d.id_produk
+                WHERE d.id_pengeluaran = p.id AND pr.id_kategori = $${params.length})`;
+        }
+        const [totalResult, laluResult, bulananResult, kategoriResult] = await Promise.all([
+            pool.query(
+                `SELECT COALESCE(SUM(p.total_harga), 0) AS total, COUNT(p.id) AS jumlah
+                 FROM pengeluaran p
+                 WHERE p.tanggal_nota BETWEEN $1::date AND $2::date${filterKategori}`,
+                params
+            ),
+            pool.query(
+                `SELECT COALESCE(SUM(p.total_harga), 0) AS total
+                 FROM pengeluaran p
+                 WHERE p.tanggal_nota BETWEEN ($1::date - INTERVAL '1 year')::date
+                                          AND ($2::date - INTERVAL '1 year')::date${filterKategori}`,
+                params
+            ),
+            pool.query(
+                `SELECT b.bulan,
+                        COALESCE(SUM(p.total_harga), 0) AS total,
+                        COUNT(p.id) AS jumlah_transaksi
+                 FROM generate_series(1, 12) AS b(bulan)
+                 LEFT JOIN pengeluaran p
+                        ON EXTRACT(MONTH FROM p.tanggal_nota) = b.bulan
+                       AND p.tanggal_nota BETWEEN $1::date AND $2::date${filterKategori}
+                 GROUP BY b.bulan
+                 ORDER BY b.bulan`,
+                params
+            ),
+            pool.query(
+                `WITH baris AS (
+                     SELECT p.id, p.total_harga, pr.id_kategori, pr.subtotal,
+                            SUM(pr.subtotal) OVER (PARTITION BY p.id) AS total_subtotal
+                     FROM detail_pengeluaran d
+                     JOIN produk pr ON pr.id = d.id_produk
+                     JOIN pengeluaran p ON p.id = d.id_pengeluaran
+                     WHERE p.tanggal_nota BETWEEN $1::date AND $2::date${filterKategori}
+                 )
+                 SELECT id_kategori AS kategori_id,
+                        k.nama_kategori AS kategori,
+                        ROUND(SUM(total_harga * COALESCE(subtotal, 0) / NULLIF(total_subtotal, 0))) AS total
+                 FROM baris
+                 JOIN kategori_barang k ON k.id = baris.id_kategori
+                 GROUP BY baris.id_kategori, k.nama_kategori
+                 HAVING ROUND(SUM(total_harga * COALESCE(subtotal, 0) / NULLIF(total_subtotal, 0))) > 0
+                 ORDER BY ROUND(SUM(total_harga * COALESCE(subtotal, 0) / NULLIF(total_subtotal, 0))) DESC,
+                          baris.id_kategori`,
+                params
+            ),
+        ]);
+        const total = Number(totalResult.rows[0].total);
+        const totalLalu = Number(laluResult.rows[0].total);
+        const totalKategori = kategoriResult.rows.reduce((n, r) => n + Number(r.total), 0);
+        return success(
+            res,
+            {
+                periode: { year: tahun, dari, sampai },
+                total,
+                jumlah_transaksi: Number(totalResult.rows[0].jumlah),
+                rata_rata_per_bulan: Math.round(total / 12),
+                bulanan: bulananResult.rows.map((r) => ({
+                    bulan: Number(r.bulan),
+                    total: Number(r.total),
+                    jumlah_transaksi: Number(r.jumlah_transaksi),
+                })),
+                rekap_kategori: kategoriResult.rows.map((r) => ({
+                    kategori_id: r.kategori_id,
+                    kategori: r.kategori,
+                    total: Number(r.total),
+                    persen: persen(Number(r.total), totalKategori),
+                })),
+                pembanding: { tahun_lalu: totalLalu, selisih: total - totalLalu },
+            },
+            'Rekap tahunan berhasil diambil'
+        );
     } catch (err) {
         console.error(err);
         return error(res, 'Terjadi kesalahan pada server', 500);
@@ -758,6 +864,7 @@ module.exports = {
     klasifikasiExpense,
     unduhLampiran,
     ringkasanExpense,
+    rekapTahunanExpense,
     insightExpense,
 
     eksporExpense,

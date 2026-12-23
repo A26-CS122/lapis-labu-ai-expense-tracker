@@ -9,6 +9,7 @@ const {
     listExpenseQuerySchema,
     klasifikasiSchema,
     insightQuerySchema,
+    rekapTahunanQuerySchema,
     eksporQuerySchema,
 } = require('../validations/expense.validation');
 const {
@@ -22,11 +23,13 @@ const {
     klasifikasiExpense,
     unduhLampiran,
     ringkasanExpense,
+    rekapTahunanExpense,
     insightExpense,
     eksporExpense,
 } = require('../controllers/expense.controller');
 router.get('/', authenticate, authorize('Admin', 'Owner'), validateQuery(listExpenseQuerySchema), listExpenses);
 router.post('/', authenticate, authorize('Admin'), validate(createExpenseSchema), createExpense);
+router.get('/yearly', authenticate, authorize('Admin', 'Owner'), validateQuery(rekapTahunanQuerySchema), rekapTahunanExpense);
 router.get('/summary', authenticate, authorize('Admin', 'Owner'), ringkasanExpense);
 router.get('/insights', authenticate, authorize('Admin', 'Owner'), validateQuery(insightQuerySchema), insightExpense);
 router.post('/upload', authenticate, authorize('Admin'), uploadFoto, validateImage, uploadExpense);
